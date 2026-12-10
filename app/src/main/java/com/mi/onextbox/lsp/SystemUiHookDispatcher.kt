@@ -130,5 +130,8 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("NotificationArchiveHooker.hook") {
             NotificationArchiveHooker.hook(classLoader)
         }
+        RuntimeDiagnostics.measure("AicySuggestionNotifier.hook") {
+            AicySuggestionNotifier.hook(classLoader)
+        }
     }
 }

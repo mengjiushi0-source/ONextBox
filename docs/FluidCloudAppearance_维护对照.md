@@ -16,7 +16,7 @@
 
 | 功能 | C17 1.1.4 出处 | ONextBox 落点 | 失效时优先改这里 |
 | :--- | :--- | :--- | :--- |
-| 锁屏 / 音乐行不透明度 | `FluidCloudHook.hookMix` → `buildMix`（`getMixConfig` / `customCardPlatformMixConfig`） | `FluidCloudAppearanceHooker.installMaterialTuning`（`requireBlurProxyForView` 里改 mix alpha） | 分类 `FluidCloudAppearanceRules.classify` 的 mode 关键字 |
+| 锁屏 / 音乐行不透明度 | `FluidCloudHook.hookMix` → `buildMixForOpacity`（`computeExpectedMixFgColorsForOpacity` 重算两前景色）+ `ensureMixCtors` 重建 mix | `FluidCloudMixBuilder`（逐函数移植）+ `FluidCloudAppearanceHooker.installMixHooks`（`getMixConfig` / `customCardPlatformMixConfig` 返回重建的 mix） | `ensureMixCtors` 里 `com.oplusos.systemui.common.blurability.*` 的类名/构造器签名 |
 | 模糊强度（锁屏/音乐） | `FluidCloudHook.applyScaledBlurRadius`（`requireBlurProxyForView`） | 同上，`applyBlurScale` | `blurRadius` 字段名（`FluidCloudAppearanceHooker.applyBlurScale`） |
 | 顶部展开卡不透明度 | `DynamicIslandHook.computeDirectBbdColorArgb`（挂 `BackgroundBlurDrawable.setColor`） | `FluidCloudIslandHooker.installColor` | `FluidCloudAppearanceRules.isIslandCardName` 的简单类名集 |
 | 顶部展开卡模糊 | `DynamicIslandHook.syncVrmNow` / `setBlurRadius`（`BackgroundBlurDrawable`） | `FluidCloudIslandHooker.installRadius` | 同上 + `mBlurRadius` 字段 |
@@ -56,11 +56,13 @@
    - 或者用本机 jadx 看插件 APK：`D:\AI\Agent\tmp\c17_apk\tools\bin\jadx.bat`。
 4. 改完 CI 必须绿；真机装后按第 3 节核对日志。
 
-## 5. 与 C17 的已知差异（有意为之）
+## 5. 与 C17 的已知差异
 
-| 点 | C17 行为 | ONextBox 行为 | 原因 |
-| :--- | :--- | :--- | :--- |
-| 岛降到透明时的底色 | 强制 `0x1A1A1F` 深色 | 保留原 RGB，只缩放 alpha | 避免把壁纸衍生色强制染成固定深色，更保守 |
-| 锁屏/音乐不透明度重建 | `buildMix` 重建 fg 色（带抖动） | 就地缩放现有 mix 的 alpha | C17 的 `computeExpectedMixFgColorsForOpacity` 反编译为空壳，只能等效实现；视觉上透明度一致 |
+1. **岛降到透明时的底色**：C17 `computeDirectBbdColorArgb` 强制 `0x1A1A1F` 深色；ONextBox 保留原 RGB、只缩放 alpha（避免把壁纸衍生色强制染成固定深色）。
 
-> 这两条如果要严格对齐 C17，需从 smali 反推 `computeExpectedMixFgColorsForOpacity` / `applyTintToBlurParam` 两个空壳。
+2. **锁屏/音乐不透明度**：**已严格对齐**，不再有差异。`FluidCloudMixBuilder` 逐条移植了 1.1.4 的
+   `computeExpectedMixFgColorsForOpacity`（含 `easeAodProgress` 缓动、通道向 `0x3D` 混合、alpha 向 `0x88` 混合）
+   与 `buildMixForOpacity`（反射构造 `MixColorWithShader(int,int,int,int)` → `BlurMixSingle/MultiWithShader`，带哈希缓存）。
+   仍然是 C17 的 `getMixConfig` / `customCardPlatformMixConfig` seam，返回重建的 mix。
+
+> 唯一有意保留的差异只剩岛的底色（第 1 条）。其余外观行为与 1.1.4 同源同算法。

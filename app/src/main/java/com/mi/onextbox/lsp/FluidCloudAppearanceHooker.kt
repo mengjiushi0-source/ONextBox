@@ -73,6 +73,9 @@ internal class FluidCloudAppearanceHooker(
      */
     private val resolver = FluidCloudTargetResolver()
 
+    /** Rebuilds the platform mix exactly like the reference module's opacity path. */
+    private val mixBuilder = FluidCloudMixBuilder(diagnose)
+
     fun hook(loader: ClassLoader) {
         if (!installed.add(loader)) return
         SystemUiHookActivation.install(STATE, setOf(LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING), ::enabled) {
@@ -131,28 +134,62 @@ internal class FluidCloudAppearanceHooker(
                 // shade rows that resolve to ISLAND, so leave them native and skip.
                 if (surface == Surface.ISLAND) return@Hooker result
 
-                val opacity = opacityPercent(surface)
-                // Nothing has been written yet and both knobs are at 100%: nothing to do or undo.
-                if (!anyApplied.get() &&
-                    FluidCloudAppearanceRules.isIdentityTuning(opacity, blurPercent())
-                ) {
-                    return@Hooker result
-                }
+                // requireBlurProxyForView only carries the blur radius (the reference module
+                // likewise scales blur here); opacity is applied through the mix seams below.
+                if (FluidCloudAppearanceRules.isIdentityBlur(blurPercent())) return@Hooker result
                 runCatching {
-                    // `or` (not `||`) so both knobs are applied even when the first one changed.
-                    val opacityChanged = applyOpacityScale(result, opacity)
-                    val blurChanged = applyBlurScale(result)
-                    if (opacityChanged or blurChanged) {
-                        anyApplied.set(true)
-                        Reflect.callMethod(result, "applyBlurConfig")
-                    }
-                }.onFailure { diagnose("Cannot apply Fluid Cloud material tuning", it) }
+                    if (applyBlurScale(result)) Reflect.callMethod(result, "applyBlurConfig")
+                }.onFailure { diagnose("Cannot apply Fluid Cloud blur tuning", it) }
                 result
             })
             ModernHookRuntime.requireModule().deoptimize(method)
             installedNames += "material"
-            logOnce("material", "Fluid Cloud opacity/blur follow the appearance knobs")
+            logOnce("material", "Fluid Cloud blur follows the appearance knob")
+            installMixHooks(loader, manager)
         }.onFailure { diagnose("Fluid Cloud material tuning hook unavailable", it) }
+    }
+
+    /**
+     * Opacity: rebuild the platform mix exactly like the reference `hookMix`. The reference replaces
+     * the object returned by `getMixConfig(CardType, BlurMode)` and `customCardPlatformMixConfig()`
+     * with `buildMix(...)`; this mirrors that seam so the rendered colours match 1.1.4 byte-for-byte.
+     */
+    private fun installMixHooks(loader: ClassLoader, manager: Class<*>) {
+        for (method in manager.declaredMethods) {
+            when {
+                method.name == "getMixConfig" && method.parameterCount == 2 -> {
+                    ModernHookRegistry.installFast("$TAG:mix", method, XposedInterface.Hooker { chain ->
+                        val result = chain.proceed()
+                        if (!enabled() || result == null) return@Hooker result
+                        if (chain.getArg(0)?.toString() != CARD_CUSTOM) return@Hooker result
+                        val surface = surfaceOfMode(chain.getArg(1)?.toString())
+                        val percent = opacityPercent(surface)
+                        if (FluidCloudAppearanceRules.isIdentityOpacity(percent)) return@Hooker result
+                        mixBuilder.buildMix(loader, result, percent / 100f, 0f) ?: result
+                    })
+                    ModernHookRuntime.requireModule().deoptimize(method)
+                    installedNames += "mix"
+                }
+                method.name == "customCardPlatformMixConfig" && method.parameterCount == 0 -> {
+                    ModernHookRegistry.installFast("$TAG:mixCustom", method, XposedInterface.Hooker { chain ->
+                        val result = chain.proceed()
+                        if (!enabled() || result == null) return@Hooker result
+                        val percent = opacityPercent(Surface.LOCKSCREEN)
+                        if (FluidCloudAppearanceRules.isIdentityOpacity(percent)) return@Hooker result
+                        mixBuilder.buildMix(loader, result, percent / 100f, 0f) ?: result
+                    })
+                    ModernHookRuntime.requireModule().deoptimize(method)
+                    installedNames += "mixCustom"
+                }
+            }
+        }
+        logOnce("mix", "Fluid Cloud opacity rebuilds the mix like C17 1.1.4 (getMixConfig + customCardPlatformMixConfig)")
+    }
+
+    /** `getMixConfig`'s custom mix is the lock-screen card unless the blur mode says media/immersive. */
+    private fun surfaceOfMode(mode: String?): Surface {
+        val m = mode?.uppercase().orEmpty()
+        return if (m.contains("IMMERSIVE") || m.contains("MEDIA")) Surface.IMMERSIVE else Surface.LOCKSCREEN
     }
 
     /** @param proxy value returned by `requireBlurProxyForView`. */
