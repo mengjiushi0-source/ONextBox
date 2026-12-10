@@ -158,6 +158,8 @@ enum class FeaturePageMode(val isNestedPage: Boolean = false) {
     SystemUiLockScreen(true),
     SystemUiNavigationBar(true),
     NotificationRemoval(true),
+    NotificationArchive(true),
+    AicySuggestion(true),
     MobileNetwork,
     AndroidSystem,
     Installer(true),
@@ -609,6 +611,8 @@ internal fun featurePageTitle(mode: FeaturePageMode): String = when (mode) {
     FeaturePageMode.SystemUiLockScreen -> stringResource(R.string.keyguard_page_title)
     FeaturePageMode.SystemUiNavigationBar -> stringResource(R.string.feature_group_navigation_bar)
     FeaturePageMode.NotificationRemoval -> stringResource(R.string.notification_removal_title)
+    FeaturePageMode.NotificationArchive -> stringResource(R.string.notification_archive_title)
+    FeaturePageMode.AicySuggestion -> stringResource(R.string.aicy_suggestion_title)
     FeaturePageMode.MobileNetwork -> stringResource(R.string.feature_mobile_network_title)
     FeaturePageMode.AndroidSystem -> stringResource(R.string.feature_android_system_title)
     FeaturePageMode.CorePatch -> stringResource(R.string.corepatch_title)
@@ -724,6 +728,8 @@ internal fun featureRestartPackages(mode: FeaturePageMode): List<String> = when 
     FeaturePageMode.AppInstaller -> com.mi.onextbox.lsp.RegionalAppPackages.appInstallers
     FeaturePageMode.PackageInstaller -> listOf(com.mi.onextbox.lsp.InstallerCleanupSettings.PACKAGE_INSTALLER)
     FeaturePageMode.NotificationRemoval -> listOf("android", "system", "com.android.systemui")
+    FeaturePageMode.NotificationArchive -> listOf("com.android.systemui")
+    FeaturePageMode.AicySuggestion -> listOf("com.oplus.metis", "com.android.systemui")
     FeaturePageMode.MobileNetwork -> listOf("com.android.phone")
     FeaturePageMode.AndroidSystem -> listOf("android", "system")
     FeaturePageMode.CorePatch -> emptyList() // Full device reboot, never kill system_server from this page.
@@ -1657,6 +1663,8 @@ private fun FeatureSubPage(
         )
         FeaturePageMode.DesktopIosMotion -> LauncherIosMotionPage()
         FeaturePageMode.NotificationRemoval -> NotificationRemovalPage()
+        FeaturePageMode.NotificationArchive -> NotificationArchivePage()
+        FeaturePageMode.AicySuggestion -> AicySuggestionPage()
         FeaturePageMode.SystemUi -> SystemUiCategoriesPage(onOpenSubPage)
         FeaturePageMode.SystemUiIconOrder -> StatusBarIconOrderPage()
         FeaturePageMode.SystemUiCornerSettings -> QsTileCornerSettingsPage()
@@ -1811,6 +1819,7 @@ private fun FeatureSubPage(
             onAssistantNativePowerEnabledChange = onAssistantNativePowerEnabledChange,
             assistantNativeCircleEnabled = assistantNativeCircleEnabled,
             onAssistantNativeCircleEnabledChange = onAssistantNativeCircleEnabledChange,
+            onOpenSubPage = onOpenSubPage,
         )
         FeaturePageMode.Main, FeaturePageMode.EnabledFeatures, FeaturePageMode.Updates -> Unit
     }

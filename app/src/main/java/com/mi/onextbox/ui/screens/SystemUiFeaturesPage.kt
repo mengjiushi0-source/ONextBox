@@ -240,6 +240,15 @@ internal fun SystemUiFeaturesPage(
                     showArrow = true,
                 )
             }
+            SettingsSection(title = stringResource(R.string.notification_archive_title))
+            SettingsGroup {
+                SettingsCardRow(
+                    title = stringResource(R.string.notification_archive_title),
+                    summary = stringResource(R.string.notification_archive_entry_summary),
+                    onClick = { onOpenSubPage(FeaturePageMode.NotificationArchive) },
+                    showArrow = true,
+                )
+            }
         }
         FeaturePageMode.SystemUiControlCenter -> {
             QsTileCornerSettingsGroup(

@@ -1,31 +1,17 @@
 package com.mi.onextbox.lsp
 
 import android.app.NotificationChannel
+import android.content.SharedPreferences
 import android.service.notification.StatusBarNotification
 import com.mi.onextbox.diagnostics.RuntimeDiagnostics
 import com.mi.onextbox.lsp.compat.ModernHookRegistry
+import com.mi.onextbox.lsp.compat.ModernHookRuntime
 import com.mi.onextbox.lsp.compat.ModernReflect
 import io.github.libxposed.api.XposedInterface
 import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
-
-/**
- * Transient archive view. Nothing here is persisted: the archived *rules* live in preferences,
- * while "currently looking at the archive" only exists for one shade session in the SystemUI
- * process and is dropped as soon as the shade closes or the process restarts.
- */
-internal object NotificationArchiveView {
-    @Volatile
-    var active: Boolean = false
-        private set
-
-    fun set(value: Boolean) {
-        if (active == value) return
-        active = value
-        NotificationArchiveHooker.refresh()
-    }
-}
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Hides archived notifications from the ordinary shade by taking over the stock suspension
@@ -47,6 +33,10 @@ internal object NotificationArchiveHooker {
 
     private val adopted = CopyOnWriteArrayList<AdoptedFilter>()
     private val hookedMethods = ConcurrentHashMap.newKeySet<Method>()
+    private val observingView = AtomicBoolean()
+    private val viewListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == NotificationArchiveSettings.VIEW_KEY) refresh()
+    }
 
     fun hook(loader: ClassLoader) = SystemUiHookActivation.installReversible(
         TAG, setOf(NotificationArchiveSettings.KEY, NotificationArchiveRules.STORAGE_KEY),
@@ -61,6 +51,7 @@ internal object NotificationArchiveHooker {
             // A re-activation keeps the previously adopted instances; reattach and refresh only.
             if (adopted.isNotEmpty()) {
                 adopted.forEach { attach(it, entryType) }
+                observeView()
                 refresh()
                 return@runCatching
             }
@@ -75,6 +66,7 @@ internal object NotificationArchiveHooker {
                 result
             })
             HookLog.i(TAG, "Native suspension filter adoption installed")
+            observeView()
         }.onFailure {
             HookLog.w(TAG, "Notification archive unavailable; stock filtering retained", it)
         }
@@ -143,7 +135,7 @@ internal object NotificationArchiveHooker {
     private fun decision(entry: Any?): Boolean? {
         if (entry == null || !NotificationArchiveSettings.enabledXposed()) return null
         val archived = isArchived(entry) ?: return null
-        return NotificationArchiveRules.hidden(archived, NotificationArchiveView.active)
+        return NotificationArchiveRules.hidden(archived, NotificationArchiveSettings.viewXposed())
     }
 
     private fun isArchived(entry: Any): Boolean? {
@@ -154,6 +146,16 @@ internal object NotificationArchiveHooker {
         }.getOrNull()
         val target = NotificationArchiveRules.target(posted.uid, posted.packageName, channelId) ?: return null
         return NotificationArchiveSettings.archivedXposed(target)
+    }
+
+    /** The view lives in preferences, so a switch published by the app repaints the list. */
+    private fun observeView() {
+        if (!observingView.compareAndSet(false, true)) return
+        runCatching {
+            ModernHookRuntime.remotePreferences("lsp_features")?.let { preferences ->
+                preferences.registerOnSharedPreferenceChangeListener(viewListener)
+            }
+        }.onFailure { HookLog.w(TAG, "Archive view observer unavailable", it) }
     }
 
     /** Rebuilds the list so a view switch takes effect immediately. */

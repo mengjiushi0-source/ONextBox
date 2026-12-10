@@ -94,6 +94,8 @@ internal class EnabledFeatureActions {
         SharedFeatureDefinitions.hideRecentApps.action(),
         SharedFeatureDefinitions.hideNotificationClear.action(),
         SharedFeatureDefinitions.retainLockscreenNotifications.action(),
+        SharedFeatureDefinitions.notificationArchive.action(),
+        SharedFeatureDefinitions.aicySuggestion.action(),
         SharedFeatureDefinitions.hideScreenshotFloating.action(),
         SharedFeatureDefinitions.galleryAiRetouch.action(),
         *com.mi.onextbox.lsp.SystemCustomizationSettings.Feature.entries.map { systemCustomizationDefinition(it).action() }.toTypedArray(),

@@ -137,6 +137,14 @@ internal object SharedFeatureDefinitions {
     val retainLockscreenNotifications = Toggle(R.string.retain_lockscreen_notifications_title, R.string.retain_lockscreen_notifications_summary,
         FeaturePageMode.SystemUiNotificationCenter, { com.mi.onextbox.lsp.RetainLockscreenNotificationsSettings.enabled(it) },
         { context, enabled -> com.mi.onextbox.lsp.RetainLockscreenNotificationsSettings.set(context, enabled) }, preferenceKey = com.mi.onextbox.lsp.RetainLockscreenNotificationsSettings.KEY)
+    val notificationArchive = Toggle(R.string.notification_archive_title, R.string.notification_archive_summary,
+        FeaturePageMode.NotificationArchive, { com.mi.onextbox.lsp.NotificationArchiveSettings.enabled(it) },
+        { context, enabled -> com.mi.onextbox.lsp.NotificationArchiveSettings.set(context, enabled) },
+        preferenceKey = com.mi.onextbox.lsp.NotificationArchiveSettings.KEY)
+    val aicySuggestion = Toggle(R.string.aicy_suggestion_title, R.string.aicy_suggestion_summary,
+        FeaturePageMode.AicySuggestion, { com.mi.onextbox.lsp.AicySuggestionSettings.enabled(it) },
+        { context, enabled -> com.mi.onextbox.lsp.AicySuggestionSettings.setEnabled(context, enabled) },
+        preferenceKey = com.mi.onextbox.lsp.AicySuggestionSettings.MASTER)
     val hideScreenshotFloating = Toggle(R.string.hide_screenshot_floating_title, R.string.hide_screenshot_floating_summary,
         FeaturePageMode.Screenshot, { com.mi.onextbox.lsp.HideScreenshotFloatingSettings.enabled(it) },
         { context, enabled -> com.mi.onextbox.lsp.HideScreenshotFloatingSettings.set(context, enabled) })

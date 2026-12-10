@@ -63,6 +63,8 @@ internal object EnabledFeatureCatalog {
         SharedFeatureDefinitions.hideRecentApps.catalogEntry(),
         SharedFeatureDefinitions.hideNotificationClear.catalogEntry(),
         SharedFeatureDefinitions.retainLockscreenNotifications.catalogEntry(),
+        SharedFeatureDefinitions.notificationArchive.catalogEntry(),
+        SharedFeatureDefinitions.aicySuggestion.catalogEntry(),
         SharedFeatureDefinitions.hideScreenshotFloating.catalogEntry(),
         SharedFeatureDefinitions.galleryAiRetouch.catalogEntry(),
         *com.mi.onextbox.lsp.SystemCustomizationSettings.Feature.entries.map { systemCustomizationDefinition(it).catalogEntry() }.toTypedArray(),

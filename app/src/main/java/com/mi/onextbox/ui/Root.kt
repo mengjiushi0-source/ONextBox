@@ -383,6 +383,12 @@ private sealed interface RootRoute : NavKey {
     data object FeatureNotificationRemoval : RootRoute
 
     @Serializable
+    data object FeatureNotificationArchive : RootRoute
+
+    @Serializable
+    data object FeatureAicySuggestion : RootRoute
+
+    @Serializable
     data object FeatureMobileNetwork : RootRoute
 
     @Serializable
@@ -646,6 +652,8 @@ private fun FeaturePageMode.toRootRoute(): RootRoute? = when (this) {
     FeaturePageMode.SystemUiLockScreen -> RootRoute.FeatureSystemUiLockScreen
     FeaturePageMode.SystemUiNavigationBar -> RootRoute.FeatureSystemUiNavigationBar
     FeaturePageMode.NotificationRemoval -> RootRoute.FeatureNotificationRemoval
+    FeaturePageMode.NotificationArchive -> RootRoute.FeatureNotificationArchive
+    FeaturePageMode.AicySuggestion -> RootRoute.FeatureAicySuggestion
     FeaturePageMode.MobileNetwork -> RootRoute.FeatureMobileNetwork
     FeaturePageMode.AndroidSystem -> RootRoute.FeatureAndroidSystem
     FeaturePageMode.CorePatch -> RootRoute.FeatureCorePatch
@@ -1121,6 +1129,8 @@ fun Root(
                     subclass(RootRoute.FeatureSystemUiLockScreen::class)
                     subclass(RootRoute.FeatureSystemUiNavigationBar::class)
                     subclass(RootRoute.FeatureNotificationRemoval::class)
+                    subclass(RootRoute.FeatureNotificationArchive::class)
+                    subclass(RootRoute.FeatureAicySuggestion::class)
                     subclass(RootRoute.FeatureMobileNetwork::class)
                     subclass(RootRoute.FeatureAndroidSystem::class)
                     subclass(RootRoute.FeatureCorePatch::class)
@@ -2468,6 +2478,12 @@ fun Root(
             }
             entry<RootRoute.FeatureNotificationRemoval> {
                 featureEntryContent(FeaturePageMode.NotificationRemoval)
+            }
+            entry<RootRoute.FeatureNotificationArchive> {
+                featureEntryContent(FeaturePageMode.NotificationArchive)
+            }
+            entry<RootRoute.FeatureAicySuggestion> {
+                featureEntryContent(FeaturePageMode.AicySuggestion)
             }
             entry<RootRoute.FeatureInstaller> {
                 featureEntryContent(FeaturePageMode.Installer)

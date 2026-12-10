@@ -13,17 +13,26 @@ import com.mi.onextbox.lsp.compat.HookConfigSnapshot
  */
 internal object NotificationArchiveSettings {
     const val KEY = "notification_archive_enabled"
+    const val VIEW_KEY = "notification_archive_view_active"
 
     fun enabled(context: Context): Boolean = LspPreferenceStore.readBoolean(context, KEY, false)
 
     fun enabledXposed(): Boolean = HookConfigSnapshot.boolean(KEY, false) == true
 
+    /** Local read of the transient archive view, used by the settings screen only. */
+    fun view(context: Context): Boolean = LspPreferenceStore.readBoolean(context, VIEW_KEY, false)
+
+    fun viewXposed(): Boolean = HookConfigSnapshot.boolean(VIEW_KEY, false) == true
+
     /** Call off the main thread, exactly like every other framework-mirrored switch. */
     fun set(context: Context, value: Boolean) =
         ModernXposedPreferenceSync.setBooleanAndSync(context, KEY, value)
 
+    fun setView(context: Context, value: Boolean) =
+        ModernXposedPreferenceSync.setBooleanAndSync(context, VIEW_KEY, value)
+
     fun isArchivePreference(key: String?): Boolean =
-        key == null || key == KEY || key == NotificationArchiveRules.STORAGE_KEY
+        key == null || key == KEY || key == VIEW_KEY || key == NotificationArchiveRules.STORAGE_KEY
 
     fun rules(context: Context): Set<NotificationArchiveRules.Rule> =
         NotificationArchiveRules.decode(

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.mi.onextbox.R
 import com.mi.onextbox.lsp.LspConfig
 import com.mi.onextbox.ui.settings.SettingsCardRow
+import com.mi.onextbox.ui.settings.SettingsGroup
 import com.mi.onextbox.ui.settings.SettingsToggleRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,6 +34,7 @@ internal fun AssistantFeaturesPage(
     onAssistantNativePowerEnabledChange: (Boolean) -> Unit,
     assistantNativeCircleEnabled: Boolean,
     onAssistantNativeCircleEnabledChange: (Boolean) -> Unit,
+    onOpenSubPage: (FeaturePageMode) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -154,6 +156,14 @@ internal fun AssistantFeaturesPage(
                 hiddenAssistantRow(index)
             }
         }
+    }
+    SettingsGroup {
+        SettingsCardRow(
+            title = stringResource(R.string.aicy_suggestion_title),
+            summary = stringResource(R.string.aicy_suggestion_summary),
+            onClick = { onOpenSubPage(FeaturePageMode.AicySuggestion) },
+            showArrow = true,
+        )
     }
 }
 
