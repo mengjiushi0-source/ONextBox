@@ -21,13 +21,14 @@ Kotlin 侧**不新增翻译**，只在 `values` 与 `values-zh-rCN` 补上缺失
 
 ## 二、改动清单
 
-### 新增（4 个文件）
+### 新增（5 个文件）
 
 | 文件 | 作用 |
 | :--- | :--- |
 | `lsp/FluidCloudAppearanceRules.kt` | 纯逻辑：限位、百分比缩放、alpha 重打包、档位判定、封面取色、缓存 key |
 | `lsp/FluidCloudWeakIdentityCache.kt` | 按**对象身份**索引的弱引用缓存（SystemUI 复用 config 并可能重写 equals） |
 | `lsp/FluidCloudAppearanceHooker.kt` | 两个 Hook：材质后处理（不透明度 + 模糊）、通知高光跟随媒体；含 `MediaCoverColor` 颜色源 |
+| `lsp/FluidCloudTargetResolver.kt` | SystemUI 符号解析：已知名 → DEX 结构扫描，产出摘要日志 |
 | `ui/screens/FluidCloudAppearanceSection.kt` | 设置页区块：2 开关 + 3 档不透明度 + 1 模糊强度 |
 
 ### 追加（5 个文件）
@@ -63,6 +64,37 @@ requireBlurProxyForView(View view, CardType type, float, BlurMode mode)
 
 每次判定结果会**只打印一次**（`ONextBox-FluidTuning` → `Fluid Cloud surface X [mode] -> SURFACE`），
 真机上如果某档映射不对，直接看这行日志改表即可，不需要猜。
+
+---
+
+## 三·补、OTA 兼容：目标符号不再写死
+
+参考模块 1.1.4 的教训：OPPO 月更会重排包结构/改名，写死的类名会整批失效。
+本模块的 4 个依赖点改由 `FluidCloudTargetResolver` 解析（新增文件）：
+
+| 符号 | Tier 1 已知名 | Tier 3 结构判据 |
+| :--- | :--- | :--- |
+| `ViewBlurManager` | `…notification.blur.ViewBlurManager` | 声明了 `requireBlurProxyForView` 的类 |
+| `NotificationBlurMode` | `…row.material.NotificationBlurMode` | 枚举 / 类名含 `BlurMode` |
+| `NotificationPlatFormBlurParamsManager` | 全名 | 声明了四个高光 getter 中任一个的类 |
+| `MediaSeedling.updateSeedlings` | 复用 `FluidCloudMediaTargets` | 声明了 `updateSeedlings` 的类 |
+
+Tier 3 的做法：从 ClassLoader 字符串（上溯 4 层）或固定路径找到 SystemUI APK，
+读 `classes*.dex` 头部的三张表（字符串/类型/类定义），把 `com.oplus.systemui.*` 类名全拉出来，
+再用上表的结构判据挑选——**不看名字也能找到**。
+
+安装后会打一行摘要（只一次）：
+
+```
+ONextBox-FluidTuning  Fluid Cloud symbols: blur=ok mode=ok platformBlur=ok seedling=ok
+```
+
+任一项 `MISS` 会额外报 `Fluid Cloud symbols unresolved: <名字>`。
+**排查顺序：先看这行 → 若全 MISS 且扫描为空，说明 SystemUI APK 路径变了；
+若单项 MISS，说明结构判据失配，改谓词而不是加名字。**
+
+> 说明：`disableContentBgColor`（1.1.4 修京东外卖的那个 Bundle 开关）不在本次 9 项范围内，
+> 属于独立功能；需要时再单独加。
 
 ---
 

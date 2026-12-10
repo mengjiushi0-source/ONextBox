@@ -36,10 +36,6 @@ internal class FluidCloudAppearanceHooker(
     private companion object {
         const val TAG = "ONextBox-FluidTuning"
         const val STATE = "fluid-appearance:tuning"
-        const val CLS_BLUR_MANAGER = "com.oplus.systemui.notification.blur.ViewBlurManager"
-        const val CLS_BLUR_MODE = "com.oplus.systemui.notification.row.material.NotificationBlurMode"
-        const val CLS_PLATFORM_BLUR_MANAGER =
-            "com.oplus.systemui.notification.blur.NotificationPlatFormBlurParamsManager"
         const val CARD_CUSTOM = "CUSTOM"
 
         /** Only the alpha byte is rewritten, so any of these field names is equally safe. */
@@ -69,12 +65,28 @@ internal class FluidCloudAppearanceHooker(
     /** Last tint key per stroke/shadow params instance, to skip redundant reflective writes. */
     private val lastTint = FluidCloudWeakIdentityCache<Int>()
 
+    /**
+     * SystemUI symbols resolved once per install.
+     *
+     * Hardcoded names alone would repeat the reference module's monthly-OTA failure mode, so the
+     * resolver keeps a structural DEX fallback and always produces a summary line.
+     */
+    private val resolver = FluidCloudTargetResolver()
+
     fun hook(loader: ClassLoader) {
         if (!installed.add(loader)) return
         SystemUiHookActivation.install(STATE, setOf(LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING), ::enabled) {
-            installMaterialTuning(loader)
-            installHighlightTint(loader)
-            installMediaColorProbe(loader)
+            val targets = resolver.resolve(loader, diagnose)
+            logOnce("symbols", "Fluid Cloud symbols: ${targets.summary()}")
+            if (targets.missing.isNotEmpty()) {
+                diagnose(
+                    "Fluid Cloud symbols unresolved: ${targets.missing.joinToString(",")}",
+                    NoSuchMethodException(targets.missing.joinToString(",")),
+                )
+            }
+            installMaterialTuning(loader, targets)
+            installHighlightTint(loader, targets)
+            installMediaColorProbe(loader, targets)
         }
     }
 
@@ -83,13 +95,16 @@ internal class FluidCloudAppearanceHooker(
 
     // ----------------------------------------------------- opacity + blur
 
-    private fun installMaterialTuning(loader: ClassLoader) {
+    private fun installMaterialTuning(
+        loader: ClassLoader,
+        targets: FluidCloudTargetResolver.Targets,
+    ) {
         runCatching {
-            val manager = Reflect.findClass(CLS_BLUR_MANAGER, loader)
-            val method = manager.declaredMethods.singleOrNull {
+            val manager = targets.blurManager
+            val method = manager?.declaredMethods?.singleOrNull {
                 it.name == "requireBlurProxyForView" && it.parameterCount == 4
             }
-            if (method == null) {
+            if (manager == null || method == null) {
                 diagnose(
                     "Missing ViewBlurManager#requireBlurProxyForView",
                     NoSuchMethodException("requireBlurProxyForView"),
@@ -192,10 +207,20 @@ internal class FluidCloudAppearanceHooker(
 
     // ------------------------------------------------------------ highlight
 
-    private fun installHighlightTint(loader: ClassLoader) {
+    private fun installHighlightTint(
+        loader: ClassLoader,
+        targets: FluidCloudTargetResolver.Targets,
+    ) {
         runCatching {
-            val manager = Reflect.findClass(CLS_PLATFORM_BLUR_MANAGER, loader)
-            val blurMode = Reflect.findClassIfExists(CLS_BLUR_MODE, loader)
+            val manager = targets.platformBlurManager
+            val blurMode = targets.blurMode
+            if (manager == null) {
+                diagnose(
+                    "Missing NotificationPlatFormBlurParamsManager",
+                    NoSuchMethodException("getGradientStrokeLineParams"),
+                )
+                return
+            }
             val targets = listOf(
                 "getGradientStrokeLineParams" to "stroke",
                 "getInnerShadowParams" to "shadow",
@@ -233,10 +258,6 @@ internal class FluidCloudAppearanceHooker(
         }.onFailure { diagnose("Fluid Cloud highlight hook unavailable", it) }
     }
 
-    /**
-     * Card type is the first argument of every getter in this family. Media cards already carry a
-     * cover-derived palette and must be left alone, otherwise the tint fights the native colour.
-     */
     // -------------------------------------------------------- media colour
 
     /**
@@ -245,10 +266,17 @@ internal class FluidCloudAppearanceHooker(
      * *its* switch is enabled, so reusing it would leave the tint dead for everyone who never
      * enabled the blacklist.
      */
-    private fun installMediaColorProbe(loader: ClassLoader) {
+    private fun installMediaColorProbe(
+        loader: ClassLoader,
+        targets: FluidCloudTargetResolver.Targets,
+    ) {
         runCatching {
-            val targets = FluidCloudMediaTargets.resolve(loader)
-            ModernHookRegistry.installFast("$TAG:mediaColor", targets.update, XposedInterface.Hooker { chain ->
+            val update = targets.mediaSeedlingUpdate
+            if (update == null) {
+                diagnose("Media seedling update unresolved", NoSuchMethodException("updateSeedlings"))
+                return
+            }
+            ModernHookRegistry.installFast("$TAG:mediaColor", update, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
                 if (enabled() && highlightFollowsMedia()) {
                     runCatching { captureCoverColor(chain.thisObject) }
@@ -257,7 +285,14 @@ internal class FluidCloudAppearanceHooker(
                 result
             })
             // The seedling update is inlined into its callers; without deopt the probe never runs.
-            targets.callers.forEach { runCatching { ModernHookRuntime.requireModule().deoptimize(it) } }
+            // Caller methods only exist on the module's own target set, so reuse it when it agrees
+            // on the same method; otherwise deoptimise the declaring class instead.
+            val callers = runCatching { FluidCloudMediaTargets.resolve(loader) }
+                .getOrNull()
+                ?.takeIf { it.update == update }
+                ?.callers
+                .orEmpty()
+            callers.forEach { runCatching { ModernHookRuntime.requireModule().deoptimize(it) } }
             installedNames += "mediaColor"
             logOnce("mediaColor", "Watching the media seedling for the rim tint colour")
         }.onFailure { diagnose("Media colour probe unavailable", it) }
