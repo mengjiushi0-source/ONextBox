@@ -2600,4 +2600,15 @@
     <string name="aicy_scene_calendar_summary">Gợi ý tạo sự kiện khi sao chép nội dung có đủ ngày và giờ</string>
     <string name="aicy_scene_phone_title">Gọi điện</string>
     <string name="aicy_scene_phone_summary">Gợi ý gọi số điện thoại đã sao chép</string>
+    <string name="fluid_appearance_group">Tinh chỉnh giao diện</string>
+    <string name="fluid_appearance_tuning_title">Bật tinh chỉnh giao diện</string>
+    <string name="fluid_appearance_tuning_summary">Điều chỉnh độ mờ thẻ và độ mạnh làm mờ trên nền vật liệu gốc</string>
+    <string name="fluid_appearance_highlight_title">Viền sáng thông báo theo nội dung media</string>
+    <string name="fluid_appearance_highlight_summary">Nhuộm viền thông báo màn hình khóa theo màu bìa nhạc hiện tại</string>
+    <string name="fluid_appearance_percent_group">Độ mờ và làm mờ</string>
+    <string name="fluid_appearance_opacity_island_title">Độ mờ thẻ mở rộng phía trên</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">Độ mờ Fluid Cloud màn hình khóa</string>
+    <string name="fluid_appearance_opacity_immersive_title">Độ mờ nền nhạc màn hình khóa</string>
+    <string name="fluid_appearance_blur_title">Độ mạnh làm mờ</string>
+    <string name="fluid_appearance_save_failed">Không thể lưu cài đặt giao diện. Vui lòng thử lại</string>
 </resources>

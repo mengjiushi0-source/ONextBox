@@ -2600,4 +2600,15 @@
     <string name="aicy_scene_calendar_summary">複製含完整日期和時間的事項時，建議在行事曆中建立日程</string>
     <string name="aicy_scene_phone_title">撥打電話</string>
     <string name="aicy_scene_phone_summary">複製電話號碼時，建議撥打電話</string>
+    <string name="fluid_appearance_group">外觀調節</string>
+    <string name="fluid_appearance_tuning_title">啟用外觀調節</string>
+    <string name="fluid_appearance_tuning_summary">在原生材質之上調節卡片不透明度與模糊強度</string>
+    <string name="fluid_appearance_highlight_title">通知高光跟隨媒體</string>
+    <string name="fluid_appearance_highlight_summary">鎖定畫面通知邊框高光跟隨目前音樂封面變色</string>
+    <string name="fluid_appearance_percent_group">不透明度與模糊</string>
+    <string name="fluid_appearance_opacity_island_title">頂部展開卡片不透明度</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">鎖定畫面流體雲不透明度</string>
+    <string name="fluid_appearance_opacity_immersive_title">音樂鎖定畫面底色不透明度</string>
+    <string name="fluid_appearance_blur_title">模糊強度</string>
+    <string name="fluid_appearance_save_failed">無法儲存外觀設定，請重試</string>
 </resources>

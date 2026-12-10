@@ -2607,4 +2607,15 @@
     <string name="aicy_scene_calendar_summary">Предлагать событие при копировании полной даты и времени</string>
     <string name="aicy_scene_phone_title">Позвонить по номеру</string>
     <string name="aicy_scene_phone_summary">Предлагать звонок по скопированному номеру</string>
+    <string name="fluid_appearance_group">Настройка оформления</string>
+    <string name="fluid_appearance_tuning_title">Включить настройку оформления</string>
+    <string name="fluid_appearance_tuning_summary">Регулировать непрозрачность карточек и силу размытия поверх штатного материала</string>
+    <string name="fluid_appearance_highlight_title">Подсветка уведомления следует за медиа</string>
+    <string name="fluid_appearance_highlight_summary">Оттенять рамку уведомления на экране блокировки цветом обложки</string>
+    <string name="fluid_appearance_percent_group">Непрозрачность и размытие</string>
+    <string name="fluid_appearance_opacity_island_title">Непрозрачность верхней карточки</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">Непрозрачность Fluid Cloud на экране блокировки</string>
+    <string name="fluid_appearance_opacity_immersive_title">Непрозрачность фона музыкального экрана блокировки</string>
+    <string name="fluid_appearance_blur_title">Сила размытия</string>
+    <string name="fluid_appearance_save_failed">Не удалось сохранить настройку оформления. Повторите попытку</string>
 </resources>

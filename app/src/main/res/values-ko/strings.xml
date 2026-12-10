@@ -2602,4 +2602,15 @@
     <string name="aicy_scene_calendar_summary">날짜와 시간이 포함된 내용을 복사하면 일정 생성을 제안합니다</string>
     <string name="aicy_scene_phone_title">전화 걸기</string>
     <string name="aicy_scene_phone_summary">복사한 번호로 전화 걸기를 제안합니다</string>
+    <string name="fluid_appearance_group">화면 조정</string>
+    <string name="fluid_appearance_tuning_title">화면 조정 사용</string>
+    <string name="fluid_appearance_tuning_summary">기본 머티리얼 위에서 카드 불투명도와 흐림 강도를 조정합니다</string>
+    <string name="fluid_appearance_highlight_title">알림 하이라이트가 미디어를 따르도록</string>
+    <string name="fluid_appearance_highlight_summary">잠금 화면 알림 테두리 하이라이트가 현재 음악 표지 색을 따릅니다</string>
+    <string name="fluid_appearance_percent_group">불투명도와 흐림</string>
+    <string name="fluid_appearance_opacity_island_title">상단 확장 카드 불투명도</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">잠금 화면 플루이드 클라우드 불투명도</string>
+    <string name="fluid_appearance_opacity_immersive_title">음악 잠금 화면 배경 불투명도</string>
+    <string name="fluid_appearance_blur_title">흐림 강도</string>
+    <string name="fluid_appearance_save_failed">화면 설정을 저장할 수 없습니다. 다시 시도하세요</string>
 </resources>

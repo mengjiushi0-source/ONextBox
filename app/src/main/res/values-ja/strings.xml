@@ -2602,4 +2602,15 @@
     <string name="aicy_scene_calendar_summary">日付と時刻を含むテキストをコピーしたときに予定作成を提案します</string>
     <string name="aicy_scene_phone_title">電話をかける</string>
     <string name="aicy_scene_phone_summary">コピーした電話番号への発信を提案します</string>
+    <string name="fluid_appearance_group">外観調整</string>
+    <string name="fluid_appearance_tuning_title">外観調整を有効にする</string>
+    <string name="fluid_appearance_tuning_summary">標準のマテリアルの上にカードの不透明度とぼかしの強さを調整します</string>
+    <string name="fluid_appearance_highlight_title">通知のハイライトをメディアに追従</string>
+    <string name="fluid_appearance_highlight_summary">ロック画面通知の枠のハイライトを現在の音楽カバーの色に合わせます</string>
+    <string name="fluid_appearance_percent_group">不透明度とぼかし</string>
+    <string name="fluid_appearance_opacity_island_title">上部展開カードの不透明度</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">ロック画面のフルードクラウドの不透明度</string>
+    <string name="fluid_appearance_opacity_immersive_title">音楽ロック画面の背景色の不透明度</string>
+    <string name="fluid_appearance_blur_title">ぼかしの強さ</string>
+    <string name="fluid_appearance_save_failed">外観設定を保存できません。もう一度お試しください</string>
 </resources>
