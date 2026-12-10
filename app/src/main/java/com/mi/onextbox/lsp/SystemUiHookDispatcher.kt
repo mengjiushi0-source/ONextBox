@@ -103,5 +103,8 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("FluidCloudMediaBlacklistHooker.hook") { FluidCloudMediaBlacklistHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudRecentsHooker.hook") { FluidCloudRecentsHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("StatusBarKeepHooker.hook") { StatusBarKeepHooker.hook(classLoader) }
+        RuntimeDiagnostics.measure("NotificationArchiveHooker.hook") {
+            NotificationArchiveHooker.hook(classLoader)
+        }
     }
 }
