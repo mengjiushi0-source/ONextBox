@@ -223,7 +223,7 @@ object LspConfig {
     fun fluidCloudBlurPercent(context: Context): Int =
         prefs(context).getInt(KEY_FLUID_CLOUD_BLUR_PERCENT, FluidCloudAppearanceRules.DEF_BLUR)
 
-    fun fluidCloudOpacityXposed(surface: FluidCloudAppearanceRules.Surface): Int = when (surface) {
+    internal fun fluidCloudOpacityXposed(surface: FluidCloudAppearanceRules.Surface): Int = when (surface) {
         FluidCloudAppearanceRules.Surface.ISLAND -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_ISLAND, 45)
         FluidCloudAppearanceRules.Surface.LOCKSCREEN -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN, 100)
         FluidCloudAppearanceRules.Surface.IMMERSIVE -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_IMMERSIVE, 100)
