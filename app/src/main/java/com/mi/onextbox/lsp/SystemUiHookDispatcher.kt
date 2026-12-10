@@ -10,6 +10,18 @@ import com.mi.onextbox.lsp.compat.ModernHotReloadSession
 internal object SystemUiHookDispatcher {
     private const val PACKAGE = "com.android.systemui"
 
+    private val fluidCloudAppearanceHooker: FluidCloudAppearanceHooker by lazy {
+        FluidCloudAppearanceHooker(
+            enabled = LspConfig::isFluidCloudAppearanceTuningEnabledXposed,
+            opacityPercent = LspConfig::fluidCloudOpacityXposed,
+            blurPercent = LspConfig::fluidCloudBlurPercentXposed,
+            highlightFollowsMedia = LspConfig::isFluidCloudHighlightFollowsMediaXposed,
+            mediaCoverColor = MediaCoverColor::current,
+            logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
+            diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
+        )
+    }
+
     fun install(profile: SystemAdaptationVersion, classLoader: ClassLoader, sourceDir: String, processName: String) {
         CouiDividerHooker.hook(PACKAGE, classLoader, sourceDir, systemUi = true)
         if (!AdaptationRuntimePolicy.allowsPackage(profile, PACKAGE)) return
@@ -80,6 +92,7 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("StatusBarScrollToTopHooker.hookSystemUi") { StatusBarScrollToTopHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudBatteryHooker.hook") { FluidCloudBatteryHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudMaterialHooker.hook") { FluidCloudMaterialHooker.hook(classLoader) }
+        RuntimeDiagnostics.measure("FluidCloudAppearanceHooker.hook") { fluidCloudAppearanceHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("PermanentClockSecondsHooker.hookSystemUi") { PermanentClockSecondsHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("ClockPeriodHooker.hook") { ClockPeriodHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("ClockTabularDigitsHooker.hook") { ClockTabularDigitsHooker.hook(classLoader) }

@@ -151,6 +151,17 @@
     <string name="feature_fluid_cloud_card_group">Cards</string>
     <string name="feature_fluid_cloud_material_title">Unify card material</string>
     <string name="feature_fluid_cloud_material_failed">Unable to save the material setting. Please try again</string>
+    <string name="fluid_appearance_group">Appearance tuning</string>
+    <string name="fluid_appearance_tuning_title">Enable appearance tuning</string>
+    <string name="fluid_appearance_tuning_summary">Adjust card opacity and blur strength on top of the native material</string>
+    <string name="fluid_appearance_highlight_title">Notification rim follows media</string>
+    <string name="fluid_appearance_highlight_summary">Tint the lock screen notification rim with the current media cover colour</string>
+    <string name="fluid_appearance_percent_group">Opacity and blur</string>
+    <string name="fluid_appearance_opacity_island_title">Floating card opacity</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">Lock screen opacity</string>
+    <string name="fluid_appearance_opacity_immersive_title">Music lock screen opacity</string>
+    <string name="fluid_appearance_blur_title">Blur strength</string>
+    <string name="fluid_appearance_save_failed">Unable to save the appearance setting. Please try again</string>
     <string name="feature_fluid_cloud_battery_title">Keep battery percentage outside icon</string>
     <string name="feature_fluid_cloud_battery_summary">Keep the percentage outside the battery icon while Fluid Cloud is shown</string>
     <string name="feature_group_control_center">Control Center</string>

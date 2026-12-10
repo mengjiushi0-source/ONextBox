@@ -16,6 +16,11 @@ internal object LspXposedReads {
         return runCatching { preferences.getBoolean(prefsKey, defaultValue) }.getOrDefault(defaultValue)
     }
 
+    fun int(key: String, defaultValue: Int): Int {
+        HookConfigSnapshot.int(key, defaultValue)?.let { return it }
+        return runCatching { preferences.getInt(key, defaultValue) }.getOrDefault(defaultValue)
+    }
+
     fun string(key: String, defaultValue: String): String? {
         HookConfigSnapshot.string(key, defaultValue)?.let { return it }
         return runCatching { preferences.getString(key, defaultValue) }.getOrDefault(defaultValue)

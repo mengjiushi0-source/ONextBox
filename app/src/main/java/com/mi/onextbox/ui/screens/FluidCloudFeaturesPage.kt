@@ -114,6 +114,7 @@ internal fun FluidCloudFeaturesPage(onOpen: (FeaturePageMode) -> Unit) {
             },
         )
     }
+    FluidCloudAppearanceSection()
     SettingsSection(title = stringResource(R.string.fluid_media_group))
     FeatureAnimatedGroup {
         row("main") { above, below ->

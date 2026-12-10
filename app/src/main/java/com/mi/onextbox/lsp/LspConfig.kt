@@ -168,6 +168,81 @@ object LspConfig {
         SETTINGS_FLUID_CLOUD_MATERIAL, KEY_FLUID_CLOUD_MATERIAL, false,
     )
 
+    // ---- Fluid Cloud appearance tuning ----------------------------------
+
+    internal const val KEY_FLUID_CLOUD_APPEARANCE_TUNING = "systemui_fluid_cloud_appearance_tuning"
+    private const val PROP_FLUID_CLOUD_APPEARANCE_TUNING = "oost.$KEY_FLUID_CLOUD_APPEARANCE_TUNING"
+    private const val PERSIST_PROP_FLUID_CLOUD_APPEARANCE_TUNING = "persist.sys.$PROP_FLUID_CLOUD_APPEARANCE_TUNING"
+    private const val SETTINGS_FLUID_CLOUD_APPEARANCE_TUNING = "oost_$KEY_FLUID_CLOUD_APPEARANCE_TUNING"
+
+    internal const val KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA = "systemui_fluid_cloud_highlight_follows_media"
+    private const val PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA = "oost.$KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA"
+    private const val PERSIST_PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA = "persist.sys.$PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA"
+    private const val SETTINGS_FLUID_CLOUD_HIGHLIGHT_MEDIA = "oost_$KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA"
+
+    internal const val KEY_FLUID_CLOUD_OPACITY_ISLAND = "systemui_fluid_cloud_opacity_island"
+    internal const val KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN = "systemui_fluid_cloud_opacity_lockscreen"
+    internal const val KEY_FLUID_CLOUD_OPACITY_IMMERSIVE = "systemui_fluid_cloud_opacity_immersive"
+    internal const val KEY_FLUID_CLOUD_BLUR_PERCENT = "systemui_fluid_cloud_blur_percent"
+
+    fun isFluidCloudAppearanceTuningEnabled(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_APPEARANCE_TUNING, false)
+
+    fun setFluidCloudAppearanceTuningEnabled(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(context, KEY_FLUID_CLOUD_APPEARANCE_TUNING, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_APPEARANCE_TUNING, PROP_FLUID_CLOUD_APPEARANCE_TUNING),
+            SETTINGS_FLUID_CLOUD_APPEARANCE_TUNING)
+
+    fun isFluidCloudAppearanceTuningEnabledXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_APPEARANCE_TUNING, PROP_FLUID_CLOUD_APPEARANCE_TUNING,
+        SETTINGS_FLUID_CLOUD_APPEARANCE_TUNING, KEY_FLUID_CLOUD_APPEARANCE_TUNING, false,
+    )
+
+    fun isFluidCloudHighlightFollowsMedia(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA, false)
+
+    fun setFluidCloudHighlightFollowsMedia(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(context, KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA, PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA),
+            SETTINGS_FLUID_CLOUD_HIGHLIGHT_MEDIA)
+
+    fun isFluidCloudHighlightFollowsMediaXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA, PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA,
+        SETTINGS_FLUID_CLOUD_HIGHLIGHT_MEDIA, KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA, false,
+    )
+
+    fun fluidCloudOpacityIsland(context: Context): Int =
+        prefs(context).getInt(KEY_FLUID_CLOUD_OPACITY_ISLAND, FluidCloudAppearanceRules.DEF_OPACITY_ISLAND)
+
+    fun fluidCloudOpacityLockscreen(context: Context): Int =
+        prefs(context).getInt(KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN, FluidCloudAppearanceRules.DEF_OPACITY_LOCKSCREEN)
+
+    fun fluidCloudOpacityImmersive(context: Context): Int =
+        prefs(context).getInt(KEY_FLUID_CLOUD_OPACITY_IMMERSIVE, FluidCloudAppearanceRules.DEF_OPACITY_IMMERSIVE)
+
+    fun fluidCloudBlurPercent(context: Context): Int =
+        prefs(context).getInt(KEY_FLUID_CLOUD_BLUR_PERCENT, FluidCloudAppearanceRules.DEF_BLUR)
+
+    fun fluidCloudOpacityXposed(surface: FluidCloudAppearanceRules.Surface): Int = when (surface) {
+        FluidCloudAppearanceRules.Surface.ISLAND -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_ISLAND, 45)
+        FluidCloudAppearanceRules.Surface.LOCKSCREEN -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN, 100)
+        FluidCloudAppearanceRules.Surface.IMMERSIVE -> readXposedInt(KEY_FLUID_CLOUD_OPACITY_IMMERSIVE, 100)
+    }
+
+    fun fluidCloudBlurPercentXposed(): Int = readXposedInt(KEY_FLUID_CLOUD_BLUR_PERCENT, 100)
+
+    fun setFluidCloudOpacityIsland(context: Context, value: Int) =
+        setSyncedIntPreference(context, KEY_FLUID_CLOUD_OPACITY_ISLAND, value)
+
+    fun setFluidCloudOpacityLockscreen(context: Context, value: Int) =
+        setSyncedIntPreference(context, KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN, value)
+
+    fun setFluidCloudOpacityImmersive(context: Context, value: Int) =
+        setSyncedIntPreference(context, KEY_FLUID_CLOUD_OPACITY_IMMERSIVE, value)
+
+    fun setFluidCloudBlurPercent(context: Context, value: Int) =
+        setSyncedIntPreference(context, KEY_FLUID_CLOUD_BLUR_PERCENT, value)
+
     private const val KEY_KEYBOARD_MATERIAL_UNLOCK = "keyboard_material_unlock"
     private const val PROP_KEYBOARD_MATERIAL_UNLOCK = "oost.$KEY_KEYBOARD_MATERIAL_UNLOCK"
     private const val PERSIST_PROP_KEYBOARD_MATERIAL_UNLOCK = "persist.sys.$PROP_KEYBOARD_MATERIAL_UNLOCK"
@@ -4152,6 +4227,19 @@ object LspConfig {
     private fun readXposedBoolean(persistPropertyKey: String, propertyKey: String, settingsKey: String,
         prefsKey: String, defaultValue: Boolean): Boolean =
         LspXposedReads.boolean(persistPropertyKey, propertyKey, settingsKey, prefsKey, defaultValue)
+
+    private fun readXposedInt(prefsKey: String, defaultValue: Int): Int =
+        LspXposedReads.int(prefsKey, defaultValue)
+
+    internal fun setSyncedIntPreference(context: Context, prefsKey: String, value: Int) {
+        if (!prefs(context).edit().putInt(prefsKey, value).commitOrReport()) return
+        syncReadableState(context)
+        syncScalarState(
+            value = value.toString(),
+            propertyKeys = listOf("persist.sys.oost.$prefsKey", "oost.$prefsKey"),
+            settingsGlobalKey = "oost_$prefsKey",
+        )
+    }
 
     private fun readXposedBooleanWithFallback(persistPropertyKey: String, propertyKey: String, settingsKey: String,
         prefsKey: String, defaultValue: Boolean): Boolean =

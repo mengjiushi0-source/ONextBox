@@ -317,6 +317,17 @@
     <string name="feature_fluid_cloud_card_group">卡片</string>
     <string name="feature_fluid_cloud_material_title">统一卡片材质</string>
     <string name="feature_fluid_cloud_material_failed">无法保存材质设置，请重试</string>
+    <string name="fluid_appearance_group">外观调节</string>
+    <string name="fluid_appearance_tuning_title">启用外观调节</string>
+    <string name="fluid_appearance_tuning_summary">在原生材质之上调节卡片不透明度与模糊强度</string>
+    <string name="fluid_appearance_highlight_title">通知高光跟随媒体</string>
+    <string name="fluid_appearance_highlight_summary">锁屏通知边框高光跟随当前音乐封面变色</string>
+    <string name="fluid_appearance_percent_group">不透明度与模糊</string>
+    <string name="fluid_appearance_opacity_island_title">顶部展开卡片不透明度</string>
+    <string name="fluid_appearance_opacity_lockscreen_title">锁屏流体云不透明度</string>
+    <string name="fluid_appearance_opacity_immersive_title">音乐锁屏底色不透明度</string>
+    <string name="fluid_appearance_blur_title">模糊强度</string>
+    <string name="fluid_appearance_save_failed">无法保存外观设置，请重试</string>
     <string name="feature_fluid_cloud_battery_title">保留图标外电量</string>
     <string name="feature_fluid_cloud_battery_summary">流体云显示时保留图标外的电量百分比</string>
     <string name="feature_group_control_center">控制中心</string>
