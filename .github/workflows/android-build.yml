@@ -1,7 +1,10 @@
 name: Build
-run-name: ONextBox ${{ inputs.channel == 'ci' && 'CI' || 'Release' }} build
+run-name: ONextBox ${{ (github.ref_type == 'tag' || inputs.channel == 'release') && 'Release' || 'CI' }} build
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       channel:
@@ -29,7 +32,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    environment: telegram_bot
 
     steps:
       - name: Checkout
@@ -227,7 +229,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish signed CI APKs for in-app updates
-        if: ${{ github.repository == 'MiToverG422/ONextBox' && github.ref == 'refs/heads/main' && steps.channel.outputs.name == 'ci' && steps.signing.outputs.has_release_signing == 'true' }}
+        if: ${{ github.repository == 'mengjiushi0-source/ONextBox' && github.ref == 'refs/heads/main' && steps.channel.outputs.name == 'ci' && steps.signing.outputs.has_release_signing == 'true' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -256,7 +258,7 @@ jobs:
           fi
 
       - name: Send Release APK to Telegram
-        if: ${{ !cancelled() && steps.release_apk.outcome == 'success' && github.ref_type != 'tag' && github.repository == 'MiToverG422/ONextBox' }}
+        if: ${{ !cancelled() && steps.release_apk.outcome == 'success' && github.ref_type != 'tag' && github.repository == 'mengjiushi0-source/ONextBox' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -270,4 +272,9 @@ jobs:
           VERSION_NAME: ${{ steps.apks.outputs.version_name }}
           VERSION_SLUG: ${{ steps.apks.outputs.version_slug }}
           VERSION_CODE: ${{ steps.apks.outputs.version_code }}
-        run: bash .github/scripts/send-telegram-apks.sh
+        run: |
+          if [[ -n "${TG_BOT_TOKEN:-}" ]]; then
+            bash .github/scripts/send-telegram-apks.sh
+          else
+            echo "TELEGRAM_BOT_TOKEN not configured; skipping Telegram upload."
+          fi

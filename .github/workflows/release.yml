@@ -18,10 +18,9 @@ jobs:
     secrets: inherit
 
   publish:
-    if: github.repository == 'MiToverG422/ONextBox'
+    if: github.repository == 'mengjiushi0-source/ONextBox'
     needs: build
     runs-on: ubuntu-24.04
-    environment: telegram_bot
 
     steps:
       - name: Checkout release sources
@@ -99,4 +98,9 @@ jobs:
           VERSION_NAME: ${{ steps.apks.outputs.version_name }}
           VERSION_SLUG: ${{ steps.apks.outputs.version_slug }}
           VERSION_CODE: ${{ steps.apks.outputs.version_code }}
-        run: bash .github/scripts/send-telegram-apks.sh
+        run: |
+          if [[ -n "${TG_BOT_TOKEN:-}" ]]; then
+            bash .github/scripts/send-telegram-apks.sh
+          else
+            echo "TELEGRAM_BOT_TOKEN not configured; skipping Telegram upload."
+          fi

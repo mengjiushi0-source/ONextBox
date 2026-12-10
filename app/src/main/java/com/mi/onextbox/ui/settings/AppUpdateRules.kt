@@ -3,7 +3,7 @@ package com.mi.onextbox.ui.settings
 import java.util.Locale
 
 internal object AppUpdateRules {
-    const val MAIN_REPOSITORY = "MiToverG422/ONextBox"
+    const val MAIN_REPOSITORY = "mengjiushi0-source/ONextBox"
     const val CI_RELEASE_TAG = "ci-latest"
 
     private val versionNameRegex = Regex(
