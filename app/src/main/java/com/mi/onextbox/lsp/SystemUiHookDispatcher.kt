@@ -12,11 +12,21 @@ internal object SystemUiHookDispatcher {
 
     private val fluidCloudAppearanceHooker: FluidCloudAppearanceHooker by lazy {
         FluidCloudAppearanceHooker(
-            enabled = LspConfig::isFluidCloudAppearanceTuningEnabledXposed,
+            isEnabled = LspConfig::isFluidCloudAppearanceTuningEnabledXposed,
             opacityPercent = LspConfig::fluidCloudOpacityXposed,
             blurPercent = LspConfig::fluidCloudBlurPercentXposed,
             highlightFollowsMedia = LspConfig::isFluidCloudHighlightFollowsMediaXposed,
             mediaCoverColor = MediaCoverColor::current,
+            logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
+            diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
+        )
+    }
+
+    private val fluidCloudIslandHooker: FluidCloudIslandHooker by lazy {
+        FluidCloudIslandHooker(
+            isEnabled = LspConfig::isFluidCloudAppearanceTuningEnabledXposed,
+            islandOpacity = { LspConfig.fluidCloudOpacityXposed(FluidCloudAppearanceRules.Surface.ISLAND) },
+            blurPercent = LspConfig::fluidCloudBlurPercentXposed,
             logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
             diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
         )
@@ -93,6 +103,7 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("FluidCloudBatteryHooker.hook") { FluidCloudBatteryHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudMaterialHooker.hook") { FluidCloudMaterialHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudAppearanceHooker.hook") { fluidCloudAppearanceHooker.hook(classLoader) }
+        RuntimeDiagnostics.measure("FluidCloudIslandHooker.hook") { fluidCloudIslandHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("PermanentClockSecondsHooker.hookSystemUi") { PermanentClockSecondsHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("ClockPeriodHooker.hook") { ClockPeriodHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("ClockTabularDigitsHooker.hook") { ClockTabularDigitsHooker.hook(classLoader) }

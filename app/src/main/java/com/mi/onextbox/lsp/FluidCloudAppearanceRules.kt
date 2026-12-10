@@ -108,6 +108,35 @@ internal object FluidCloudAppearanceRules {
 
     fun alphaOf(packedArgb: Int): Int = (packedArgb ushr 24) and 0xFF
 
+    /** Alpha the reference module falls back to when the observed island colour is fully transparent. */
+    const val DEFAULT_ISLAND_ALPHA = 174
+
+    /**
+     * Island backdrop colour: scales the alpha of the existing colour but keeps its RGB.
+     *
+     * The reference `computeDirectBbdColorArgb` forces a fixed dark RGB (`0x1A1A1F`) when it fades
+     * the island; the RGB is preserved here instead so a wallpaper-derived island tint is not lost,
+     * and only the transparency the user asked for is applied.
+     */
+    fun islandColor(base: Int, percent: Int): Int {
+        val alpha = alphaOf(base).let { if (it <= 0) DEFAULT_ISLAND_ALPHA else it }
+        if (isIdentityOpacity(percent)) return base
+        val scaled = (alpha * opacityScale(percent)).toInt().coerceIn(MIN_ALPHA, MAX_ALPHA)
+        return (scaled shl 24) or (base and 0xFFFFFF)
+    }
+
+    /**
+     * Tier-1 stable simple class names the ColorOS fluid cloud card views keep even after OPPO
+     * moves their package into the `plugins.r8.` namespace (the 1.1.4 resolver's tier-1). Matching
+     * on the simple name instead of the full name is what keeps the island filter alive across a
+     * `seedling.card.` -> `r8.` move, which is exactly where the reference module 1.1.3 broke.
+     */
+    private val ISLAND_CARD_SIMPLE_NAMES = setOf(
+        "CardView", "CardContainer", "CardBackgroundView", "CardGradientOverlayView", "InstantContainer",
+    )
+
+    fun isIslandCardName(simpleName: String): Boolean = simpleName in ISLAND_CARD_SIMPLE_NAMES
+
     /**
      * Packs "follows media" and "night" into the colour's high bits so a single int works as a
      * cache key. Mirrors the reference implementation's trick: one comparison instead of three.

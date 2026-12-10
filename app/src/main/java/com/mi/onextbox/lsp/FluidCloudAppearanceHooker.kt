@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * place holding both the per-view proxy (which repaints via `applyBlurConfig`) and its config.
  */
 internal class FluidCloudAppearanceHooker(
-    private val enabled: () -> Boolean,
+    private val isEnabled: () -> Boolean,
     private val opacityPercent: (Surface) -> Int,
     private val blurPercent: () -> Int,
     private val highlightFollowsMedia: () -> Boolean,
@@ -91,7 +91,7 @@ internal class FluidCloudAppearanceHooker(
     }
 
     private fun enabled() =
-        !HotReloadLifecycle.isRetiring && LspConfig.isFluidCloudAppearanceTuningEnabledXposed()
+        !HotReloadLifecycle.isRetiring && isEnabled()
 
     // ----------------------------------------------------- opacity + blur
 
@@ -125,6 +125,11 @@ internal class FluidCloudAppearanceHooker(
                     "surface:${view?.javaClass?.simpleName}|$mode",
                     "Fluid Cloud surface ${view?.javaClass?.simpleName} [$mode] -> $surface",
                 )
+
+                // The island backdrop is drawn through BackgroundBlurDrawable, not ViewBlurManager;
+                // FluidCloudIslandHooker owns it. Applying the island tier here would wrongly dim
+                // shade rows that resolve to ISLAND, so leave them native and skip.
+                if (surface == Surface.ISLAND) return@Hooker result
 
                 val opacity = opacityPercent(surface)
                 // Nothing has been written yet and both knobs are at 100%: nothing to do or undo.
