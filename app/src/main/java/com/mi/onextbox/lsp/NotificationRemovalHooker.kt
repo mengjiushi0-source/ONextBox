@@ -42,6 +42,7 @@ internal object NotificationRemovalHooker {
     private fun enabled(feature: NotificationRemovalFeature) =
         LspConfig.isNotificationRemovalEnabledXposed(feature)
 
+    @SuppressLint("SoonBlockedPrivateApi") // Framework access runs inside the Hook host.
     fun hookOxygen15(loader: ClassLoader) {
         val notices = setOf(NotificationRemovalFeature.DeveloperMode, NotificationRemovalFeature.MuteNotifications,
             NotificationRemovalFeature.DoNotDisturb)
