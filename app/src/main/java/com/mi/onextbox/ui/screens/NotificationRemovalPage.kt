@@ -40,7 +40,6 @@ internal fun NotificationRemovalPage() {
         Triple(Feature.DoNotDisturb, R.string.notification_removal_dnd, 0),
         Triple(Feature.HotspotPowerConsumption, R.string.notification_removal_hotspot, 0),
         Triple(Feature.MuteNotifications, R.string.notification_removal_mute, 0),
-        Triple(Feature.GtMode, R.string.notification_removal_gt, 0),
     )
 
     SettingsGroup {

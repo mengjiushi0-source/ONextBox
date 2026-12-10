@@ -19,7 +19,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.mi.onextbox.R
 import com.mi.onextbox.lsp.LspPreferenceStore
 import com.mi.onextbox.lsp.SystemCustomizationSettings.Feature
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.layout.BottomBarHostHeight
 import com.mi.onextbox.ui.settings.FeatureSettingWriteQueue
 import com.mi.onextbox.ui.settings.SettingsGroup
@@ -145,8 +144,8 @@ class FolderExpansionUiTest {
                     showBack = true, onBack = {}, externalScrollState = scroll,
                     bottomContentPadding = BottomBarHostHeight,
                 ) {
-                    DesktopFeaturesPage(FeaturePageMode.DesktopIcons, false, {}, AssistantScreenOption.Default,
-                        {}, false, {}, 0, {}, {})
+                    DesktopFeaturesPage(FeaturePageMode.DesktopIcons, false, {},
+                        false, {}, 0, {}, {})
                 }
             }
         }

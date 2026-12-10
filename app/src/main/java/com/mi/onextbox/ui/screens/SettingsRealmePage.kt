@@ -29,8 +29,6 @@ internal val realmeFeatureTitles = listOf(
     SettingsRealmeFeature.Laboratory to R.string.settings_realme_laboratory,
     SettingsRealmeFeature.DcDimming to R.string.settings_realme_dc_dimming,
     SettingsRealmeFeature.DualMusic to R.string.settings_realme_dual_music,
-    SettingsRealmeFeature.SleepCapsule to R.string.settings_realme_sleep_capsule,
-    SettingsRealmeFeature.HeartRate to R.string.settings_realme_heart_rate,
 )
 
 @Composable
@@ -68,11 +66,7 @@ internal fun SettingsRealmePage(availableTitles: Set<Int>? = null) {
             val ready = dependencies[feature] != false
             row(feature.key, visible = (availableTitles == null || title in availableTitles) &&
                 (feature !in SettingsRealmeLaboratory.children || values[SettingsRealmeFeature.Laboratory] == true)) { above, below ->
-                val dependencySummary = when (feature) {
-                    SettingsRealmeFeature.SleepCapsule -> stringResource(R.string.settings_realme_sleep_dependency)
-                    SettingsRealmeFeature.HeartRate -> stringResource(R.string.settings_realme_heart_dependency)
-                    else -> ""
-                }
+                val dependencySummary = ""
                 val summary = dependencySummary + if (!ready) "\n" + stringResource(R.string.settings_realme_dependency_unavailable) else ""
                 SettingsToggleRow(
                     title = stringResource(title), summary = summary,

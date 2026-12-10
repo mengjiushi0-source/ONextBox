@@ -9,7 +9,6 @@ import com.mi.onextbox.ui.settings.AboutPageMode
 import com.mi.onextbox.ui.settings.SoftwareUpdateUiState
 import com.mi.onextbox.ui.common.AppThemeMode
 import com.mi.onextbox.ui.common.AppUiStyle
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.common.BottomTab
 import com.mi.onextbox.ui.layout.BottomBarCollapseState
 import com.mi.onextbox.ui.layout.BottomBarAutoCollapse
@@ -41,7 +40,6 @@ internal data class RootUiState(
     val appThemeColorSpec: Int,
     val permissionMonitorVisible: Boolean,
     val nativeNotifyIconEnabled: Boolean,
-    val nativeNotificationBubblesEnabled: Boolean,
     val systemUiInternationalNetworkDisplayEnabled: Boolean,
     val systemUiHideMobileRoamingIndicatorEnabled: Boolean,
     val systemUiInternationalNotificationStyleEnabled: Boolean,
@@ -52,9 +50,7 @@ internal data class RootUiState(
     val systemUiForceNativeClipboardOverlayEnabled: Boolean,
     val settingsForceGoogleEntryEnabled: Boolean,
     val gmsRegionRestrictionBypassEnabled: Boolean,
-    val extremeRefresh165Enabled: Boolean,
     val launcherLayoutUnlocked: Boolean,
-    val assistantScreenOption: AssistantScreenOption,
     val recentTaskRadiusEnabled: Boolean,
     val recentTaskRadiusDp: Int,
     val aodEnhanceEnabled: Boolean,
@@ -64,7 +60,6 @@ internal data class RootUiState(
     val aodAllDayUnlockEnabled: Boolean,
     val aodSingleClickBlockEnabled: Boolean,
     val assistantPowerMode: Int,
-    val assistantGestureCircleEnabled: Boolean,
     val assistantGestureCircleC17Enabled: Boolean,
     val assistantNativePowerEnabled: Boolean,
     val assistantNativeCircleEnabled: Boolean,
@@ -95,7 +90,6 @@ internal data class RootActions(
     val onAppThemeColorSpecChange: (Int) -> Unit,
     val onPermissionMonitorVisibleChange: (Boolean) -> Unit,
     val onNativeNotifyIconEnabledChange: (Boolean) -> Unit,
-    val onNativeNotificationBubblesEnabledChange: (Boolean) -> Unit,
     val onSystemUiInternationalNetworkDisplayEnabledChange: (Boolean) -> Unit,
     val onSystemUiHideMobileRoamingIndicatorEnabledChange: (Boolean) -> Unit,
     val onSystemUiInternationalNotificationStyleEnabledChange: (Boolean) -> Unit,
@@ -106,9 +100,7 @@ internal data class RootActions(
     val onSystemUiForceNativeClipboardOverlayEnabledChange: (Boolean) -> Unit,
     val onSettingsForceGoogleEntryEnabledChange: (Boolean) -> Unit,
     val onGmsRegionRestrictionBypassEnabledChange: (Boolean) -> Unit,
-    val onExtremeRefresh165EnabledChange: (Boolean) -> Unit,
     val onLauncherLayoutUnlockedChange: (Boolean) -> Unit,
-    val onAssistantScreenOptionChange: (AssistantScreenOption) -> Unit,
     val onRecentTaskRadiusEnabledChange: (Boolean) -> Unit,
     val onRecentTaskRadiusDpChange: (Int) -> Unit,
     val onAodEnhanceEnabledChange: (Boolean) -> Unit,
@@ -118,7 +110,6 @@ internal data class RootActions(
     val onAodAllDayUnlockEnabledChange: (Boolean) -> Unit,
     val onAodSingleClickBlockEnabledChange: (Boolean) -> Unit,
     val onAssistantPowerModeChange: (Int) -> Unit,
-    val onAssistantGestureCircleEnabledChange: (Boolean) -> Unit,
     val onAssistantGestureCircleC17EnabledChange: (Boolean) -> Unit,
     val onAssistantNativePowerEnabledChange: (Boolean) -> Unit,
     val onAssistantNativeCircleEnabledChange: (Boolean) -> Unit,

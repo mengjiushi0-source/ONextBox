@@ -92,7 +92,6 @@ import com.mi.onextbox.lsp.GameAssistantSettings
 import com.mi.onextbox.lsp.OShareSettings
 import com.mi.onextbox.lsp.SoftwareUpdateSettings
 import com.mi.onextbox.lsp.FluidCloudBrowserSettings
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.common.CouiConfirmDialog
 import com.mi.onextbox.ui.common.ColorOsRefreshIconButton
 import com.mi.onextbox.ui.common.restartScopePackages
@@ -161,11 +160,8 @@ enum class FeaturePageMode(val isNestedPage: Boolean = false) {
     NotificationRemoval(true),
     MobileNetwork,
     AndroidSystem,
-    SideKey(true),
     Installer(true),
     CorePatch(true),
-    Esim,
-    EsimDiagnostics(true),
     AppMarket,
     Wallet,
     Battery,
@@ -333,8 +329,6 @@ fun FeatureSubRoute(
     onPermissionMonitorVisibleChange: (Boolean) -> Unit,
     nativeNotifyIconEnabled: Boolean,
     onNativeNotifyIconEnabledChange: (Boolean) -> Unit,
-    nativeNotificationBubblesEnabled: Boolean,
-    onNativeNotificationBubblesEnabledChange: (Boolean) -> Unit,
     systemUiInternationalNetworkDisplayEnabled: Boolean,
     onSystemUiInternationalNetworkDisplayEnabledChange: (Boolean) -> Unit,
     systemUiHideMobileRoamingIndicatorEnabled: Boolean,
@@ -355,12 +349,8 @@ fun FeatureSubRoute(
     onSettingsForceGoogleEntryEnabledChange: (Boolean) -> Unit,
     gmsRegionRestrictionBypassEnabled: Boolean,
     onGmsRegionRestrictionBypassEnabledChange: (Boolean) -> Unit,
-    extremeRefresh165Enabled: Boolean,
-    onExtremeRefresh165EnabledChange: (Boolean) -> Unit,
     launcherLayoutUnlocked: Boolean,
     onLauncherLayoutUnlockedChange: (Boolean) -> Unit,
-    assistantScreenOption: AssistantScreenOption,
-    onAssistantScreenOptionChange: (AssistantScreenOption) -> Unit,
     recentTaskRadiusEnabled: Boolean,
     onRecentTaskRadiusEnabledChange: (Boolean) -> Unit,
     recentTaskRadiusDp: Int,
@@ -379,8 +369,6 @@ fun FeatureSubRoute(
     onAodSingleClickBlockEnabledChange: (Boolean) -> Unit,
     assistantPowerMode: Int,
     onAssistantPowerModeChange: (Int) -> Unit,
-    assistantGestureCircleEnabled: Boolean,
-    onAssistantGestureCircleEnabledChange: (Boolean) -> Unit,
     assistantGestureCircleC17Enabled: Boolean,
     onAssistantGestureCircleC17EnabledChange: (Boolean) -> Unit,
     assistantNativePowerEnabled: Boolean,
@@ -465,7 +453,7 @@ fun FeatureSubRoute(
                     onClick = { pushMonitorRefresh++ },
                 )
             }
-            if (pageMode != FeaturePageMode.GlobalLocalization && pageMode != FeaturePageMode.Tools && pageMode != FeaturePageMode.More && pageMode != FeaturePageMode.EsimDiagnostics && pageMode != FeaturePageMode.TouchSampling && pageMode != FeaturePageMode.SystemMessages && pageMode != FeaturePageMode.NotiPanel) {
+            if (pageMode != FeaturePageMode.GlobalLocalization && pageMode != FeaturePageMode.Tools && pageMode != FeaturePageMode.More && pageMode != FeaturePageMode.TouchSampling && pageMode != FeaturePageMode.SystemMessages && pageMode != FeaturePageMode.NotiPanel) {
                 ColorOsRefreshIconButton(
                     contentDescription = stringResource(R.string.feature_restart_scope_confirm_action),
                     onClick = {
@@ -493,8 +481,6 @@ fun FeatureSubRoute(
                 onPermissionMonitorVisibleChange = onPermissionMonitorVisibleChange,
                 nativeNotifyIconEnabled = nativeNotifyIconEnabled,
                 onNativeNotifyIconEnabledChange = onNativeNotifyIconEnabledChange,
-                nativeNotificationBubblesEnabled = nativeNotificationBubblesEnabled,
-                onNativeNotificationBubblesEnabledChange = onNativeNotificationBubblesEnabledChange,
                 systemUiInternationalNetworkDisplayEnabled =
                     systemUiInternationalNetworkDisplayEnabled,
                 onSystemUiInternationalNetworkDisplayEnabledChange =
@@ -521,12 +507,8 @@ fun FeatureSubRoute(
                 onSettingsForceGoogleEntryEnabledChange = onSettingsForceGoogleEntryEnabledChange,
                 gmsRegionRestrictionBypassEnabled = gmsRegionRestrictionBypassEnabled,
                 onGmsRegionRestrictionBypassEnabledChange = onGmsRegionRestrictionBypassEnabledChange,
-                extremeRefresh165Enabled = extremeRefresh165Enabled,
-                onExtremeRefresh165EnabledChange = onExtremeRefresh165EnabledChange,
                 launcherLayoutUnlocked = launcherLayoutUnlocked,
                 onLauncherLayoutUnlockedChange = onLauncherLayoutUnlockedChange,
-                assistantScreenOption = assistantScreenOption,
-                onAssistantScreenOptionChange = onAssistantScreenOptionChange,
                 recentTaskRadiusEnabled = recentTaskRadiusEnabled,
                 onRecentTaskRadiusEnabledChange = onRecentTaskRadiusEnabledChange,
                 recentTaskRadiusDp = recentTaskRadiusDp,
@@ -545,8 +527,6 @@ fun FeatureSubRoute(
                 onAodSingleClickBlockEnabledChange = onAodSingleClickBlockEnabledChange,
                 assistantPowerMode = assistantPowerMode,
                 onAssistantPowerModeChange = onAssistantPowerModeChange,
-                assistantGestureCircleEnabled = assistantGestureCircleEnabled,
-                onAssistantGestureCircleEnabledChange = onAssistantGestureCircleEnabledChange,
                 assistantGestureCircleC17Enabled = assistantGestureCircleC17Enabled,
                 onAssistantGestureCircleC17EnabledChange =
                     onAssistantGestureCircleC17EnabledChange,
@@ -632,10 +612,7 @@ internal fun featurePageTitle(mode: FeaturePageMode): String = when (mode) {
     FeaturePageMode.MobileNetwork -> stringResource(R.string.feature_mobile_network_title)
     FeaturePageMode.AndroidSystem -> stringResource(R.string.feature_android_system_title)
     FeaturePageMode.CorePatch -> stringResource(R.string.corepatch_title)
-    FeaturePageMode.SideKey -> stringResource(R.string.side_key_title)
     FeaturePageMode.Installer -> stringResource(R.string.installer_title)
-    FeaturePageMode.Esim -> stringResource(R.string.feature_esim_title)
-    FeaturePageMode.EsimDiagnostics -> stringResource(R.string.feature_group_esim_diagnostics)
     FeaturePageMode.AppMarket -> stringResource(R.string.feature_app_market_title)
     FeaturePageMode.Wallet -> stringResource(R.string.feature_wallet_title)
     FeaturePageMode.Battery -> stringResource(R.string.battery_page_title)
@@ -750,9 +727,7 @@ internal fun featureRestartPackages(mode: FeaturePageMode): List<String> = when 
     FeaturePageMode.MobileNetwork -> listOf("com.android.phone")
     FeaturePageMode.AndroidSystem -> listOf("android", "system")
     FeaturePageMode.CorePatch -> emptyList() // Full device reboot, never kill system_server from this page.
-    FeaturePageMode.SideKey -> listOf("android", "system", "com.android.systemui")
     FeaturePageMode.Installer -> listOf("android", "system")
-    FeaturePageMode.Esim -> com.mi.onextbox.lsp.RegionalAppPackages.esim + "com.android.phone"
     FeaturePageMode.AppMarket -> listOf("com.heytap.market")
     FeaturePageMode.Wallet -> listOf("com.finshell.wallet")
     FeaturePageMode.Battery -> listOf("android", "system", "com.oplus.battery")
@@ -812,7 +787,6 @@ internal fun featureRestartPackages(mode: FeaturePageMode): List<String> = when 
     FeaturePageMode.Main,
     // C17 flexible handles also live in system_server. Offer no misleading SystemUI-only restart.
     FeaturePageMode.SystemUiSmallWindow,
-    FeaturePageMode.EsimDiagnostics,
     FeaturePageMode.SystemMessages,
     FeaturePageMode.AppErrors,
     FeaturePageMode.NotificationBatch,
@@ -1300,13 +1274,6 @@ private fun colorOs17FeatureMainEntries(): List<FeatureMainEntry> = buildList {
         )
         add(
             FeatureMainEntry(
-                titleRes = R.string.feature_esim_title,
-                iconPackages = com.mi.onextbox.lsp.RegionalAppPackages.esim,
-                pageMode = FeaturePageMode.Esim,
-            )
-        )
-        add(
-            FeatureMainEntry(
                 titleRes = R.string.feature_app_market_title,
                 iconPackages = listOf("com.heytap.market"),
                 pageMode = FeaturePageMode.AppMarket,
@@ -1603,8 +1570,6 @@ private fun FeatureSubPage(
     onPermissionMonitorVisibleChange: (Boolean) -> Unit,
     nativeNotifyIconEnabled: Boolean,
     onNativeNotifyIconEnabledChange: (Boolean) -> Unit,
-    nativeNotificationBubblesEnabled: Boolean,
-    onNativeNotificationBubblesEnabledChange: (Boolean) -> Unit,
     systemUiInternationalNetworkDisplayEnabled: Boolean,
     onSystemUiInternationalNetworkDisplayEnabledChange: (Boolean) -> Unit,
     systemUiHideMobileRoamingIndicatorEnabled: Boolean,
@@ -1625,12 +1590,8 @@ private fun FeatureSubPage(
     onSettingsForceGoogleEntryEnabledChange: (Boolean) -> Unit,
     gmsRegionRestrictionBypassEnabled: Boolean,
     onGmsRegionRestrictionBypassEnabledChange: (Boolean) -> Unit,
-    extremeRefresh165Enabled: Boolean,
-    onExtremeRefresh165EnabledChange: (Boolean) -> Unit,
     launcherLayoutUnlocked: Boolean,
     onLauncherLayoutUnlockedChange: (Boolean) -> Unit,
-    assistantScreenOption: AssistantScreenOption,
-    onAssistantScreenOptionChange: (AssistantScreenOption) -> Unit,
     recentTaskRadiusEnabled: Boolean,
     onRecentTaskRadiusEnabledChange: (Boolean) -> Unit,
     recentTaskRadiusDp: Int,
@@ -1649,8 +1610,6 @@ private fun FeatureSubPage(
     onAodSingleClickBlockEnabledChange: (Boolean) -> Unit,
     assistantPowerMode: Int,
     onAssistantPowerModeChange: (Int) -> Unit,
-    assistantGestureCircleEnabled: Boolean,
-    onAssistantGestureCircleEnabledChange: (Boolean) -> Unit,
     assistantGestureCircleC17Enabled: Boolean,
     onAssistantGestureCircleC17EnabledChange: (Boolean) -> Unit,
     assistantNativePowerEnabled: Boolean,
@@ -1690,8 +1649,6 @@ private fun FeatureSubPage(
             mode = mode,
             launcherLayoutUnlocked = launcherLayoutUnlocked,
             onLauncherLayoutUnlockedChange = onLauncherLayoutUnlockedChange,
-            assistantScreenOption = assistantScreenOption,
-            onAssistantScreenOptionChange = onAssistantScreenOptionChange,
             recentTaskRadiusEnabled = recentTaskRadiusEnabled,
             onRecentTaskRadiusEnabledChange = onRecentTaskRadiusEnabledChange,
             recentTaskRadiusDp = recentTaskRadiusDp,
@@ -1750,8 +1707,6 @@ private fun FeatureSubPage(
             onOpenSubPage = onOpenSubPage,
             nativeNotifyIconEnabled = nativeNotifyIconEnabled,
             onNativeNotifyIconEnabledChange = onNativeNotifyIconEnabledChange,
-            nativeNotificationBubblesEnabled = nativeNotificationBubblesEnabled,
-            onNativeNotificationBubblesEnabledChange = onNativeNotificationBubblesEnabledChange,
             systemUiInternationalNetworkDisplayEnabled =
                 systemUiInternationalNetworkDisplayEnabled,
             onSystemUiInternationalNetworkDisplayEnabledChange =
@@ -1776,16 +1731,12 @@ private fun FeatureSubPage(
             onSystemUiForceNativeClipboardOverlayEnabledChange = onSystemUiForceNativeClipboardOverlayEnabledChange,
         )
         FeaturePageMode.AndroidSystem -> AndroidSystemFeaturesPage(
-            onOpenSubPage = onOpenSubPage,
             gmsRegionRestrictionBypassEnabled = gmsRegionRestrictionBypassEnabled,
             onGmsRegionRestrictionBypassEnabledChange = onGmsRegionRestrictionBypassEnabledChange,
         )
         FeaturePageMode.MobileNetwork -> MobileNetworkFeaturesPage()
         FeaturePageMode.Installer -> InstallerPage()
         FeaturePageMode.CorePatch -> CorePatchPage()
-        FeaturePageMode.SideKey -> SideKeyFeaturesPage()
-        FeaturePageMode.Esim -> EsimFeaturesPage(onOpenSubPage = onOpenSubPage)
-        FeaturePageMode.EsimDiagnostics -> EsimDiagnosticsPage()
         FeaturePageMode.AppMarket -> AppMarketFeaturesPage()
         FeaturePageMode.Wallet -> WalletFeaturesPage()
         FeaturePageMode.Battery -> BatteryFeaturesPage(informationOnly = rememberSystemAdaptationVersion() == SystemAdaptationVersion.OxygenOs15)
@@ -1831,8 +1782,6 @@ private fun FeatureSubPage(
             onPermissionMonitorVisibleChange = onPermissionMonitorVisibleChange,
             settingsForceGoogleEntryEnabled = settingsForceGoogleEntryEnabled,
             onSettingsForceGoogleEntryEnabledChange = onSettingsForceGoogleEntryEnabledChange,
-            extremeRefresh165Enabled = extremeRefresh165Enabled,
-            onExtremeRefresh165EnabledChange = onExtremeRefresh165EnabledChange,
         )
         FeaturePageMode.TouchSampling -> TouchSamplingPage()
         FeaturePageMode.NotiPanel -> NotiPanelPage()
@@ -1855,8 +1804,6 @@ private fun FeatureSubPage(
         FeaturePageMode.Assistant -> AssistantFeaturesPage(
             assistantPowerMode = assistantPowerMode,
             onAssistantPowerModeChange = onAssistantPowerModeChange,
-            assistantGestureCircleEnabled = assistantGestureCircleEnabled,
-            onAssistantGestureCircleEnabledChange = onAssistantGestureCircleEnabledChange,
             assistantGestureCircleC17Enabled = assistantGestureCircleC17Enabled,
             onAssistantGestureCircleC17EnabledChange =
                 onAssistantGestureCircleC17EnabledChange,

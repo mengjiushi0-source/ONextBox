@@ -67,7 +67,6 @@ internal object SystemUiHookDispatcher {
         QsSliderPercentageHooker.hook(classLoader)
         SideVolumePercentageHooker.hook(classLoader)
         SideVolumeAppearanceHooker.hook(classLoader)
-        RuntimeDiagnostics.measure("SideKeySystemUiHooker.hook") { SideKeySystemUiHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("ImmersiveNavigationHooker.hook") { ImmersiveNavigationHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("AospBackPanelHooker.hook") { AospBackPanelHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("BackGestureHooker.hook") { BackGestureHooker.hook(classLoader) }

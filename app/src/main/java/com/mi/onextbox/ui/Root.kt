@@ -120,7 +120,6 @@ import com.mi.onextbox.ui.common.AppUiStyle
 import com.mi.onextbox.ui.common.AppUiStyleAppTheme
 import com.mi.onextbox.ui.common.ColorOs17AppTheme
 import com.mi.onextbox.ui.common.isMonet
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.common.BottomTab
 import com.mi.onextbox.ui.common.FpsMonitorOverlay
 import com.mi.onextbox.ui.common.bottomTabs
@@ -393,16 +392,7 @@ private sealed interface RootRoute : NavKey {
     data object FeatureCorePatch : RootRoute
 
     @Serializable
-    data object FeatureSideKey : RootRoute
-
-    @Serializable
     data object FeatureInstaller : RootRoute
-
-    @Serializable
-    data object FeatureEsim : RootRoute
-
-    @Serializable
-    data object FeatureEsimDiagnostics : RootRoute
 
     @Serializable
     data object FeatureAppMarket : RootRoute
@@ -659,10 +649,7 @@ private fun FeaturePageMode.toRootRoute(): RootRoute? = when (this) {
     FeaturePageMode.MobileNetwork -> RootRoute.FeatureMobileNetwork
     FeaturePageMode.AndroidSystem -> RootRoute.FeatureAndroidSystem
     FeaturePageMode.CorePatch -> RootRoute.FeatureCorePatch
-    FeaturePageMode.SideKey -> RootRoute.FeatureSideKey
     FeaturePageMode.Installer -> RootRoute.FeatureInstaller
-    FeaturePageMode.Esim -> RootRoute.FeatureEsim
-    FeaturePageMode.EsimDiagnostics -> RootRoute.FeatureEsimDiagnostics
     FeaturePageMode.AppMarket -> RootRoute.FeatureAppMarket
     FeaturePageMode.Wallet -> RootRoute.FeatureWallet
     FeaturePageMode.Battery -> RootRoute.FeatureBattery
@@ -771,8 +758,6 @@ private fun RootFeatureEntry(
         onPermissionMonitorVisibleChange = actions.onPermissionMonitorVisibleChange,
         nativeNotifyIconEnabled = ui.nativeNotifyIconEnabled,
         onNativeNotifyIconEnabledChange = actions.onNativeNotifyIconEnabledChange,
-        nativeNotificationBubblesEnabled = ui.nativeNotificationBubblesEnabled,
-        onNativeNotificationBubblesEnabledChange = actions.onNativeNotificationBubblesEnabledChange,
         systemUiInternationalNetworkDisplayEnabled =
             ui.systemUiInternationalNetworkDisplayEnabled,
         onSystemUiInternationalNetworkDisplayEnabledChange =
@@ -799,12 +784,8 @@ private fun RootFeatureEntry(
         onSettingsForceGoogleEntryEnabledChange = actions.onSettingsForceGoogleEntryEnabledChange,
         gmsRegionRestrictionBypassEnabled = ui.gmsRegionRestrictionBypassEnabled,
         onGmsRegionRestrictionBypassEnabledChange = actions.onGmsRegionRestrictionBypassEnabledChange,
-        extremeRefresh165Enabled = ui.extremeRefresh165Enabled,
-        onExtremeRefresh165EnabledChange = actions.onExtremeRefresh165EnabledChange,
         launcherLayoutUnlocked = ui.launcherLayoutUnlocked,
         onLauncherLayoutUnlockedChange = actions.onLauncherLayoutUnlockedChange,
-        assistantScreenOption = ui.assistantScreenOption,
-        onAssistantScreenOptionChange = actions.onAssistantScreenOptionChange,
         recentTaskRadiusEnabled = ui.recentTaskRadiusEnabled,
         onRecentTaskRadiusEnabledChange = actions.onRecentTaskRadiusEnabledChange,
         recentTaskRadiusDp = ui.recentTaskRadiusDp,
@@ -823,8 +804,6 @@ private fun RootFeatureEntry(
         onAodSingleClickBlockEnabledChange = actions.onAodSingleClickBlockEnabledChange,
         assistantPowerMode = ui.assistantPowerMode,
         onAssistantPowerModeChange = actions.onAssistantPowerModeChange,
-        assistantGestureCircleEnabled = ui.assistantGestureCircleEnabled,
-        onAssistantGestureCircleEnabledChange = actions.onAssistantGestureCircleEnabledChange,
         assistantGestureCircleC17Enabled = ui.assistantGestureCircleC17Enabled,
         onAssistantGestureCircleC17EnabledChange =
             actions.onAssistantGestureCircleC17EnabledChange,
@@ -956,8 +935,6 @@ fun Root(
     onPermissionMonitorVisibleChange: (Boolean) -> Unit,
     nativeNotifyIconEnabled: Boolean,
     onNativeNotifyIconEnabledChange: (Boolean) -> Unit,
-    nativeNotificationBubblesEnabled: Boolean,
-    onNativeNotificationBubblesEnabledChange: (Boolean) -> Unit,
     systemUiInternationalNetworkDisplayEnabled: Boolean,
     onSystemUiInternationalNetworkDisplayEnabledChange: (Boolean) -> Unit,
     systemUiHideMobileRoamingIndicatorEnabled: Boolean,
@@ -978,12 +955,8 @@ fun Root(
     onSettingsForceGoogleEntryEnabledChange: (Boolean) -> Unit,
     gmsRegionRestrictionBypassEnabled: Boolean,
     onGmsRegionRestrictionBypassEnabledChange: (Boolean) -> Unit,
-    extremeRefresh165Enabled: Boolean,
-    onExtremeRefresh165EnabledChange: (Boolean) -> Unit,
     launcherLayoutUnlocked: Boolean,
     onLauncherLayoutUnlockedChange: (Boolean) -> Unit,
-    assistantScreenOption: AssistantScreenOption,
-    onAssistantScreenOptionChange: (AssistantScreenOption) -> Unit,
     recentTaskRadiusEnabled: Boolean,
     onRecentTaskRadiusEnabledChange: (Boolean) -> Unit,
     recentTaskRadiusDp: Int,
@@ -1002,8 +975,6 @@ fun Root(
     onAodSingleClickBlockEnabledChange: (Boolean) -> Unit,
     assistantPowerMode: Int,
     onAssistantPowerModeChange: (Int) -> Unit,
-    assistantGestureCircleEnabled: Boolean,
-    onAssistantGestureCircleEnabledChange: (Boolean) -> Unit,
     assistantGestureCircleC17Enabled: Boolean,
     onAssistantGestureCircleC17EnabledChange: (Boolean) -> Unit,
     assistantNativePowerEnabled: Boolean,
@@ -1153,10 +1124,7 @@ fun Root(
                     subclass(RootRoute.FeatureMobileNetwork::class)
                     subclass(RootRoute.FeatureAndroidSystem::class)
                     subclass(RootRoute.FeatureCorePatch::class)
-                    subclass(RootRoute.FeatureSideKey::class)
                     subclass(RootRoute.FeatureInstaller::class)
-                    subclass(RootRoute.FeatureEsim::class)
-                    subclass(RootRoute.FeatureEsimDiagnostics::class)
                     subclass(RootRoute.FeatureAppMarket::class)
                     subclass(RootRoute.FeatureWallet::class)
                     subclass(RootRoute.FeatureBattery::class)
@@ -2117,7 +2085,6 @@ fun Root(
             appThemeColorSpec = appThemeColorSpec,
             permissionMonitorVisible = permissionMonitorVisible,
             nativeNotifyIconEnabled = nativeNotifyIconEnabled,
-            nativeNotificationBubblesEnabled = nativeNotificationBubblesEnabled,
             systemUiInternationalNetworkDisplayEnabled =
                 systemUiInternationalNetworkDisplayEnabled,
             systemUiHideMobileRoamingIndicatorEnabled =
@@ -2131,9 +2098,7 @@ fun Root(
             systemUiForceNativeClipboardOverlayEnabled = systemUiForceNativeClipboardOverlayEnabled,
             settingsForceGoogleEntryEnabled = settingsForceGoogleEntryEnabled,
             gmsRegionRestrictionBypassEnabled = gmsRegionRestrictionBypassEnabled,
-            extremeRefresh165Enabled = extremeRefresh165Enabled,
             launcherLayoutUnlocked = launcherLayoutUnlocked,
-            assistantScreenOption = assistantScreenOption,
             recentTaskRadiusEnabled = recentTaskRadiusEnabled,
             recentTaskRadiusDp = recentTaskRadiusDp,
             aodEnhanceEnabled = aodEnhanceEnabled,
@@ -2143,7 +2108,6 @@ fun Root(
             aodAllDayUnlockEnabled = aodAllDayUnlockEnabled,
             aodSingleClickBlockEnabled = aodSingleClickBlockEnabled,
             assistantPowerMode = assistantPowerMode,
-            assistantGestureCircleEnabled = assistantGestureCircleEnabled,
             assistantGestureCircleC17Enabled = assistantGestureCircleC17Enabled,
             assistantNativePowerEnabled = assistantNativePowerEnabled,
             assistantNativeCircleEnabled = assistantNativeCircleEnabled,
@@ -2172,7 +2136,6 @@ fun Root(
             onAppThemeColorSpecChange = onAppThemeColorSpecChange,
             onPermissionMonitorVisibleChange = onPermissionMonitorVisibleChange,
             onNativeNotifyIconEnabledChange = onNativeNotifyIconEnabledChange,
-            onNativeNotificationBubblesEnabledChange = onNativeNotificationBubblesEnabledChange,
             onSystemUiInternationalNetworkDisplayEnabledChange =
                 onSystemUiInternationalNetworkDisplayEnabledChange,
             onSystemUiHideMobileRoamingIndicatorEnabledChange =
@@ -2186,9 +2149,7 @@ fun Root(
             onSystemUiForceNativeClipboardOverlayEnabledChange = onSystemUiForceNativeClipboardOverlayEnabledChange,
             onSettingsForceGoogleEntryEnabledChange = onSettingsForceGoogleEntryEnabledChange,
             onGmsRegionRestrictionBypassEnabledChange = onGmsRegionRestrictionBypassEnabledChange,
-            onExtremeRefresh165EnabledChange = onExtremeRefresh165EnabledChange,
             onLauncherLayoutUnlockedChange = onLauncherLayoutUnlockedChange,
-            onAssistantScreenOptionChange = onAssistantScreenOptionChange,
             onRecentTaskRadiusEnabledChange = onRecentTaskRadiusEnabledChange,
             onRecentTaskRadiusDpChange = onRecentTaskRadiusDpChange,
             onAodEnhanceEnabledChange = onAodEnhanceEnabledChange,
@@ -2198,7 +2159,6 @@ fun Root(
             onAodAllDayUnlockEnabledChange = onAodAllDayUnlockEnabledChange,
             onAodSingleClickBlockEnabledChange = onAodSingleClickBlockEnabledChange,
             onAssistantPowerModeChange = onAssistantPowerModeChange,
-            onAssistantGestureCircleEnabledChange = onAssistantGestureCircleEnabledChange,
             onAssistantGestureCircleC17EnabledChange =
                 onAssistantGestureCircleC17EnabledChange,
             onAssistantNativePowerEnabledChange = onAssistantNativePowerEnabledChange,
@@ -2520,15 +2480,6 @@ fun Root(
             }
             entry<RootRoute.FeatureCorePatch> {
                 featureEntryContent(FeaturePageMode.CorePatch)
-            }
-            entry<RootRoute.FeatureSideKey> {
-                featureEntryContent(FeaturePageMode.SideKey)
-            }
-            entry<RootRoute.FeatureEsim> {
-                featureEntryContent(FeaturePageMode.Esim)
-            }
-            entry<RootRoute.FeatureEsimDiagnostics> {
-                featureEntryContent(FeaturePageMode.EsimDiagnostics)
             }
             entry<RootRoute.FeatureAppMarket> {
                 featureEntryContent(FeaturePageMode.AppMarket)

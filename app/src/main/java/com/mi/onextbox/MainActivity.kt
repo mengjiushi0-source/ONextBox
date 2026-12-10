@@ -62,12 +62,9 @@ import com.mi.onextbox.ui.common.AppThemePaletteStyle
 import com.mi.onextbox.ui.common.AppUiStyle
 import com.mi.onextbox.ui.common.rememberAppUiStyleValues
 import com.mi.onextbox.ui.common.pageDensityScale
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.common.RootAccessState
-import com.mi.onextbox.ui.common.applyAssistantScreenOption
 import com.mi.onextbox.ui.common.applyLauncherLayoutUnlocked
 import com.mi.onextbox.ui.common.applyPermissionMonitorVisibility
-import com.mi.onextbox.ui.common.queryAssistantScreenOption
 import com.mi.onextbox.ui.common.queryLauncherLayoutUnlocked
 import com.mi.onextbox.ui.common.queryPermissionMonitorVisibility
 import com.mi.onextbox.ui.common.queryRootAccess
@@ -85,7 +82,6 @@ private data class StartupRefreshState(
     val rootGranted: Boolean,
     val permissionMonitorVisible: Boolean,
     val launcherLayoutUnlocked: Boolean,
-    val assistantScreenOption: AssistantScreenOption
 )
 
 private fun AppThemeMode.withDynamicColor(): AppThemeMode = when (this) {
@@ -257,15 +253,6 @@ class MainActivity : ComponentActivity() {
                 LspConfig.setNativeNotifyIconEnabled(this@MainActivity, value)
             }
             var nativeNotifyIconEnabled by nativeNotifyIconEnabledState
-            val nativeNotificationBubblesEnabledState = rememberConfigState(
-                initialLspConfig.nativeNotificationBubblesEnabled,
-            ) { value ->
-                LspConfig.setNativeNotificationBubblesEnabled(
-                    this@MainActivity,
-                    value
-                )
-            }
-            var nativeNotificationBubblesEnabled by nativeNotificationBubblesEnabledState
             val systemUiInternationalNetworkDisplayEnabledState = rememberConfigState(
                 initialLspConfig.systemUiInternationalNetworkDisplayEnabled,
             ) { value ->
@@ -344,20 +331,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
             var gmsRegionRestrictionBypassEnabled by gmsRegionRestrictionBypassEnabledState
-            val extremeRefresh165EnabledState = rememberConfigState(
-                initialLspConfig.extremeRefresh165Enabled,
-            ) { value ->
-                LspConfig.setExtremeRefresh165Enabled(this@MainActivity, value)
-            }
-            var extremeRefresh165Enabled by extremeRefresh165EnabledState
             var permissionMonitorVisible by rememberSaveable {
                 mutableStateOf(false)
             }
             var launcherLayoutUnlocked by rememberSaveable {
                 mutableStateOf(false)
-            }
-            var assistantScreenOption by rememberSaveable {
-                mutableStateOf(AssistantScreenOption.Default)
             }
             val recentTaskRadiusEnabledState = rememberConfigState(
                 initialLspConfig.recentTaskRadiusEnabled,
@@ -426,15 +404,6 @@ class MainActivity : ComponentActivity() {
                 LspConfig.setAssistantPowerMode(this@MainActivity, value)
             }
             var assistantPowerMode by assistantPowerModeState
-            val assistantGestureCircleEnabledState = rememberConfigState(
-                initialLspConfig.assistantGestureCircleEnabled,
-            ) { value ->
-                LspConfig.setAssistantGestureCircleEnabled(
-                    this@MainActivity,
-                    value
-                )
-            }
-            var assistantGestureCircleEnabled by assistantGestureCircleEnabledState
             val assistantGestureCircleC17EnabledState = rememberConfigState(
                 initialLspConfig.assistantGestureCircleC17Enabled,
             ) { value ->
@@ -467,8 +436,6 @@ class MainActivity : ComponentActivity() {
             }
             fun applyLspConfigSnapshot(snapshot: LspConfig.UiSnapshot) {
                 nativeNotifyIconEnabledState.replaceFromSource(snapshot.nativeNotifyIconEnabled)
-                nativeNotificationBubblesEnabledState.replaceFromSource(snapshot.nativeNotificationBubblesEnabled)
-                extremeRefresh165EnabledState.replaceFromSource(snapshot.extremeRefresh165Enabled)
                 recentTaskRadiusEnabledState.replaceFromSource(snapshot.recentTaskRadiusEnabled)
                 recentTaskRadiusDpState.replaceFromSource(snapshot.recentTaskRadiusDp)
                 aodEnhanceEnabledState.replaceFromSource(snapshot.aodEnhanceEnabled)
@@ -488,7 +455,6 @@ class MainActivity : ComponentActivity() {
                 settingsForceGoogleEntryEnabledState.replaceFromSource(snapshot.settingsForceGoogleEntryEnabled)
                 gmsRegionRestrictionBypassEnabledState.replaceFromSource(snapshot.gmsRegionRestrictionBypassEnabled)
                 assistantPowerModeState.replaceFromSource(snapshot.assistantPowerMode)
-                assistantGestureCircleEnabledState.replaceFromSource(snapshot.assistantGestureCircleEnabled)
                 assistantGestureCircleC17EnabledState.replaceFromSource(snapshot.assistantGestureCircleC17Enabled)
                 assistantNativePowerEnabledState.replaceFromSource(snapshot.assistantNativePowerEnabled)
                 assistantNativeCircleEnabledState.replaceFromSource(snapshot.assistantNativeCircleEnabled)
@@ -505,7 +471,6 @@ class MainActivity : ComponentActivity() {
                 }
                 permissionMonitorVisible = state.permissionMonitorVisible
                 launcherLayoutUnlocked = state.launcherLayoutUnlocked
-                assistantScreenOption = state.assistantScreenOption
             }
             LaunchedEffect(Unit) {
                 com.mi.onextbox.ui.screens.EnabledFeatureEdits.changes.collect {
@@ -539,7 +504,6 @@ class MainActivity : ComponentActivity() {
                         rootGranted = currentRootAccess.state == RootAccessState.Granted,
                         permissionMonitorVisible = systemSettings.permissionMonitorVisible,
                         launcherLayoutUnlocked = systemSettings.launcherLayoutUnlocked,
-                        assistantScreenOption = systemSettings.assistantScreenOption
                     )
                 }
                 applyRefreshStateWithoutWriteBack(startupState)
@@ -574,7 +538,6 @@ class MainActivity : ComponentActivity() {
                                     rootGranted = currentRootAccess.state == RootAccessState.Granted,
                                     permissionMonitorVisible = systemSettings.permissionMonitorVisible,
                                     launcherLayoutUnlocked = systemSettings.launcherLayoutUnlocked,
-                                    assistantScreenOption = systemSettings.assistantScreenOption
                                 )
                             }
                             applyRefreshStateWithoutWriteBack(refreshState)
@@ -688,8 +651,6 @@ class MainActivity : ComponentActivity() {
                 },
                 nativeNotifyIconEnabled = nativeNotifyIconEnabled,
                 onNativeNotifyIconEnabledChange = { nativeNotifyIconEnabled = it },
-                nativeNotificationBubblesEnabled = nativeNotificationBubblesEnabled,
-                onNativeNotificationBubblesEnabledChange = { nativeNotificationBubblesEnabled = it },
                 systemUiInternationalNetworkDisplayEnabled =
                     systemUiInternationalNetworkDisplayEnabled,
                 onSystemUiInternationalNetworkDisplayEnabledChange = {
@@ -723,8 +684,6 @@ class MainActivity : ComponentActivity() {
                 onGmsRegionRestrictionBypassEnabledChange = {
                     gmsRegionRestrictionBypassEnabled = it
                 },
-                extremeRefresh165Enabled = extremeRefresh165Enabled,
-                onExtremeRefresh165EnabledChange = { extremeRefresh165Enabled = it },
                 launcherLayoutUnlocked = launcherLayoutUnlocked,
                 onLauncherLayoutUnlockedChange = { enabled ->
                     launcherLayoutUnlocked = enabled
@@ -735,20 +694,6 @@ class MainActivity : ComponentActivity() {
                             AppLogStore.w(
                                 "LauncherLayout",
                                 "Toggle apply failed: ${result.detail.orEmpty()}"
-                            )
-                        }
-                    }
-                },
-                assistantScreenOption = assistantScreenOption,
-                onAssistantScreenOptionChange = { option ->
-                    assistantScreenOption = option
-                    rootCheckScope.launch {
-                        val result = applyAssistantScreenOption(option)
-                        assistantScreenOption = queryAssistantScreenOption()
-                        if (!result.success) {
-                            AppLogStore.w(
-                                "DesktopAssistant",
-                                "Apply failed: ${result.detail.orEmpty()}"
                             )
                         }
                     }
@@ -771,8 +716,6 @@ class MainActivity : ComponentActivity() {
                 onAodSingleClickBlockEnabledChange = { aodSingleClickBlockEnabled = it },
                 assistantPowerMode = assistantPowerMode,
                 onAssistantPowerModeChange = { assistantPowerMode = it },
-                assistantGestureCircleEnabled = assistantGestureCircleEnabled,
-                onAssistantGestureCircleEnabledChange = { assistantGestureCircleEnabled = it },
                 assistantGestureCircleC17Enabled = assistantGestureCircleC17Enabled,
                 onAssistantGestureCircleC17EnabledChange = {
                     assistantGestureCircleC17Enabled = it

@@ -13,7 +13,6 @@ class NotificationRemovalRulesTest {
             Triple("FLA", 10012, Feature.Flashlight),
             Triple("channel_dnd_notice", 10001, Feature.DoNotDisturb),
             Triple("BLOCK_BANNER", 10008, Feature.MuteNotifications),
-            Triple("gt_mode_channel_id_2.0", 6, Feature.GtMode),
         )
         examples.forEach { (channel, id, feature) ->
             assertEquals(feature, NotificationRemovalRules.match("com.android.systemui", channel, id))

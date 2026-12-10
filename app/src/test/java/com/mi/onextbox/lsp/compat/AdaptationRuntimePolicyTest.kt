@@ -35,7 +35,7 @@ class AdaptationRuntimePolicyTest {
     }
     @Test fun colorOs16OnlyAllowsItsAdaptedPackagesWhileColorOs17KeepsItsExistingScopes() {
         val supported = setOf("com.android.launcher", "com.android.systemui", "com.android.settings",
-            "com.coloros.phonemanager", "com.oplus.games", "com.oplus.screenrecorder", "com.oplus.euicc", "system")
+            "com.coloros.phonemanager", "com.oplus.games", "com.oplus.screenrecorder", "system")
         val absent = setOf("com.coloros.gallery3d", "com.oplus.keyboard",
             "com.google.android.googlequicksearchbox", "com.google.android.apps.messaging", "android", "unknown.app")
         for (packageName in supported + absent) {
@@ -49,8 +49,6 @@ class AdaptationRuntimePolicyTest {
 
     @Test fun colorOs16AllowsVerifiedFeaturesAndRejectsAbsentOrUnverifiedCapabilities() {
         val adapted = setOf(
-            "esim_region_restriction_bypass", "esim_region_restriction_override",
-            "esim_profile_limit_bypass", "esim_confirmation_code_prompt",
             "systemui_hide_notification_clear", "systemui_hide_rotation_suggestion",
             "systemui_hide_disconnected_bluetooth", "settings_force_google_entry",
             "settings_restore_app_open_button", "settings_international_enabled",

@@ -26,8 +26,6 @@ internal fun SystemUiFeaturesPage(
     onOpenSubPage: (FeaturePageMode) -> Unit,
     nativeNotifyIconEnabled: Boolean,
     onNativeNotifyIconEnabledChange: (Boolean) -> Unit,
-    nativeNotificationBubblesEnabled: Boolean,
-    onNativeNotificationBubblesEnabledChange: (Boolean) -> Unit,
     systemUiInternationalNetworkDisplayEnabled: Boolean,
     onSystemUiInternationalNetworkDisplayEnabledChange: (Boolean) -> Unit,
     systemUiHideMobileRoamingIndicatorEnabled: Boolean,

@@ -9,8 +9,7 @@ internal object ColorOs16FrameworkHooks {
         install(loader, "corepatch", "com.android.server.pm.PackageManagerServiceUtils" to "checkDowngrade") {
             CorePatchIntegration.hook(loader)
         }
-        install(loader, "notifications", "com.android.server.notification.OplusNotificationFixHelper" to "fixSmallIcon",
-            "com.android.server.notification.BubbleExtractor" to "canPresentAsBubble") {
+        install(loader, "notifications", "com.android.server.notification.OplusNotificationFixHelper" to "fixSmallIcon") {
             FrameworkHooker.hook("system", loader, colorOs16 = true)
         }
         install(loader, "navigation", "android.content.res.Resources" to "getDimensionPixelSize") {

@@ -7,8 +7,6 @@ internal object SettingsRealmeLabEntries {
     const val GROUP = "onextbox_realme_lab_features"
     data class Entry(val feature: SettingsRealmeFeature, val key: String, val title: String, val fragment: String? = null)
     val entries = listOf(
-        Entry(SettingsRealmeFeature.SleepCapsule, "lab_well_being", "string_well_being_title"),
-        Entry(SettingsRealmeFeature.HeartRate, "heart_rate_detection", "heart_rate_detection"),
         Entry(SettingsRealmeFeature.DcDimming, "key_dc_backlight_in_mode", "settings_dc_backlight_mode_title_new_DC",
             "com.oplus.settings.feature.laboratory.RmDcDimmingFragment"),
         Entry(SettingsRealmeFeature.DualMusic, "lab_double_ear", "dual_earphone_setting_title",

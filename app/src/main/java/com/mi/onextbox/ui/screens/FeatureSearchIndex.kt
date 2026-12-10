@@ -2,7 +2,6 @@ package com.mi.onextbox.ui.screens
 
 import androidx.annotation.StringRes
 import com.mi.onextbox.R
-import com.mi.onextbox.lsp.SideKeyFeaturePolicy
 import java.text.Normalizer
 import java.util.Locale
 
@@ -29,9 +28,7 @@ internal object FeatureSearchIndex {
     ).flatMap { (page, items) -> items.map { Entry(page, it.title, it.summary) } } +
         TrafficFeatureItems.all.map { Entry(FeaturePageMode.TrafficManagement, it.title, it.summary) } +
         SoftwareUpdateFeatureItems.all.map { Entry(FeaturePageMode.SoftwareUpdate, it.title, it.summary) } +
-        com.mi.onextbox.lsp.CorePatchSettings.Option.entries.map { Entry(FeaturePageMode.CorePatch, it.title, it.summary) } +
-        SideKeyFeatureItems.actions.filterNot { it.first in setOf(com.mi.onextbox.lsp.SideKeyAction.Stock,
-            com.mi.onextbox.lsp.SideKeyAction.None) }.map { Entry(FeaturePageMode.SideKey, it.second) } + listOf(
+        com.mi.onextbox.lsp.CorePatchSettings.Option.entries.map { Entry(FeaturePageMode.CorePatch, it.title, it.summary) } + listOf(
         *systemUiAppearanceFeatures.map { it.searchEntry() }.toTypedArray(),
         SharedFeatureDefinitions.networkIdentity.searchEntry(),
         Entry(FeaturePageMode.CorePatch, R.string.corepatch_title),
@@ -57,7 +54,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.SecurePay, R.string.secure_pay_title),
         Entry(FeaturePageMode.GameAssistant, R.string.game_assistant_title),
         AdditionalFeatureDefinitions.gamePromotions.searchEntry(),
-        AdditionalFeatureDefinitions.gameStartup.searchEntry(),
         AdditionalFeatureDefinitions.gameUnlimited.searchEntry(),
         AdditionalFeatureDefinitions.gameMusic.searchEntry(),
         AdditionalFeatureDefinitions.gameTemperature.searchEntry(),
@@ -133,7 +129,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.DesktopIosMotion, R.string.launcher_ios_timing_group),
         Entry(FeaturePageMode.DesktopIosMotion, R.string.launcher_ios_slow_motion),
         Entry(FeaturePageMode.Desktop, R.string.section_system_desktop),
-        Entry(FeaturePageMode.DesktopPages, R.string.event_page_tool_title, R.string.event_page_tool_summary),
         Entry(FeaturePageMode.DesktopLayout, R.string.feature_launcher_taskbar_search_box_title, R.string.feature_launcher_taskbar_search_box_summary),
         Entry(FeaturePageMode.DesktopLayout, R.string.feature_launcher_search_compatibility_title, R.string.feature_launcher_search_compatibility_summary),
         Entry(FeaturePageMode.DesktopLayout, R.string.feature_launcher_layout_unlock_title, R.string.feature_launcher_layout_unlock_summary),
@@ -183,7 +178,6 @@ internal object FeatureSearchIndex {
         SharedFeatureDefinitions.installerBlockNetwork.searchEntry(),
         SharedFeatureDefinitions.stdspAllowInstall.searchEntry(),
         Entry(FeaturePageMode.SystemUiNative, R.string.feature_native_notify_icon_title, R.string.feature_native_notify_icon_summary),
-        Entry(FeaturePageMode.SystemUiNative, R.string.feature_native_notification_bubbles_title, R.string.feature_native_notification_bubbles_summary),
         Entry(FeaturePageMode.SystemUiNative, R.string.feature_native_power_menu_title, R.string.feature_native_power_menu_summary),
         Entry(FeaturePageMode.SystemUiBackGesture, R.string.feature_aosp_back_panel_title, R.string.feature_aosp_back_panel_summary),
         Entry(FeaturePageMode.SystemUiBackGesture, R.string.back_gesture_title, R.string.back_gesture_summary),
@@ -306,7 +300,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.NotificationRemoval, R.string.notification_removal_dnd),
         Entry(FeaturePageMode.NotificationRemoval, R.string.notification_removal_hotspot),
         Entry(FeaturePageMode.NotificationRemoval, R.string.notification_removal_mute),
-        Entry(FeaturePageMode.NotificationRemoval, R.string.notification_removal_gt),
         Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_title),
         Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_hide_phone_number_title, R.string.feature_mobile_network_hide_phone_number_summary),
         Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_force_carrier_options_title, R.string.feature_mobile_network_force_carrier_options_summary),
@@ -315,11 +308,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_hide_roaming_service_title, R.string.feature_mobile_network_hide_roaming_service_summary),
         Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_hide_high_data_sim_card_title, R.string.feature_mobile_network_hide_high_data_sim_card_summary),
         Entry(FeaturePageMode.AndroidSystem, R.string.feature_android_system_title),
-        Entry(FeaturePageMode.SideKey, R.string.side_key_title, R.string.side_key_entry_summary),
-        Entry(FeaturePageMode.SideKey, R.string.side_key_enable, R.string.side_key_enable_summary),
-        Entry(FeaturePageMode.SideKey, R.string.side_key_single),
-        Entry(FeaturePageMode.SideKey, R.string.side_key_double, R.string.side_key_double_summary),
-        Entry(FeaturePageMode.SideKey, R.string.side_key_long),
         Entry(FeaturePageMode.AndroidSystem, R.string.feature_group_system_root),
         Entry(FeaturePageMode.AndroidSystem, R.string.feature_system_root_detection_title, R.string.feature_system_root_detection_summary),
         Entry(FeaturePageMode.AndroidSystem, R.string.feature_settings_gms_region_bypass_title, R.string.feature_settings_gms_region_bypass_summary),
@@ -336,11 +324,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.Installer, R.string.installer_follow),
         Entry(FeaturePageMode.Installer, R.string.installer_target),
         Entry(FeaturePageMode.Installer, R.string.installer_uninstaller_target),
-        Entry(FeaturePageMode.Esim, R.string.feature_esim_title),
-        Entry(FeaturePageMode.Esim, R.string.feature_esim_region_bypass_title, R.string.feature_esim_region_bypass_summary),
-        Entry(FeaturePageMode.Esim, R.string.feature_esim_profile_limit_bypass_title, R.string.feature_esim_profile_limit_bypass_summary),
-        Entry(FeaturePageMode.Esim, R.string.feature_esim_confirmation_prompt_title, R.string.feature_esim_confirmation_prompt_summary),
-        Entry(FeaturePageMode.EsimDiagnostics, R.string.feature_group_esim_diagnostics),
         Entry(FeaturePageMode.AppMarket, R.string.feature_app_market_title),
         Entry(FeaturePageMode.Wallet, R.string.feature_wallet_title),
         Entry(FeaturePageMode.Wallet, R.string.wallet_art),
@@ -395,8 +378,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.SettingsRealme, R.string.settings_realme_laboratory),
         Entry(FeaturePageMode.SettingsRealme, R.string.settings_realme_dc_dimming),
         Entry(FeaturePageMode.SettingsRealme, R.string.settings_realme_dual_music),
-        Entry(FeaturePageMode.SettingsRealme, R.string.settings_realme_sleep_capsule, R.string.settings_realme_sleep_dependency),
-        Entry(FeaturePageMode.SettingsRealme, R.string.settings_realme_heart_rate, R.string.settings_realme_heart_dependency),
         Entry(FeaturePageMode.SettingsAppearance, R.string.settings_home_hide_update_title, R.string.settings_home_hide_update_summary),
         Entry(FeaturePageMode.SettingsAppearance, R.string.display_enhancement_group),
         Entry(FeaturePageMode.SettingsAppearance, R.string.display_enhancement_sr_thermal_title, R.string.display_enhancement_sr_thermal_summary),
@@ -414,9 +395,7 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.SettingsAppearance, R.string.settings_title_lock_title, R.string.settings_title_lock_summary),
         Entry(FeaturePageMode.SettingsAppearance, R.string.settings_account_size_title, R.string.settings_account_size_summary),
         Entry(FeaturePageMode.SettingsAppearance, R.string.settings_account_size_percent),
-        Entry(FeaturePageMode.SettingsAppearance, R.string.feature_settings_unlock_refresh_rate_title, R.string.feature_settings_unlock_refresh_rate_summary),
         Entry(FeaturePageMode.SettingsAppearance, R.string.feature_settings_disable_adaptive_refresh_rate_title, R.string.feature_settings_disable_adaptive_refresh_rate_summary),
-        Entry(FeaturePageMode.AndroidSystem, R.string.feature_extreme_refresh_165_title, R.string.feature_extreme_refresh_165_summary),
         Entry(FeaturePageMode.SettingsApps, R.string.feature_group_app_management, R.string.settings_apps_entry_summary),
         Entry(FeaturePageMode.SettingsApps, R.string.feature_settings_app_info_card_title, R.string.feature_settings_app_info_card_summary),
         Entry(FeaturePageMode.SettingsApps, R.string.feature_settings_restore_app_open_button_title, R.string.feature_settings_restore_app_open_button_summary),
@@ -465,7 +444,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.Assistant, R.string.feature_assistant_default_settings_title, R.string.feature_assistant_default_settings_summary),
         Entry(FeaturePageMode.Assistant, R.string.feature_assistant_ok_google_compatibility_title, R.string.feature_assistant_ok_google_compatibility_summary),
         Entry(FeaturePageMode.Assistant, R.string.feature_assistant_power_title, R.string.feature_assistant_power_summary),
-        Entry(FeaturePageMode.Assistant, R.string.feature_assistant_gesture_title, R.string.feature_assistant_gesture_summary),
         Entry(FeaturePageMode.Assistant, R.string.feature_assistant_gesture_c17_title, R.string.feature_assistant_gesture_c17_summary),
     )
 
@@ -478,8 +456,7 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.CameraWatermarks, R.string.media_watermark_hide_location),
         Entry(FeaturePageMode.CameraWatermarks, R.string.media_watermark_hide_time),
     )).filter { entry ->
-        (entry.page != FeaturePageMode.SideKey || SideKeyFeaturePolicy.available) &&
-            (entry.page != FeaturePageMode.Keyboard || KeyboardFeatureVisibility.isSearchEntryVisible(entry.title))
+        entry.page != FeaturePageMode.Keyboard || KeyboardFeatureVisibility.isSearchEntryVisible(entry.title)
     }
 }
 

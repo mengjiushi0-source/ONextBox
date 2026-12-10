@@ -60,7 +60,6 @@ internal fun GameAssistantFeaturesPage() {
     }
     val options = listOf(
         Triple(GameAssistantSettings.PROMOTIONS, R.string.game_assistant_promotions_title, R.string.game_assistant_promotions_summary),
-        Triple(GameAssistantSettings.REALME_STARTUP_ANIMATION, R.string.game_assistant_realme_startup_title, R.string.game_assistant_realme_startup_summary),
         Triple(GameAssistantSettings.UNLIMITED, R.string.game_assistant_unlimited_title, R.string.game_assistant_unlimited_summary),
         Triple(GameAssistantSettings.MUSIC, R.string.game_assistant_music_title, R.string.game_assistant_music_summary),
         Triple(GameAssistantSettings.TEMPERATURE, R.string.game_assistant_temperature_title, R.string.game_assistant_temperature_summary),

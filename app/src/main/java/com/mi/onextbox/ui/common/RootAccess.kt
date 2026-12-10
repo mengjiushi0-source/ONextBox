@@ -123,21 +123,9 @@ private fun cacheRootAccessInfo(context: Context, info: RootAccessInfo) {
     }
 }
 
-enum class AssistantScreenOption {
-    Shelf,
-    Disabled,
-    Default
-}
-
 data class SystemSettingsSnapshot(
     val permissionMonitorVisible: Boolean,
     val launcherLayoutUnlocked: Boolean,
-    val assistantScreenOption: AssistantScreenOption
-)
-
-data class AssistantScreenApplyResult(
-    val success: Boolean,
-    val detail: String? = null
 )
 
 data class SecureSettingApplyResult(
@@ -250,45 +238,6 @@ private fun detectRootManagerVersion(): String? {
     return null
 }
 
-suspend fun applyAssistantScreenOption(option: AssistantScreenOption): AssistantScreenApplyResult =
-    withContext(Dispatchers.IO) {
-        AppLogStore.i("DesktopAssistant", "Apply option: $option")
-        val (assistantType, leftEnable) = when (option) {
-            AssistantScreenOption.Shelf -> 1 to 1
-            AssistantScreenOption.Disabled -> 0 to 0
-            AssistantScreenOption.Default -> 2 to 1
-        }
-
-        runCatching {
-            val writeResult = ShellLogger.exec(
-                "DesktopAssistant",
-                "settings put secure assistant_screen_type $assistantType",
-                "settings put secure assistant_screen_type_left_enable $leftEnable"
-            )
-
-            if (!writeResult.isSuccess) {
-                val reason = writeResult.err.firstOrNull { it.isNotBlank() }
-                    ?: writeResult.out.firstOrNull { it.isNotBlank() }
-                    ?: "settings command failed"
-                AppLogStore.e("DesktopAssistant", "Apply failed: $reason")
-                return@runCatching AssistantScreenApplyResult(
-                    success = false,
-                    detail = reason
-                )
-            }
-
-            AppLogStore.i("DesktopAssistant", "Apply succeeded")
-
-            AssistantScreenApplyResult(success = true)
-        }.getOrElse { throwable ->
-            AppLogStore.e("DesktopAssistant", "Apply exception: ${throwable.message.orEmpty()}")
-            AssistantScreenApplyResult(
-                success = false,
-                detail = throwable.message
-            )
-        }
-    }
-
 suspend fun restartScopePackages(
     packages: List<String>,
     rebootSystem: Boolean = false,
@@ -374,24 +323,6 @@ private fun restartPhoneScope(): Shell.Result =
             "[ -n \"\$phone_pid\" ] && kill -9 \$phone_pid",
     )
 
-suspend fun queryAssistantScreenOption(): AssistantScreenOption =
-    withContext(Dispatchers.IO) {
-        runCatching {
-            val typeResult = ShellLogger.exec("DesktopAssistant", "settings get secure assistant_screen_type")
-            val leftResult = ShellLogger.exec(
-                "DesktopAssistant",
-                "settings get secure assistant_screen_type_left_enable"
-            )
-
-            val rawType = typeResult.out.firstOrNull()?.trim().orEmpty()
-            val rawLeft = leftResult.out.firstOrNull()?.trim().orEmpty()
-
-            decodeAssistantScreenOption(rawType, rawLeft)
-        }.getOrElse {
-            AssistantScreenOption.Default
-        }
-    }
-
 suspend fun querySystemSettingsSnapshot(): SystemSettingsSnapshot =
     withContext(Dispatchers.IO) {
         runCatching {
@@ -399,8 +330,6 @@ suspend fun querySystemSettingsSnapshot(): SystemSettingsSnapshot =
                 "SettingsSnapshot",
                 "printf 'permission_monitor='; settings get secure system_opt_enable",
                 "printf 'launcher_layout='; settings get global useOldLayout",
-                "printf 'assistant_type='; settings get secure assistant_screen_type",
-                "printf 'assistant_left='; settings get secure assistant_screen_type_left_enable"
             )
             val values = result.out.mapNotNull { line ->
                 val separator = line.indexOf('=')
@@ -410,10 +339,6 @@ suspend fun querySystemSettingsSnapshot(): SystemSettingsSnapshot =
             SystemSettingsSnapshot(
                 permissionMonitorVisible = values["permission_monitor"] == "1",
                 launcherLayoutUnlocked = values["launcher_layout"] == "1",
-                assistantScreenOption = decodeAssistantScreenOption(
-                    rawType = values["assistant_type"].orEmpty(),
-                    rawLeft = values["assistant_left"].orEmpty()
-                )
             )
         }.getOrElse { throwable ->
             AppLogStore.w(
@@ -423,28 +348,9 @@ suspend fun querySystemSettingsSnapshot(): SystemSettingsSnapshot =
             SystemSettingsSnapshot(
                 permissionMonitorVisible = false,
                 launcherLayoutUnlocked = false,
-                assistantScreenOption = AssistantScreenOption.Default
             )
         }
     }
-
-private fun decodeAssistantScreenOption(
-    rawType: String,
-    rawLeft: String
-): AssistantScreenOption {
-    val type = rawType.toIntOrNull()
-    val left = rawLeft.toIntOrNull()
-
-    // Mapping follows applyAssistantScreenOption():
-    // Shelf -> (1,1), Disabled -> (0,0), Default -> (2,1)
-    return when {
-        left == 0 || type == 0 -> AssistantScreenOption.Disabled
-        type == 1 && left == 1 -> AssistantScreenOption.Shelf
-        type == 2 && left == 1 -> AssistantScreenOption.Default
-        type == 1 -> AssistantScreenOption.Shelf
-        else -> AssistantScreenOption.Default
-    }
-}
 
 suspend fun queryPermissionMonitorVisibility(): Boolean =
     withContext(Dispatchers.IO) {

@@ -47,7 +47,7 @@ internal val oxygen15SystemUiEntries = ColorOs16FeatureRegistry.entries.filter {
 internal val oxygen15SystemUiPages = oxygen15SystemUiEntries.flatMap { it.pages }.toSet() +
     setOf(FeaturePageMode.SystemUi, FeaturePageMode.SystemUiStatusBar)
 
-internal val oxygen15AppPages = oxygen15SystemUiPages + setOf(FeaturePageMode.AndroidSystem, FeaturePageMode.SmartSidebar, FeaturePageMode.DesktopRecent, FeaturePageMode.DesktopHiddenApps, FeaturePageMode.DesktopPages, FeaturePageMode.Desktop, FeaturePageMode.DesktopLayout, FeaturePageMode.DesktopIcons, FeaturePageMode.Weather, FeaturePageMode.Screenshot, FeaturePageMode.ScreenRecording, FeaturePageMode.Aod,
+internal val oxygen15AppPages = oxygen15SystemUiPages + setOf(FeaturePageMode.AndroidSystem, FeaturePageMode.SmartSidebar, FeaturePageMode.DesktopRecent, FeaturePageMode.DesktopHiddenApps, FeaturePageMode.Desktop, FeaturePageMode.DesktopLayout, FeaturePageMode.DesktopIcons, FeaturePageMode.Weather, FeaturePageMode.Screenshot, FeaturePageMode.ScreenRecording, FeaturePageMode.Aod,
     FeaturePageMode.MobileNetwork, FeaturePageMode.Battery,
     FeaturePageMode.Settings, FeaturePageMode.SoftwareUpdate, FeaturePageMode.EngineerMode, FeaturePageMode.PhoneManager, FeaturePageMode.SecurePay)
 
@@ -113,7 +113,7 @@ internal object ColorOs16FeaturePolicy {
             val nested = groups.values.flatten().toSet() + setOf(FeaturePageMode.SystemUiIconOrder,
                 FeaturePageMode.SystemUiCornerSettings, FeaturePageMode.SystemUiPercentageSettings,
                 FeaturePageMode.SystemUiSideVolumePercentageSettings, FeaturePageMode.SystemUiFluidCloudMediaBlacklist,
-                FeaturePageMode.DesktopHiddenApps, FeaturePageMode.EsimDiagnostics, FeaturePageMode.NotificationRemoval,
+                FeaturePageMode.DesktopHiddenApps, FeaturePageMode.NotificationRemoval,
                 FeaturePageMode.Installer, FeaturePageMode.CorePatch, FeaturePageMode.Coui, FeaturePageMode.Tools)
             val main = groups.keys.filter { it !in nested } + FeaturePageMode.entries.filter { page ->
                 page in featureTitles && page !in nested && page !in groups && page != FeaturePageMode.EnabledFeatures
@@ -124,11 +124,7 @@ internal object ColorOs16FeaturePolicy {
     fun isPageAvailable(page: FeaturePageMode): Boolean =
         page in categories || page in featureTitles || page in setOf(FeaturePageMode.EnabledFeatures, FeaturePageMode.Updates)
 
-    private val c16Exclusive = setOf(
-        R.string.feature_extreme_refresh_165_title,
-        R.string.feature_native_notification_bubbles_title,
-        R.string.feature_assistant_gesture_title,
-    )
+    private val c16Exclusive = emptySet<Int>()
 
     private val batteryInformationTitles = setOf(R.string.battery_show_cycle_count_title, R.string.battery_show_health_status_title,
         R.string.battery_show_full_charge_capacity_title, R.string.battery_show_rated_capacity_title,
@@ -149,8 +145,7 @@ internal object ColorOs16FeaturePolicy {
             in oxygen15SystemUiPages -> oxygen15SystemUiEntries.any { page in it.pages && title in it.titles }
             FeaturePageMode.AndroidSystem -> title in setOf(R.string.display_density_title, R.string.feature_system_root_detection_title, R.string.feature_screen_capture_title)
             FeaturePageMode.SmartSidebar -> true
-            FeaturePageMode.Desktop -> title in setOf(R.string.desktop_category_layout, R.string.desktop_category_icons, R.string.feature_group_recent_tasks, R.string.desktop_category_pages)
-            FeaturePageMode.DesktopPages -> title in setOf(R.string.event_page_tool_title, R.string.desktop_category_pages)
+            FeaturePageMode.Desktop -> title in setOf(R.string.desktop_category_layout, R.string.desktop_category_icons, R.string.feature_group_recent_tasks)
             FeaturePageMode.DesktopHiddenApps -> title == R.string.hide_recent_apps_title
             FeaturePageMode.DesktopRecent -> title in setOf(R.string.feature_group_recent_tasks, R.string.hide_recent_apps_title,
                 R.string.launcher_swipe_top_title, R.string.launcher_float_trigger_width, R.string.feature_recent_task_radius_title,
@@ -192,9 +187,7 @@ internal fun featureSearchEntries(version: SystemAdaptationVersion): List<Featur
         FeatureSearchIndex.Entry(FeaturePageMode.SystemUiStatusBarLayout, R.string.statusbar_margin_left),
         FeatureSearchIndex.Entry(FeaturePageMode.SystemUiStatusBarLayout, R.string.statusbar_margin_right),
         FeatureSearchIndex.Entry(FeaturePageMode.SystemUiStatusBarLayout, R.string.statusbar_margin_top),
-        FeatureSearchIndex.Entry(FeaturePageMode.SystemUiStatusBarLayout, R.string.statusbar_margin_bottom),
-        FeatureSearchIndex.Entry(FeaturePageMode.MobileNetwork, R.string.feature_mobile_network_hide_smart_cloud_acceleration_title,
-            R.string.feature_mobile_network_hide_smart_cloud_acceleration_summary)) else emptyList())
+        FeatureSearchIndex.Entry(FeaturePageMode.SystemUiStatusBarLayout, R.string.statusbar_margin_bottom)) else emptyList())
         .filter { ColorOs16FeaturePolicy.isFeatureAvailable(version, it.page, it.title) }
         .map { entry ->
             if (version == SystemAdaptationVersion.OxygenOs15 && entry.title == R.string.feature_mobile_network_hide_phone_number_title)
@@ -215,9 +208,6 @@ internal val colorOs16AdditionalCatalogEntries = listOf(
     EnabledFeatureCatalog.Entry(R.string.statusbar_vertical_margins_title, FeaturePageMode.SystemUiStatusBarLayout) {
         StatusBarLayoutSettings.state(it).verticalMarginsEnabled
     },
-    EnabledFeatureCatalog.Entry(R.string.feature_mobile_network_hide_smart_cloud_acceleration_title, FeaturePageMode.MobileNetwork) {
-        LspConfig.isMobileNetworkHideSmartCloudAccelerationEnabled(it)
-    },
     EnabledFeatureCatalog.Entry(R.string.feature_permission_export_pages_title, FeaturePageMode.SecurityPermission) {
         LspConfig.isPermissionFeatureEnabled(it, LspConfig.PermissionFeature.ExportPermissionPages)
     },
@@ -232,7 +222,7 @@ internal val oxygen15MobileNetworkTitles = setOf(R.string.network_identity_title
 internal val colorOs16MobileNetworkTitles = setOf(R.string.network_identity_title,
     R.string.feature_mobile_network_hide_ai_link_boost_title, R.string.feature_mobile_network_hide_roaming_service_title,
     R.string.feature_mobile_network_hide_high_data_sim_card_title, R.string.feature_mobile_network_hide_phone_number_title,
-    R.string.feature_mobile_network_force_carrier_options_title, R.string.feature_mobile_network_hide_smart_cloud_acceleration_title)
+    R.string.feature_mobile_network_force_carrier_options_title)
 
 internal val colorOs16SecurityPermissionTitles = setOf(R.string.app_lock_delay_title,
     R.string.feature_permission_export_pages_title, R.string.feature_permission_native_dialogs_title,

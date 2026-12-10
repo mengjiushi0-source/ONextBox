@@ -21,7 +21,6 @@ import com.mi.onextbox.lsp.LspConfig
 import com.mi.onextbox.lsp.LauncherSearchWidth
 import com.mi.onextbox.lsp.LauncherIndicatorTap
 import com.mi.onextbox.lsp.FeatureSliderRules
-import com.mi.onextbox.ui.common.AssistantScreenOption
 import com.mi.onextbox.ui.settings.SettingsDivider
 import com.mi.onextbox.ui.settings.SettingsGroup
 import com.mi.onextbox.ui.settings.SettingsSection
@@ -37,8 +36,6 @@ internal fun DesktopFeaturesPage(
     mode: FeaturePageMode,
     launcherLayoutUnlocked: Boolean,
     onLauncherLayoutUnlockedChange: (Boolean) -> Unit,
-    assistantScreenOption: AssistantScreenOption,
-    onAssistantScreenOptionChange: (AssistantScreenOption) -> Unit,
     recentTaskRadiusEnabled: Boolean,
     onRecentTaskRadiusEnabledChange: (Boolean) -> Unit,
     recentTaskRadiusDp: Int,
@@ -59,18 +56,6 @@ internal fun DesktopFeaturesPage(
     }
 
     if (mode == FeaturePageMode.DesktopPages) {
-        SettingsSection(title = stringResource(R.string.feature_group_minus_one))
-        SettingsGroup {
-            AssistantScreenRow(
-                title = stringResource(R.string.event_page_tool_title),
-                summary = stringResource(R.string.event_page_tool_summary),
-                selectedOption = assistantScreenOption,
-                onOptionChange = onAssistantScreenOptionChange,
-                hasDividerAbove = false,
-                hasDividerBelow = false,
-            )
-        }
-
         if (oxygen15) return
         SettingsSection(title = stringResource(R.string.launcher_group_pages))
         SettingsGroup { LauncherFeatureRows(LauncherFeatureItems.pages) }
@@ -253,33 +238,6 @@ private fun PageIndicatorTapRow() {
         },
         hasDividerAbove = false,
         hasDividerBelow = false,
-    )
-}
-
-@Composable
-internal fun AssistantScreenRow(
-    title: String,
-    summary: String,
-    selectedOption: AssistantScreenOption,
-    onOptionChange: (AssistantScreenOption) -> Unit,
-    hasDividerAbove: Boolean,
-    hasDividerBelow: Boolean,
-) {
-    val options = listOf(
-        AssistantScreenOption.Shelf to stringResource(R.string.event_shelf_option),
-        AssistantScreenOption.Disabled to stringResource(R.string.event_disable_option),
-        AssistantScreenOption.Default to stringResource(R.string.event_default_option),
-    )
-    val selectedLabel = options.firstOrNull { it.first == selectedOption }?.second ?: options.last().second
-    OptionDropdownRow(
-        title = title,
-        summary = summary,
-        selectedLabel = selectedLabel,
-        options = options,
-        selectedValue = selectedOption,
-        onValueChange = onOptionChange,
-        hasDividerAbove = hasDividerAbove,
-        hasDividerBelow = hasDividerBelow,
     )
 }
 

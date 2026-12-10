@@ -39,10 +39,8 @@ class SettingsRealmeLabEntriesTest {
 
     @Test fun disabledFeaturesAndMissingDependenciesNeverCreateEmptyOrBrokenEntries() {
         assertTrue(SettingsRealmeLabEntries.requested({ false }, { true }).isEmpty())
-        val missingApps = SettingsRealmeLabEntries.requested({ true }) {
-            it != SettingsRealmeFeature.SleepCapsule && it != SettingsRealmeFeature.HeartRate
-        }
-        assertEquals(setOf(SettingsRealmeFeature.DcDimming, SettingsRealmeFeature.DualMusic), missingApps.map { it.feature }.toSet())
+        val availableLabs = SettingsRealmeLabEntries.requested({ true }) { true }
+        assertEquals(setOf(SettingsRealmeFeature.DcDimming, SettingsRealmeFeature.DualMusic), availableLabs.map { it.feature }.toSet())
         val onlyFace = SettingsRealmeLabEntries.requested({ it == SettingsRealmeFeature.MultipleFaces }, { true })
         assertTrue(onlyFace.isEmpty())
         val screen = Group()
@@ -73,6 +71,6 @@ class SettingsRealmeLabEntriesTest {
         assertEquals(listOf(unrelated), screen.children)
         reconcile(screen, SettingsRealmeLabEntries.entries)
         assertEquals(2, screen.children.size)
-        assertEquals(4, (screen.children.last() as Group).children.size)
+        assertEquals(2, (screen.children.last() as Group).children.size)
     }
 }

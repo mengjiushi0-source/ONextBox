@@ -49,7 +49,7 @@ class ColorOs16FeaturePolicyTest {
         for (entry in LauncherFeatureItems.recent) {
             assertTrue(ColorOs16FeaturePolicy.isFeatureAvailable(profile, FeaturePageMode.DesktopRecent, entry.title))
         }
-        assertTrue(ColorOs16FeaturePolicy.isFeatureAvailable(profile, FeaturePageMode.DesktopPages, R.string.event_page_tool_title))
+        assertFalse(ColorOs16FeaturePolicy.isFeatureAvailable(profile, FeaturePageMode.DesktopPages, R.string.event_page_tool_title))
         for (entry in LauncherFeatureItems.pages) {
             assertFalse(ColorOs16FeaturePolicy.isFeatureAvailable(profile, FeaturePageMode.DesktopPages, entry.title))
         }
@@ -63,10 +63,10 @@ class ColorOs16FeaturePolicyTest {
         assertFalse(FeaturePageMode.SystemUiBackGesture in ColorOs16FeaturePolicy.categories.getValue(FeaturePageMode.SystemUi))
         val c17 = featureSearchEntries(SystemAdaptationVersion.ColorOs17)
         assertTrue(c17.isNotEmpty())
-        for (exclusive in listOf(R.string.feature_extreme_refresh_165_title, R.string.feature_native_notification_bubbles_title)) {
-            assertTrue(featureSearchEntries(c16).any { it.title == exclusive })
-            assertFalse(c17.any { it.title == exclusive })
-            assertFalse(enabledFeatureEntries(SystemAdaptationVersion.ColorOs17).any { it.title == exclusive })
+        for (removed in listOf(R.string.feature_extreme_refresh_165_title, R.string.feature_native_notification_bubbles_title)) {
+            assertFalse(featureSearchEntries(c16).any { it.title == removed })
+            assertFalse(c17.any { it.title == removed })
+            assertFalse(enabledFeatureEntries(SystemAdaptationVersion.ColorOs17).any { it.title == removed })
         }
     }
 
@@ -100,8 +100,8 @@ class ColorOs16FeaturePolicyTest {
         assertTrue(search.all { it.page in oxygen15AppPages || it.page in oxygen15SettingsPages })
         assertEquals(setOf(R.string.feature_settings_app_info_card_title), search.filter { it.page == FeaturePageMode.SettingsApps }.map { it.title }.toSet())
         assertEquals(setOf(R.string.ota_art_choose, R.string.ota_art_hide), search.filter { it.page == FeaturePageMode.SettingsAboutDevice }.map { it.title }.toSet())
-        assertFalse(search.any { it.title in setOf(R.string.settings_realme_heart_rate, R.string.settings_realme_multiple_faces,
-            R.string.settings_realme_directional_sound, R.string.settings_realme_sleep_capsule) })
+        assertFalse(search.any { it.title in setOf(R.string.settings_realme_multiple_faces,
+            R.string.settings_realme_directional_sound) })
         assertTrue(search.any { it.title == R.string.settings_realme_dc_dimming })
         assertEquals(battery.map { it.title }.toSet(), enabledFeatureEntries(oos).filter { it.page == FeaturePageMode.Battery }.map { it.title }.toSet())
         assertEquals(listOf("com.oplus.battery"), featureRestartPackages(FeaturePageMode.Battery, oos))

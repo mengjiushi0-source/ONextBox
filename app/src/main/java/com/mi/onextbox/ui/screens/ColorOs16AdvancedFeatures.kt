@@ -7,9 +7,6 @@ import androidx.compose.ui.res.stringResource
 import com.mi.onextbox.R
 import com.mi.onextbox.lsp.LspConfig
 import com.mi.onextbox.lsp.FluidCloudMediaSettings
-import com.mi.onextbox.ui.common.AssistantScreenOption
-import com.mi.onextbox.ui.common.applyAssistantScreenOption
-import com.mi.onextbox.ui.common.queryAssistantScreenOption
 import com.mi.onextbox.ui.settings.FeatureSettingWriteQueue
 import com.mi.onextbox.ui.settings.SettingsCardRow
 import com.mi.onextbox.ui.settings.SettingsGroup
@@ -72,7 +69,6 @@ internal fun ColorOs16AdvancedFeatureGroups(mode: FeaturePageMode, onOpen: (Feat
                 handled += R.string.hide_recent_apps_title
             }
         }
-        FeaturePageMode.DesktopPages -> if (R.string.event_page_tool_title in supported) ColorOs16AssistantScreen()
         FeaturePageMode.SystemUiClock -> {
             ClockPeriodSettingsGroup()
             handled += supported
@@ -183,32 +179,5 @@ private fun ColorOs16RecentRadius() {
         RecentTaskRadiusRow(title = stringResource(R.string.feature_recent_task_radius_title),
             checked = enabled.value, onCheckedChange = enabled.change,
             valueDp = radius.value, onValueDpChange = radius.change, hasDividerAbove = false)
-    }
-}
-
-@Composable
-private fun ColorOs16AssistantScreen() {
-    val app = LocalContext.current.applicationContext
-    val scope = rememberCoroutineScope()
-    var choice by remember { mutableStateOf(AssistantScreenOption.Default) }
-    var ready by remember { mutableStateOf(false) }
-    var saving by remember { mutableStateOf(false) }
-    LaunchedEffect(app) { choice = queryAssistantScreenOption(); ready = true }
-    SettingsGroup {
-        AssistantScreenRow(title = stringResource(R.string.event_page_tool_title),
-            summary = stringResource(R.string.event_page_tool_summary), selectedOption = choice,
-            onOptionChange = { next -> if (ready && !saving) {
-                choice = next
-                saving = true
-                val pending = FeatureSettingWriteQueue.application.enqueue {
-                    runBlocking { check(applyAssistantScreenOption(next).success) }
-                }
-                scope.launch {
-                    try { pending.await() }
-                    catch (cancel: CancellationException) { throw cancel }
-                    catch (_: Exception) { Toast.makeText(app, R.string.enabled_features_save_failed, Toast.LENGTH_LONG).show() }
-                    finally { choice = queryAssistantScreenOption(); saving = false }
-                }
-            } }, hasDividerAbove = false, hasDividerBelow = false)
     }
 }

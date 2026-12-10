@@ -48,7 +48,6 @@ internal object MobileNetworkHooker {
     private const val KEY_ROAMING_SERVICE = "roaming_service"
     private const val KEY_ACTIVE_ROAMING_SERVICE = "tsts_roaming_card"
     private const val KEY_DATA_SIM_CARD_SERVICE = "data_sim_card_service"
-    private const val KEY_SMART_CLOUD_ACCELERATION = "smart_cloud_acceleration"
 
     private val hookedLoaders = ConcurrentHashMap.newKeySet<Int>()
 
@@ -396,8 +395,6 @@ internal object MobileNetworkHooker {
                 LspConfig.isMobileNetworkHideRoamingServiceEnabledXposed()
             KEY_DATA_SIM_CARD_SERVICE ->
                 LspConfig.isMobileNetworkHideHighDataSimCardEnabledXposed()
-            KEY_SMART_CLOUD_ACCELERATION ->
-                LspConfig.isMobileNetworkHideSmartCloudAccelerationEnabledXposed()
             else -> false
         }
     }
@@ -416,9 +413,6 @@ internal object MobileNetworkHooker {
         }
         if (LspConfig.isMobileNetworkHideHighDataSimCardEnabledXposed()) {
             add(KEY_DATA_SIM_CARD_SERVICE)
-        }
-        if (LspConfig.isMobileNetworkHideSmartCloudAccelerationEnabledXposed()) {
-            add(KEY_SMART_CLOUD_ACCELERATION)
         }
     }
 

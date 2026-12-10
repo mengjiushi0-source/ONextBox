@@ -40,7 +40,7 @@ class PreferenceSyncBatchTest {
         val source = mapOf("selected" to selected,
             com.mi.onextbox.lsp.compat.MODERN_PREFERENCES_READY_KEY to true,
             com.mi.onextbox.lsp.compat.MODERN_PREFERENCES_REVISION_KEY to 1L)
-        val published = frameworkPreferenceValues(source, sideKeyAvailable = true)
+        val published = frameworkPreferenceValues(source)
         selected += "later"
         assertEquals(setOf("selected"), published.keys)
         assertEquals(setOf("one", "two"), published["selected"])

@@ -26,7 +26,7 @@ class SettingsRealmeFeaturesTest {
     }
     @Test fun processManagerKeepsItsExistingPreferenceAndFeaturesDefaultInactive() {
         assertEquals(SettingsProcessManager.KEY, SettingsRealmeFeature.ProcessManager.key)
-        assertEquals(10, SettingsRealmeFeature.entries.map { it.key }.toSet().size)
+        assertEquals(8, SettingsRealmeFeature.entries.map { it.key }.toSet().size)
         for (feature in SettingsRealmeFeature.entries) {
             assertFalse(feature.name, SettingsRealmeLaboratory.effective(feature) { _, default -> default })
         }
@@ -45,8 +45,6 @@ class SettingsRealmeFeaturesTest {
     }
 
     @Test fun standaloneDependenciesAreExplicitAndAlwaysCanBeDisabled() {
-        assertEquals("com.realme.wellbeing", SettingsRealmeDependencies.packageName(SettingsRealmeFeature.SleepCapsule))
-        assertEquals("com.oplus.heartrate.detect", SettingsRealmeDependencies.packageName(SettingsRealmeFeature.HeartRate))
         assertNull(SettingsRealmeDependencies.packageName(SettingsRealmeFeature.DcDimming))
         assertNull(SettingsRealmeDependencies.packageName(SettingsRealmeFeature.MultipleFaces))
         assertFalse(SettingsRealmeDependencies.canChange(checked = false, dependencyAvailable = false))
@@ -58,18 +56,16 @@ class SettingsRealmeFeaturesTest {
     }
 
     @Test fun allFiveFeaturesAreInSearchEnabledListActionsAndEveryLocale() {
-        val features = listOf("multiple_faces", "sleep_capsule", "heart_rate", "laboratory", "dc_dimming", "dual_music")
+        val features = listOf("multiple_faces", "laboratory", "dc_dimming", "dual_music")
         for (file in listOf("FeatureSearchIndex", "EnabledFeatureCatalog", "EnabledFeatureActions", "SettingsRealmePage")) {
             val content = source("ui/screens/$file.kt")
             for (feature in features) assertTrue("$file: $feature", content.contains("R.string.settings_realme_$feature"))
         }
         for (locale in listOf("values", "values-zh-rCN", "values-zh-rTW", "values-b+yue+Hant", "values-ja", "values-ja-rCN", "values-ko", "values-ru", "values-vi")) {
             val strings = File("src/main/res/$locale/strings.xml").readText()
-            for (key in features + listOf("sleep_dependency", "heart_dependency", "dependency_unavailable")) {
+            for (key in features + listOf("dependency_unavailable")) {
                 assertEquals("$locale: $key", 1, Regex("name=\"settings_realme_$key\"").findAll(strings).count())
             }
-            assertTrue(strings.contains("com.realme.wellbeing"))
-            assertTrue(strings.contains("com.oplus.heartrate.detect"))
         }
     }
 }

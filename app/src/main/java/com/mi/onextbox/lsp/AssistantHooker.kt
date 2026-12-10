@@ -2443,8 +2443,7 @@ object AssistantHooker {
     }
 
     private fun isLegacyGestureCircleEnabled(): Boolean =
-        LspConfig.isAssistantGestureCircleEnabledXposed() ||
-            LspConfig.isAssistantGestureCircleC17EnabledXposed()
+        LspConfig.isAssistantGestureCircleC17EnabledXposed()
 
     private fun isAnyGestureCircleEnabled(): Boolean =
         isLegacyGestureCircleEnabled() || LspConfig.isAssistantNativeCircleEnabledXposed()

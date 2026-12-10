@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocaleAwareAppListsContractTest {
-    private val pages = listOf("FluidCloudMediaBlacklistPage", "NotificationBatchPage", "SideKeyFeaturesPage")
+    private val pages = listOf("FluidCloudMediaBlacklistPage", "NotificationBatchPage")
 
     @Test fun allAppListsObserveComposeLocaleConfiguration() {
         pages.forEach { name ->
@@ -26,7 +26,7 @@ class LocaleAwareAppListsContractTest {
         val blacklist = source("FluidCloudMediaBlacklistPage")
         assertTrue(blacklist.contains("remember(apps, selected, query, locale)"))
         assertTrue(blacklist.contains("mediaBlacklistApps(apps, selected, query, locale)"))
-        listOf("NotificationBatchPage", "SideKeyFeaturesPage").forEach { name ->
+        listOf("NotificationBatchPage").forEach { name ->
             assertTrue(name, source(name).contains("Collator.getInstance(locale)"))
         }
     }

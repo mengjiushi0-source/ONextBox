@@ -69,22 +69,8 @@ class SettingsRealmeLaboratoryTest {
         assertTrue(source.indexOf("context, SettingsRealmeFeature.Laboratory.key") < source.indexOf("context, feature.key, enabled"))
     }
 
-    @Test fun standaloneLabEntriesKeepLegacyEntranceButHonorExplicitParentOff() {
-        for (app in listOf(SettingsRealmeFeature.SleepCapsule, SettingsRealmeFeature.HeartRate)) {
-            val legacy = mapOf(app to true)
-            assertTrue(selected(master, legacy))
-            assertTrue(effective(app, legacy))
-            assertFalse(effective(app, legacy + (master to false)))
-            assertTrue(selected(app, legacy + (master to false)))
-        }
-    }
-
     @Test fun allFourNativeLabEntriesAreSubordinateAndStandaloneAppsDoNotAutoEnable() {
         assertEquals(SettingsRealmeLabEntries.entries.map { it.feature }.toSet(), SettingsRealmeLaboratory.children)
-        for (app in listOf(SettingsRealmeFeature.SleepCapsule, SettingsRealmeFeature.HeartRate)) {
-            assertFalse(selected(app, mapOf(master to true)))
-            assertFalse(effective(app, mapOf(master to true)))
-        }
         val page = java.io.File("src/main/java/com/mi/onextbox/ui/screens/SettingsRealmePage.kt").readText()
         val parentPosition = page.indexOf("SettingsRealmeFeature.Laboratory to")
         for (child in SettingsRealmeLaboratory.children) {

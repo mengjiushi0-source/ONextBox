@@ -1,7 +1,6 @@
 
 package com.mi.onextbox.lsp
 
-import android.app.Notification
 import android.content.Context
 import android.content.res.Resources
 import android.util.TypedValue
@@ -12,21 +11,9 @@ import java.lang.reflect.Method
 
 object FrameworkHooker {
     private const val TAG = "ONextBox-LSP"
-    private const val CLS_BUBBLE_EXTRACTOR = "com.android.server.notification.BubbleExtractor"
-    private const val CLS_NOTIFICATION_RECORD = "com.android.server.notification.NotificationRecord"
-    private const val CLS_PREFERENCES_HELPER = "com.android.server.notification.PreferencesHelper"
-    private const val CLS_NOTIFICATION_CHANNEL = "android.app.NotificationChannel"
 
     private const val M_GET_DIMENSION_PIXEL_SIZE = "getDimensionPixelSize"
     private const val M_GET_KEY_AOD_ALL_DAY_SUPPORT_SETTINGS = "getKeyAodAllDaySupportSettings"
-    private const val M_PROCESS = "process"
-    private const val M_CAN_PRESENT_AS_BUBBLE = "canPresentAsBubble"
-    private const val M_SET_ALLOW_BUBBLE = "setAllowBubble"
-    private const val M_CAN_BUBBLE = "canBubble"
-    private const val M_IS_CONVERSATION = "isConversation"
-    private const val M_BUBBLES_ENABLED = "bubblesEnabled"
-    private const val M_GET_BUBBLE_PREFERENCE = "getBubblePreference"
-    private const val M_GET_ALLOW_BUBBLES = "getAllowBubbles"
 
     private const val PACKAGE_SYSTEM = "system"
     private const val PACKAGE_LAUNCHER = "com.android.launcher"
@@ -45,37 +32,18 @@ object FrameworkHooker {
 
     private val installedHookKeys = HashSet<String>()
 
-    @Volatile
-    private var nativeNotificationBubblesEnabledAtStart = false
-
     fun hook(packageName: String, classLoader: ClassLoader?, colorOs16: Boolean = false): Boolean {
         var totalHooks = 0
         when (packageName) {
             PACKAGE_SYSTEM -> {
                 val featureState = readFrameworkFeatureState()
-                nativeNotificationBubblesEnabledAtStart = featureState.nativeNotificationBubbles
 
                 if (featureState.nativeNotifyIcon) {
                     totalHooks += installHookGroup("native notification icon") {
                         hookNativeNotifyIcon(classLoader = classLoader, packageName = packageName)
                     }
                 }
-                if (featureState.nativeNotificationBubbles) {
-                    totalHooks += installHookGroup("native notification bubbles") {
-                        hookNativeNotificationBubbles(classLoader = classLoader, packageName = packageName)
-                    }
-                }
-                if (featureState.extremeRefresh) {
-                    totalHooks += installHookGroup("165Hz") {
-                        RefreshRateHooker.hook(classLoader = classLoader, packageName = packageName, colorOs16 = colorOs16)
-                    }
-                }
-                if (!colorOs16) RefreshRateIdleHooker.observe(classLoader)
-                log(
-                    "Framework feature snapshot: nativeIcon=${featureState.nativeNotifyIcon}, " +
-                        "bubbles=${featureState.nativeNotificationBubbles}, " +
-                        "165Hz=${featureState.extremeRefresh}"
-                )
+                log("Framework feature snapshot: nativeIcon=${featureState.nativeNotifyIcon}")
             }
 
             PACKAGE_LAUNCHER -> {
@@ -113,8 +81,6 @@ object FrameworkHooker {
 
     private data class FrameworkFeatureState(
         val nativeNotifyIcon: Boolean,
-        val nativeNotificationBubbles: Boolean,
-        val extremeRefresh: Boolean,
     )
 
     private fun readFrameworkFeatureState(): FrameworkFeatureState {
@@ -122,12 +88,6 @@ object FrameworkHooker {
             nativeNotifyIcon = runCatching {
                 LspConfig.isNativeNotifyIconEnabledXposed()
             }.getOrDefault(true),
-            nativeNotificationBubbles = runCatching {
-                LspConfig.isNativeNotificationBubblesEnabledXposed()
-            }.getOrDefault(false),
-            extremeRefresh = runCatching {
-                LspConfig.isExtremeRefresh165EnabledXposed()
-            }.getOrDefault(false),
         )
     }
 
@@ -224,121 +184,6 @@ object FrameworkHooker {
         return installed
     }
 
-    private fun hookNativeNotificationBubbles(classLoader: ClassLoader?, packageName: String): Int {
-        var installed = 0
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_PREFERENCES_HELPER,
-                classLoader = classLoader,
-                methodName = M_BUBBLES_ENABLED,
-                parameters = arrayOf("android.os.UserHandle"),
-            ) { true }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_PREFERENCES_HELPER,
-                classLoader = classLoader,
-                methodName = M_GET_BUBBLE_PREFERENCE,
-                parameters = arrayOf(String::class.java, Integer.TYPE),
-            ) { chain ->
-                val original = chain.proceed()
-                if ((original as? Int ?: 0) == 0) 1 else original
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_BUBBLE_EXTRACTOR,
-                classLoader = classLoader,
-                methodName = M_CAN_PRESENT_AS_BUBBLE,
-                parameters = arrayOf(CLS_NOTIFICATION_RECORD),
-            ) { chain ->
-                val record = chain.getArg(0)
-                if (shouldForceBubbleRecord(record)) true else chain.proceed()
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_BUBBLE_EXTRACTOR,
-                classLoader = classLoader,
-                methodName = M_PROCESS,
-                parameters = arrayOf(CLS_NOTIFICATION_RECORD),
-            ) { chain ->
-                val record = chain.getArg(0)
-                if (shouldForceBubbleRecord(record)) {
-                        forceBubbleRecord(record)
-                    null
-                } else {
-                    chain.proceed()
-                }
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_NOTIFICATION_RECORD,
-                classLoader = classLoader,
-                methodName = M_SET_ALLOW_BUBBLE,
-                parameters = arrayOf(java.lang.Boolean.TYPE),
-            ) { chain ->
-                if (shouldForceBubbleRecord(chain.thisObject)) {
-                    chain.proceed(arrayOf(true))
-                } else {
-                    chain.proceed()
-                }
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_NOTIFICATION_RECORD,
-                classLoader = classLoader,
-                methodName = M_CAN_BUBBLE,
-            ) { chain ->
-                if (shouldForceBubbleRecord(chain.thisObject)) true else chain.proceed()
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_NOTIFICATION_RECORD,
-                classLoader = classLoader,
-                methodName = M_IS_CONVERSATION,
-            ) { chain ->
-                if (shouldForceBubbleRecord(chain.thisObject)) true else chain.proceed()
-            }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_NOTIFICATION_CHANNEL,
-                classLoader = classLoader,
-                methodName = M_CAN_BUBBLE,
-            ) { true }
-        ) installed++
-
-        if (
-            tryHookFastFromJadx(
-                className = CLS_NOTIFICATION_CHANNEL,
-                classLoader = classLoader,
-                methodName = M_GET_ALLOW_BUBBLES,
-            ) { chain ->
-                val original = chain.proceed()
-                if ((original as? Int ?: 0) == 0) 1 else original
-            }
-        ) installed++
-
-        if (installed > 0) {
-            log("Framework native notification bubbles hooks installed in $packageName: methods=$installed")
-        } else {
-            log("Framework native notification bubbles hooks not matched in $packageName")
-        }
-        return installed
-    }
-
     private fun tryHookFastFromJadx(
         className: String,
         classLoader: ClassLoader?,
@@ -415,57 +260,6 @@ object FrameworkHooker {
             },
         )
         return true
-    }
-
-    private fun shouldForceBubbleRecord(record: Any?): Boolean {
-        if (!isNativeNotificationBubblesEnabledForHook()) return false
-        if (record == null) return false
-        if (isForegroundServiceOrUserInitiatedJob(record)) return false
-        return getBubbleMetadataFromRecord(record) != null
-    }
-
-    private fun forceBubbleRecordIfEligible(record: Any?) {
-        if (!shouldForceBubbleRecord(record)) return
-        forceBubbleRecord(record)
-    }
-
-    private fun forceBubbleRecord(record: Any?) {
-        runCatching {
-            XposedHelpers.callMethod(record, M_SET_ALLOW_BUBBLE, true)
-        }.onFailure { error ->
-            log("Force native bubble setAllowBubble failed: ${error.javaClass.simpleName}")
-        }
-        setNotificationBubbleFlag(record)
-    }
-
-    private fun getNotificationFromRecord(record: Any?): Any? {
-        if (record == null) return null
-        return runCatching {
-            XposedHelpers.callMethod(record, "getNotification")
-        }.getOrNull()
-    }
-
-    private fun getBubbleMetadataFromRecord(record: Any?): Any? {
-        val notification = getNotificationFromRecord(record) ?: return null
-        return runCatching {
-            XposedHelpers.callMethod(notification, "getBubbleMetadata")
-        }.getOrNull()
-    }
-
-    private fun isForegroundServiceOrUserInitiatedJob(record: Any?): Boolean {
-        val notification = getNotificationFromRecord(record) ?: return false
-        return runCatching {
-            XposedHelpers.callMethod(notification, "isFgsOrUij") as? Boolean == true
-        }.getOrDefault(false)
-    }
-
-    private fun setNotificationBubbleFlag(record: Any?) {
-        val notification = getNotificationFromRecord(record) as? Notification ?: return
-        notification.flags = notification.flags or Notification.FLAG_BUBBLE
-    }
-
-    private fun isNativeNotificationBubblesEnabledForHook(): Boolean {
-        return nativeNotificationBubblesEnabledAtStart
     }
 
     private fun addHookKeyIfAbsent(key: String): Boolean {

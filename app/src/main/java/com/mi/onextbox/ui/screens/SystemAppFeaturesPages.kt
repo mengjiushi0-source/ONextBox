@@ -11,10 +11,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.mi.onextbox.R
 import com.mi.onextbox.lsp.LspConfig
-import com.mi.onextbox.lsp.SideKeyFeaturePolicy
 import com.mi.onextbox.lsp.SystemAdaptationVersion
 import com.mi.onextbox.ui.common.rememberSystemAdaptationVersion
-import com.mi.onextbox.ui.settings.SettingsCardRow
 import com.mi.onextbox.ui.settings.SettingsDivider
 import com.mi.onextbox.ui.settings.SettingsGroup
 import com.mi.onextbox.ui.settings.SettingsSection
@@ -25,7 +23,6 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun AndroidSystemFeaturesPage(
-    onOpenSubPage: (FeaturePageMode) -> Unit,
     gmsRegionRestrictionBypassEnabled: Boolean,
     onGmsRegionRestrictionBypassEnabledChange: (Boolean) -> Unit,
 ) {
@@ -49,17 +46,6 @@ internal fun AndroidSystemFeaturesPage(
     SettingsSection(title = stringResource(R.string.feature_screen_capture_group))
     SettingsGroup {
         ScreenCaptureSettingsRow()
-    }
-    if (!oxygen15 && SideKeyFeaturePolicy.available) {
-        SettingsSection(title = stringResource(R.string.side_key_group))
-        SettingsGroup {
-            SettingsCardRow(
-                title = stringResource(R.string.side_key_title),
-                summary = stringResource(R.string.side_key_entry_summary),
-                onClick = { onOpenSubPage(FeaturePageMode.SideKey) },
-                showArrow = true,
-            )
-        }
     }
 }
 
@@ -107,10 +93,6 @@ internal fun MobileNetworkFeaturesPage() {
     }
     val version = rememberSystemAdaptationVersion()
     val oxygen15 = version == SystemAdaptationVersion.OxygenOs15
-    val showSmartCloud = version == SystemAdaptationVersion.ColorOs16
-    var hideSmartCloudAcceleration by rememberSaveable {
-        mutableStateOf(LspConfig.isMobileNetworkHideSmartCloudAccelerationEnabled(context))
-    }
     var hidePhoneNumber by rememberSaveable {
         mutableStateOf(LspConfig.isMobileNetworkHidePhoneNumberEnabled(context))
     }
@@ -204,31 +186,7 @@ internal fun MobileNetworkFeaturesPage() {
                     }
                 },
                 hasDividerAbove = true,
-                hasDividerBelow = showSmartCloud,
-            )
-        }
-        if (showSmartCloud) {
-            SettingsDivider()
-            SettingsToggleRow(
-                title = stringResource(
-                    R.string.feature_mobile_network_hide_smart_cloud_acceleration_title,
-                ),
-                summary = stringResource(
-                    R.string.feature_mobile_network_hide_smart_cloud_acceleration_summary,
-                ),
-                checked = hideSmartCloudAcceleration,
-                onCheckedChange = { enabled ->
-                    hideSmartCloudAcceleration = enabled
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            LspConfig.setMobileNetworkHideSmartCloudAccelerationEnabled(
-                                context,
-                                enabled,
-                            )
-                        }
-                    }
-                },
-                hasDividerAbove = true,
+                hasDividerBelow = false,
             )
         }
     }

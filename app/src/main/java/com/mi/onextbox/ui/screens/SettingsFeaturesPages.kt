@@ -66,8 +66,6 @@ internal fun SettingsFeaturesPage(
     onPermissionMonitorVisibleChange: (Boolean) -> Unit,
     settingsForceGoogleEntryEnabled: Boolean,
     onSettingsForceGoogleEntryEnabledChange: (Boolean) -> Unit,
-    extremeRefresh165Enabled: Boolean,
-    onExtremeRefresh165EnabledChange: (Boolean) -> Unit,
 ) {
     val oxygen15 = rememberSystemAdaptationVersion() == SystemAdaptationVersion.OxygenOs15
     if (mode == FeaturePageMode.Settings) {
@@ -103,9 +101,6 @@ internal fun SettingsFeaturesPage(
     }
     var settingsRestoreAppOpenButtonEnabled by rememberSaveable {
         mutableStateOf(LspConfig.isSettingsRestoreAppOpenButtonEnabled(context))
-    }
-    var settingsRefreshRateUnlocked by rememberSaveable {
-        mutableStateOf(LspConfig.isSettingsRefreshRateUnlocked(context))
     }
     var settingsDisableAdaptiveRefreshRate by rememberSaveable {
         mutableStateOf(LspConfig.isSettingsDisableAdaptiveRefreshRateEnabled(context))
@@ -262,21 +257,6 @@ internal fun SettingsFeaturesPage(
         SettingsSection(title = stringResource(R.string.feature_group_screen_refresh_rate))
         SettingsGroup {
             run {SettingsToggleRow(
-                    title = stringResource(R.string.feature_settings_unlock_refresh_rate_title),
-                    summary = stringResource(R.string.feature_settings_unlock_refresh_rate_summary),
-                    checked = settingsRefreshRateUnlocked,
-                    onCheckedChange = { enabled ->
-                        settingsRefreshRateUnlocked = enabled
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                LspConfig.setSettingsRefreshRateUnlocked(context, enabled)
-                            }
-                        }
-                    },
-                    hasDividerBelow = true,
-                )}
-            SettingsDivider()
-            run {SettingsToggleRow(
                     title = stringResource(R.string.feature_settings_disable_adaptive_refresh_rate_title),
                     summary = stringResource(R.string.feature_settings_disable_adaptive_refresh_rate_summary),
                     checked = settingsDisableAdaptiveRefreshRate,
@@ -288,7 +268,7 @@ internal fun SettingsFeaturesPage(
                             }
                         }
                     },
-                    hasDividerAbove = true,
+                    hasDividerAbove = false,
                 )}
         }
     }

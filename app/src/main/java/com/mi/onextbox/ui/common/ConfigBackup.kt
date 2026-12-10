@@ -8,8 +8,6 @@ import com.mi.onextbox.lsp.GoogleMessagesConfig
 import com.mi.onextbox.lsp.LauncherGridSettings
 import com.mi.onextbox.lsp.LspConfig
 import com.mi.onextbox.lsp.LspPreferenceStore
-import com.mi.onextbox.lsp.SideKeyFeaturePolicy
-import com.mi.onextbox.lsp.SideKeySettings
 import com.mi.onextbox.lsp.launcherSearchBarModeValue
 import com.mi.onextbox.touch.TouchSamplingController
 import com.mi.onextbox.touch.TouchSamplingPreferences
@@ -110,9 +108,7 @@ object ConfigBackup {
             val values = decodePreferences(prefsRoot.getJSONObject(name))
             if (name == LSP_PREFS_NAME) {
                 values.filterKeys(::includePreference).mapValues { (key, value) ->
-                    if (key == SideKeySettings.ENABLED && value is Boolean) {
-                        SideKeyFeaturePolicy.enabled(value)
-                    } else if (key == "launcher_taskbar_search_box" && value is Boolean) {
+                    if (key == "launcher_taskbar_search_box" && value is Boolean) {
                         launcherSearchBarModeValue(value)
                     } else value
                 }
@@ -161,16 +157,12 @@ object ConfigBackup {
         val launcherLayoutReset = runCatching {
             applyLauncherLayoutUnlocked(false).success
         }.getOrDefault(false)
-        val assistantScreenReset = runCatching {
-            applyAssistantScreenOption(AssistantScreenOption.Default).success
-        }.getOrDefault(false)
 
         ResetResult(
             systemStateReset = lspStateReset &&
                 touchStateReset &&
                 permissionMonitorReset &&
-                launcherLayoutReset &&
-                assistantScreenReset,
+                launcherLayoutReset,
         )
     }
 

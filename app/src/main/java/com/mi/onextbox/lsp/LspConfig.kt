@@ -780,8 +780,7 @@ object LspConfig {
         HighPerformance("notify_remove_performance"),
         DoNotDisturb("notify_remove_dnd"),
         HotspotPowerConsumption("notify_remove_hotspot"),
-        MuteNotifications("notify_remove_mute"),
-        GtMode("notify_remove_gt");
+        MuteNotifications("notify_remove_mute");
 
         val propertyKey: String get() = "oost.$key"
         val persistPropertyKey: String get() = "persist.sys.oost.$key"
@@ -872,11 +871,9 @@ object LspConfig {
     }
 
     private const val KEY_NATIVE_NOTIFY_ICON = "native_notify_icon_enabled"
-    internal const val KEY_EXTREME_REFRESH_165 = "extreme_refresh_165_enabled"
     private const val KEY_RECENT_TASK_RADIUS = "recent_task_radius_enabled"
     private const val KEY_AOD_ENHANCE = "aod_enhance_enabled"
     private const val KEY_ASSISTANT_POWER_MODE = "assistant_power_mode"
-    private const val KEY_ASSISTANT_GESTURE_CIRCLE = "assistant_gesture_circle_enabled"
     private const val KEY_ASSISTANT_GESTURE_CIRCLE_C17 = "assistant_gesture_circle_c17_enabled"
     private const val KEY_ASSISTANT_NATIVE_POWER = "assistant_native_power_enabled"
     private const val KEY_ASSISTANT_INTERNATIONAL_POWER_CHORD =
@@ -889,7 +886,6 @@ object LspConfig {
     private const val KEY_AOD_PANORAMIC_SUPPORT = "aod_panoramic_support"
     private const val KEY_AOD_SETTINGS_SWITCH = "aod_settings_switch"
     private const val KEY_AOD_SINGLE_CLICK_BLOCK = "aod_single_click_block"
-    private const val KEY_NATIVE_NOTIFICATION_BUBBLES = "native_notification_bubbles"
     internal const val KEY_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY =
         "systemui_international_network_display"
     internal const val KEY_SYSTEMUI_HIDE_MOBILE_ROAMING_INDICATOR =
@@ -919,7 +915,6 @@ object LspConfig {
     private const val KEY_SETTINGS_SKIP_SPECIAL_PERMISSION_RISK_CONFIRM = "settings_skip_special_permission_risk_confirm"
     private const val KEY_SETTINGS_RESTORE_APP_OPEN_BUTTON = "settings_restore_app_open_button"
     private const val KEY_WALLPAPERS_RED_ONE_ENTRY = "wallpapers_red_one_entry"
-    internal const val KEY_SETTINGS_UNLOCK_REFRESH_RATE = "settings_unlock_refresh_rate"
     private const val KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE = "settings_disable_adaptive_refresh_rate"
     internal const val RETIRED_GLOBAL_EXTREME_REFRESH_KEY =
         "settings_force_global_extreme_refresh_rate"
@@ -934,8 +929,6 @@ object LspConfig {
         "mobile_network_hide_roaming_service"
     private const val KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD =
         "mobile_network_hide_high_data_sim_card"
-    private const val KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION =
-        "mobile_network_hide_smart_cloud_acceleration"
     internal const val KEY_MOBILE_NETWORK_HIDE_PHONE_NUMBER =
         "mobile_network_hide_phone_number"
     private const val KEY_MOBILE_NETWORK_FORCE_CARRIER_OPTIONS =
@@ -960,21 +953,15 @@ object LspConfig {
     private const val KEY_LAUNCHER_SEARCH_BAR_MODE = "launcher_taskbar_search_box"
     private const val KEY_LAUNCHER_SEARCH_COMPATIBILITY = "launcher_search_compatibility"
     private const val FLAG_FILE_PATH_NATIVE_NOTIFY_ICON = "/data/local/oost_native_notify_icon.flag"
-    private const val FLAG_FILE_PATH_EXTREME_REFRESH_165 = "/data/local/oost_extreme_refresh_165.flag"
     private const val FLAG_FILE_PATH_RECENT_TASK_RADIUS = "/data/local/oost_recent_task_radius.flag"
     private const val FLAG_FILE_PATH_AOD_ENHANCE = "/data/local/oost_aod_enhance.flag"
-    private const val FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES = "/data/local/oost_native_notification_bubbles.flag"
     private const val LEGACY_FLAG_FILE_PATH_NATIVE_NOTIFY_ICON = "/data/local/tmp/oost_native_notify_icon.flag"
-    private const val LEGACY_FLAG_FILE_PATH_EXTREME_REFRESH_165 = "/data/local/tmp/oost_extreme_refresh_165.flag"
     private const val LEGACY_FLAG_FILE_PATH_RECENT_TASK_RADIUS = "/data/local/tmp/oost_recent_task_radius.flag"
     private const val LEGACY_FLAG_FILE_PATH_AOD_ENHANCE = "/data/local/tmp/oost_aod_enhance.flag"
-    private const val LEGACY_FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES = "/data/local/tmp/oost_native_notification_bubbles.flag"
     private const val PROP_KEY_NATIVE_NOTIFY_ICON = "oost.native_notify_icon"
-    private const val PROP_KEY_EXTREME_REFRESH_165 = "oost.extreme_refresh_165"
     private const val PROP_KEY_RECENT_TASK_RADIUS = "oost.recent_task_radius"
     private const val PROP_KEY_AOD_ENHANCE = "oost.aod_enhance"
     private const val PROP_KEY_ASSISTANT_POWER_MODE = "oost.assistant_power_mode"
-    private const val PROP_KEY_ASSISTANT_GESTURE_CIRCLE = "oost.assistant_gesture_circle"
     private const val PROP_KEY_ASSISTANT_GESTURE_CIRCLE_C17 = "oost.assistant_gesture_circle_c17"
     private const val PROP_KEY_ASSISTANT_NATIVE_POWER = "oost.assistant_native_power"
     private const val PROP_KEY_ASSISTANT_INTERNATIONAL_POWER_CHORD =
@@ -987,7 +974,6 @@ object LspConfig {
     private const val PROP_KEY_AOD_PANORAMIC_SUPPORT = "oost.aod_panoramic_support"
     private const val PROP_KEY_AOD_SETTINGS_SWITCH = "oost.aod_settings_switch"
     private const val PROP_KEY_AOD_SINGLE_CLICK_BLOCK = "oost.aod_single_click_block"
-    private const val PROP_KEY_NATIVE_NOTIFICATION_BUBBLES = "oost.native_notification_bubbles"
     private const val PROP_KEY_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY =
         "oost.systemui_international_network_display"
     private const val PROP_KEY_SYSTEMUI_HIDE_MOBILE_ROAMING_INDICATOR =
@@ -1018,7 +1004,6 @@ object LspConfig {
     private const val PROP_KEY_SETTINGS_SKIP_SPECIAL_PERMISSION_RISK_CONFIRM = "oost.settings_skip_special_permission_risk_confirm"
     private const val PROP_KEY_SETTINGS_RESTORE_APP_OPEN_BUTTON = "oost.settings_restore_app_open_button"
     private const val PROP_KEY_WALLPAPERS_RED_ONE_ENTRY = "oost.wallpapers_red_one_entry"
-    private const val PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE = "oost.settings_unlock_refresh_rate"
     private const val PROP_KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE = "oost.settings_disable_adaptive_refresh_rate"
     private const val PROP_KEY_SETTINGS_FORCE_GLOBAL_EXTREME_REFRESH_RATE =
         "oost.settings_force_global_extreme_refresh_rate"
@@ -1037,8 +1022,6 @@ object LspConfig {
         "oost.mobile_network_hide_roaming_service"
     private const val PROP_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD =
         "oost.mobile_network_hide_high_data_sim_card"
-    private const val PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION =
-        "oost.mobile_network_hide_smart_cloud_acceleration"
     private const val PROP_KEY_MOBILE_NETWORK_HIDE_PHONE_NUMBER =
         "oost.mobile_network_hide_phone_number"
     private const val PROP_KEY_MOBILE_NETWORK_FORCE_CARRIER_OPTIONS =
@@ -1063,11 +1046,9 @@ object LspConfig {
     private const val PROP_KEY_LAUNCHER_SEARCH_BAR_MODE = "oost.launcher_taskbar_search_box"
     private const val PROP_KEY_LAUNCHER_SEARCH_COMPATIBILITY = "oost.launcher_search_compatibility"
     private const val PERSIST_PROP_KEY_NATIVE_NOTIFY_ICON = "persist.sys.oost.native_notify_icon"
-    private const val PERSIST_PROP_KEY_EXTREME_REFRESH_165 = "persist.sys.oost.extreme_refresh_165"
     private const val PERSIST_PROP_KEY_RECENT_TASK_RADIUS = "persist.sys.oost.recent_task_radius"
     private const val PERSIST_PROP_KEY_AOD_ENHANCE = "persist.sys.oost.aod_enhance"
     private const val PERSIST_PROP_KEY_ASSISTANT_POWER_MODE = "persist.sys.oost.assistant_power_mode"
-    private const val PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE = "persist.sys.oost.assistant_gesture_circle"
     private const val PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE_C17 =
         "persist.sys.oost.assistant_gesture_circle_c17"
     private const val PERSIST_PROP_KEY_ASSISTANT_NATIVE_POWER =
@@ -1083,7 +1064,6 @@ object LspConfig {
     private const val PERSIST_PROP_KEY_AOD_PANORAMIC_SUPPORT = "persist.sys.oost.aod_panoramic_support"
     private const val PERSIST_PROP_KEY_AOD_SETTINGS_SWITCH = "persist.sys.oost.aod_settings_switch"
     private const val PERSIST_PROP_KEY_AOD_SINGLE_CLICK_BLOCK = "persist.sys.oost.aod_single_click_block"
-    private const val PERSIST_PROP_KEY_NATIVE_NOTIFICATION_BUBBLES = "persist.sys.oost.native_notification_bubbles"
     private const val PERSIST_PROP_KEY_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY =
         "persist.sys.oost.systemui_international_network_display"
     private const val PERSIST_PROP_KEY_SYSTEMUI_HIDE_MOBILE_ROAMING_INDICATOR =
@@ -1119,7 +1099,6 @@ object LspConfig {
     private const val PERSIST_PROP_KEY_SETTINGS_SKIP_SPECIAL_PERMISSION_RISK_CONFIRM = "persist.sys.oost.settings_skip_special_permission_risk_confirm"
     private const val PERSIST_PROP_KEY_SETTINGS_RESTORE_APP_OPEN_BUTTON = "persist.sys.oost.settings_restore_app_open_button"
     private const val PERSIST_PROP_KEY_WALLPAPERS_RED_ONE_ENTRY = "persist.sys.oost.wallpapers_red_one_entry"
-    private const val PERSIST_PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE = "persist.sys.oost.settings_unlock_refresh_rate"
     private const val PERSIST_PROP_KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE = "persist.sys.oost.settings_disable_adaptive_refresh_rate"
     private const val PERSIST_PROP_KEY_SETTINGS_FORCE_GLOBAL_EXTREME_REFRESH_RATE =
         "persist.sys.oost.settings_force_global_extreme_refresh_rate"
@@ -1138,8 +1117,6 @@ object LspConfig {
         "persist.sys.oost.mobile_network_hide_roaming_service"
     private const val PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD =
         "persist.sys.oost.mobile_network_hide_high_data_sim_card"
-    private const val PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION =
-        "persist.sys.oost.mobile_network_hide_smart_cloud_acceleration"
     private const val PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_PHONE_NUMBER =
         "persist.sys.oost.mobile_network_hide_phone_number"
     private const val PERSIST_PROP_KEY_MOBILE_NETWORK_FORCE_CARRIER_OPTIONS =
@@ -1168,11 +1145,9 @@ object LspConfig {
     private const val PERSIST_PROP_KEY_LAUNCHER_SEARCH_COMPATIBILITY =
         "persist.sys.oost.launcher_search_compatibility"
     private const val SETTINGS_KEY_NATIVE_NOTIFY_ICON = "oost_native_notify_icon"
-    private const val SETTINGS_KEY_EXTREME_REFRESH_165 = "oost_extreme_refresh_165"
     private const val SETTINGS_KEY_RECENT_TASK_RADIUS = "oost_recent_task_radius"
     private const val SETTINGS_KEY_AOD_ENHANCE = "oost_aod_enhance"
     private const val SETTINGS_KEY_ASSISTANT_POWER_MODE = "oost_assistant_power_mode"
-    private const val SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE = "oost_assistant_gesture_circle"
     private const val SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE_C17 = "oost_assistant_gesture_circle_c17"
     private const val SETTINGS_KEY_ASSISTANT_NATIVE_POWER = "oost_assistant_native_power"
     private const val SETTINGS_KEY_ASSISTANT_INTERNATIONAL_POWER_CHORD =
@@ -1185,7 +1160,6 @@ object LspConfig {
     private const val SETTINGS_KEY_AOD_PANORAMIC_SUPPORT = "oost_aod_panoramic_support"
     private const val SETTINGS_KEY_AOD_SETTINGS_SWITCH = "oost_aod_settings_switch"
     private const val SETTINGS_KEY_AOD_SINGLE_CLICK_BLOCK = "oost_aod_single_click_block"
-    private const val SETTINGS_KEY_NATIVE_NOTIFICATION_BUBBLES = "oost_native_notification_bubbles"
     private const val SETTINGS_KEY_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY =
         "oost_systemui_international_network_display"
     private const val SETTINGS_KEY_SYSTEMUI_HIDE_MOBILE_ROAMING_INDICATOR =
@@ -1237,8 +1211,6 @@ object LspConfig {
         "oost_mobile_network_hide_roaming_service"
     private const val SETTINGS_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD =
         "oost_mobile_network_hide_high_data_sim_card"
-    private const val SETTINGS_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION =
-        "oost_mobile_network_hide_smart_cloud_acceleration"
     private const val SETTINGS_KEY_MOBILE_NETWORK_HIDE_PHONE_NUMBER =
         "oost_mobile_network_hide_phone_number"
     private const val SETTINGS_KEY_MOBILE_NETWORK_FORCE_CARRIER_OPTIONS =
@@ -1275,7 +1247,6 @@ object LspConfig {
     private const val DEFAULT_AOD_PANORAMIC_SUPPORT = false
     private const val DEFAULT_AOD_SETTINGS_SWITCH = false
     private const val DEFAULT_AOD_SINGLE_CLICK_BLOCK = false
-    private const val DEFAULT_NATIVE_NOTIFICATION_BUBBLES = false
     private const val DEFAULT_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY = false
     private const val DEFAULT_SYSTEMUI_HIDE_MOBILE_ROAMING_INDICATOR = false
     private const val DEFAULT_SYSTEMUI_HIDE_NETWORK_ACTIVITY_INDICATOR = false
@@ -1302,7 +1273,6 @@ object LspConfig {
     private const val DEFAULT_SETTINGS_SKIP_SPECIAL_PERMISSION_RISK_CONFIRM = false
     private const val DEFAULT_SETTINGS_RESTORE_APP_OPEN_BUTTON = false
     private const val DEFAULT_WALLPAPERS_RED_ONE_ENTRY = false
-    private const val DEFAULT_SETTINGS_UNLOCK_REFRESH_RATE = false
     private const val DEFAULT_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE = false
     private const val DEFAULT_GMS_REGION_RESTRICTION_BYPASS = false
     private const val DEFAULT_ESIM_REGION_RESTRICTION_BYPASS = false
@@ -1312,7 +1282,6 @@ object LspConfig {
     private const val DEFAULT_MOBILE_NETWORK_HIDE_AI_LINK_BOOST = false
     private const val DEFAULT_MOBILE_NETWORK_HIDE_ROAMING_SERVICE = false
     private const val DEFAULT_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD = false
-    private const val DEFAULT_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION = false
     private const val DEFAULT_MOBILE_NETWORK_HIDE_PHONE_NUMBER = false
     private const val DEFAULT_MOBILE_NETWORK_FORCE_CARRIER_OPTIONS = false
     private const val DEFAULT_APP_MARKET_REGION_RESTRICTION_BYPASS = false
@@ -1335,8 +1304,6 @@ object LspConfig {
 
     data class UiSnapshot(
         val nativeNotifyIconEnabled: Boolean,
-        val nativeNotificationBubblesEnabled: Boolean,
-        val extremeRefresh165Enabled: Boolean,
         val recentTaskRadiusEnabled: Boolean,
         val recentTaskRadiusDp: Int,
         val aodEnhanceEnabled: Boolean,
@@ -1358,7 +1325,6 @@ object LspConfig {
         val athenaC17SwipeUpProtectionEnabled: Boolean,
         val okGoogleHotwordCompatibilityEnabled: Boolean,
         val assistantPowerMode: Int,
-        val assistantGestureCircleEnabled: Boolean,
         val assistantGestureCircleC17Enabled: Boolean,
         val assistantNativePowerEnabled: Boolean,
         val assistantNativeCircleEnabled: Boolean,
@@ -1369,11 +1335,6 @@ object LspConfig {
     internal fun readCachedUiSnapshot(prefs: SharedPreferences): UiSnapshot {
         return UiSnapshot(
             nativeNotifyIconEnabled = prefs.getBoolean(KEY_NATIVE_NOTIFY_ICON, DEFAULT_NATIVE_NOTIFY_ICON),
-            nativeNotificationBubblesEnabled = prefs.getBoolean(
-                KEY_NATIVE_NOTIFICATION_BUBBLES,
-                DEFAULT_NATIVE_NOTIFICATION_BUBBLES
-            ),
-            extremeRefresh165Enabled = prefs.getBoolean(KEY_EXTREME_REFRESH_165, false),
             recentTaskRadiusEnabled = prefs.getBoolean(KEY_RECENT_TASK_RADIUS, false),
             recentTaskRadiusDp = FeatureSliderRules.normalizeRadius(prefs.getInt(
                 KEY_RECENT_TASK_RADIUS_DP,
@@ -1455,10 +1416,6 @@ object LspConfig {
                 KEY_ASSISTANT_POWER_MODE,
                 DEFAULT_ASSISTANT_POWER_MODE
             ).sanitizeAssistantPowerMode(),
-            assistantGestureCircleEnabled = prefs.getBoolean(
-                KEY_ASSISTANT_GESTURE_CIRCLE,
-                false
-            ),
             assistantGestureCircleC17Enabled = prefs.getBoolean(
                 KEY_ASSISTANT_GESTURE_CIRCLE_C17,
                 false
@@ -1477,8 +1434,6 @@ object LspConfig {
     fun readSyncedUiSnapshot(context: Context): UiSnapshot {
         return UiSnapshot(
             nativeNotifyIconEnabled = isNativeNotifyIconEnabled(context),
-            nativeNotificationBubblesEnabled = isNativeNotificationBubblesEnabled(context),
-            extremeRefresh165Enabled = isExtremeRefresh165Enabled(context),
             recentTaskRadiusEnabled = isRecentTaskRadiusEnabled(context),
             recentTaskRadiusDp = getRecentTaskRadiusDp(context),
             aodEnhanceEnabled = isAodEnhanceEnabled(context),
@@ -1503,7 +1458,6 @@ object LspConfig {
             athenaC17SwipeUpProtectionEnabled = isAthenaC17SwipeUpProtectionEnabled(context),
             okGoogleHotwordCompatibilityEnabled = isOkGoogleHotwordCompatibilityEnabled(context),
             assistantPowerMode = getAssistantPowerMode(context),
-            assistantGestureCircleEnabled = isAssistantGestureCircleEnabled(context),
             assistantGestureCircleC17Enabled = isAssistantGestureCircleC17Enabled(context),
             assistantNativePowerEnabled = isAssistantNativePowerEnabled(context),
             assistantNativeCircleEnabled = isAssistantNativeCircleEnabled(context),
@@ -1525,24 +1479,6 @@ object LspConfig {
             ),
             settingsGlobalKey = SETTINGS_KEY_NATIVE_NOTIFY_ICON,
             flagFilePath = FLAG_FILE_PATH_NATIVE_NOTIFY_ICON
-        )
-    }
-
-    fun isExtremeRefresh165Enabled(context: Context): Boolean {
-        return LspPreferenceStore.readBoolean(context, KEY_EXTREME_REFRESH_165, false)
-    }
-
-    fun setExtremeRefresh165Enabled(context: Context, enabled: Boolean) {
-        if (!prefs(context).edit().putBoolean(KEY_EXTREME_REFRESH_165, enabled).commitOrReport()) return
-        syncReadableState(context)
-        syncFlagState(
-            enabled = enabled,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_EXTREME_REFRESH_165,
-                PROP_KEY_EXTREME_REFRESH_165
-            ),
-            settingsGlobalKey = SETTINGS_KEY_EXTREME_REFRESH_165,
-            flagFilePath = FLAG_FILE_PATH_EXTREME_REFRESH_165
         )
     }
 
@@ -1597,23 +1533,6 @@ object LspConfig {
                 PROP_KEY_ASSISTANT_POWER_MODE
             ),
             settingsGlobalKey = SETTINGS_KEY_ASSISTANT_POWER_MODE
-        )
-    }
-
-    fun isAssistantGestureCircleEnabled(context: Context): Boolean {
-        return LspPreferenceStore.readBoolean(context, KEY_ASSISTANT_GESTURE_CIRCLE, false)
-    }
-
-    fun setAssistantGestureCircleEnabled(context: Context, enabled: Boolean) {
-        if (!prefs(context).edit().putBoolean(KEY_ASSISTANT_GESTURE_CIRCLE, enabled).commitOrReport()) return
-        syncReadableState(context)
-        syncScalarState(
-            value = if (enabled) "1" else "0",
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE,
-                PROP_KEY_ASSISTANT_GESTURE_CIRCLE
-            ),
-            settingsGlobalKey = SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE
         )
     }
 
@@ -1816,24 +1735,6 @@ object LspConfig {
                 PROP_KEY_AOD_SINGLE_CLICK_BLOCK
             ),
             settingsGlobalKey = SETTINGS_KEY_AOD_SINGLE_CLICK_BLOCK
-        )
-    }
-
-    fun isNativeNotificationBubblesEnabled(context: Context): Boolean {
-        return LspPreferenceStore.readBoolean(context, KEY_NATIVE_NOTIFICATION_BUBBLES, DEFAULT_NATIVE_NOTIFICATION_BUBBLES)
-    }
-
-    fun setNativeNotificationBubblesEnabled(context: Context, enabled: Boolean) {
-        if (!prefs(context).edit().putBoolean(KEY_NATIVE_NOTIFICATION_BUBBLES, enabled).commitOrReport()) return
-        syncReadableState(context)
-        syncFlagState(
-            enabled = enabled,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_NATIVE_NOTIFICATION_BUBBLES,
-                PROP_KEY_NATIVE_NOTIFICATION_BUBBLES
-            ),
-            settingsGlobalKey = SETTINGS_KEY_NATIVE_NOTIFICATION_BUBBLES,
-            flagFilePath = FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES
         )
     }
 
@@ -2191,64 +2092,6 @@ object LspConfig {
         )
     }
 
-    fun isSettingsRefreshRateUnlocked(context: Context): Boolean {
-        return LspPreferenceStore.readBoolean(context, KEY_SETTINGS_UNLOCK_REFRESH_RATE, DEFAULT_SETTINGS_UNLOCK_REFRESH_RATE)
-    }
-
-    @Synchronized
-    fun setSettingsRefreshRateUnlocked(context: Context, enabled: Boolean) {
-        val wasEnabled = isSettingsRefreshRateUnlocked(context)
-        val initialization = if (enabled && !wasEnabled) {
-            runCatching {
-                SettingsRefreshRateSelectionRules.initializeOnEnable(
-                    wasEnabled = wasEnabled,
-                    enabled = enabled,
-                    currentMode = Settings.Secure.getInt(
-                        context.contentResolver, SettingsRefreshRateSelectionRules.MODE_KEY, -1,
-                    ),
-                    currentChoice = Settings.Secure.getInt(
-                        context.contentResolver, SettingsRefreshRateSelectionRules.CHOICE_KEY, -1,
-                    ),
-                )
-            }.getOrElse {
-                ConfigSyncStatus.failed("read native refresh-rate selection")
-                return
-            }
-        } else null
-        if (!prefs(context).edit().putBoolean(KEY_SETTINGS_UNLOCK_REFRESH_RATE, enabled).commitOrReport()) return
-        syncReadableState(context)
-        syncRefreshRateUnlockMirrors(enabled)
-        // Do this only on an actual off -> on transition, never at boot synchronization or
-        // while disabling. Later 90/120/extreme selections remain exclusively OEM menu actions.
-        if (initialization != null && isSettingsRefreshRateUnlocked(context)) {
-            val commands = buildList {
-                add("settings --user 0 put secure ${SettingsRefreshRateSelectionRules.CHOICE_KEY} ${initialization.choiceHertz}")
-                initialization.mode?.let { mode ->
-                    add("settings --user 0 put secure ${SettingsRefreshRateSelectionRules.MODE_KEY} $mode")
-                }
-            }
-            executeSyncCommands("initialize unlocked refresh-rate selection", commands)
-        }
-    }
-
-    private fun syncRefreshRateUnlockMirrors(enabled: Boolean) {
-        val value = if (enabled) "1" else "0"
-        syncScalarState(
-            value = value,
-            propertyKeys = listOf(PERSIST_PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE, PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE),
-            settingsGlobalKey = SETTINGS_KEY_SETTINGS_UNLOCK_REFRESH_RATE,
-        )
-        // An older system_server may still observe this mirror until its hooks have reloaded.
-        syncScalarState(
-            value = value,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_SETTINGS_FORCE_GLOBAL_EXTREME_REFRESH_RATE,
-                PROP_KEY_SETTINGS_FORCE_GLOBAL_EXTREME_REFRESH_RATE,
-            ),
-            settingsGlobalKey = SETTINGS_KEY_SETTINGS_FORCE_GLOBAL_EXTREME_REFRESH_RATE,
-        )
-    }
-
     fun isSettingsDisableAdaptiveRefreshRateEnabled(context: Context): Boolean =
         LspPreferenceStore.readBoolean(context, KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE,
             DEFAULT_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE)
@@ -2465,25 +2308,6 @@ object LspConfig {
                 PROP_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
             ),
             settingsGlobalKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
-        )
-    }
-
-    fun isMobileNetworkHideSmartCloudAccelerationEnabled(context: Context): Boolean =
-        LspPreferenceStore.readBoolean(context, KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION, DEFAULT_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION)
-
-    fun setMobileNetworkHideSmartCloudAccelerationEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        setSyncedBooleanPreference(
-            context = context,
-            prefsKey = KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            enabled = enabled,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-                PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            ),
-            settingsGlobalKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
         )
     }
 
@@ -2762,7 +2586,6 @@ object LspConfig {
         val batchedCommands = mutableListOf<String>()
         syncCommandBatch.set(batchedCommands)
         try {
-            SideKeySettings.save(context, false, SideKeyConfig())
             setImmersiveNavigationEnabled(context, false)
             setNavigationHandleCustomLengthEnabled(context, false)
             setNavigationHandleLengthDp(context, ImmersiveNavigationRules.SYSTEM_DEFAULT)
@@ -2816,11 +2639,9 @@ object LspConfig {
             NotificationRemovalFeature.entries.forEach { setNotificationRemovalEnabled(context, it, false) }
             InstallerFeature.entries.forEach { setInstallerFeatureEnabled(context, it, it.defaultValue) }
             setNativeNotifyIconEnabled(context, DEFAULT_NATIVE_NOTIFY_ICON)
-            setExtremeRefresh165Enabled(context, false)
             setRecentTaskRadiusEnabled(context, false)
             setAodEnhanceEnabled(context, false)
             setAssistantPowerMode(context, DEFAULT_ASSISTANT_POWER_MODE)
-            setAssistantGestureCircleEnabled(context, false)
             setAssistantGestureCircleC17Enabled(context, false)
             setAssistantNativePowerEnabled(context, false)
             setAssistantInternationalPowerChordEnabled(context, DEFAULT_ASSISTANT_INTERNATIONAL_POWER_CHORD)
@@ -2831,7 +2652,6 @@ object LspConfig {
             setAodRunningBrightnessMultiplier(context, DEFAULT_AOD_RUNNING_BRIGHTNESS_MULTIPLIER)
             setAodAllDayUnlockEnabled(context, DEFAULT_AOD_PANORAMIC_SUPPORT)
             setAodSingleClickBlockEnabled(context, DEFAULT_AOD_SINGLE_CLICK_BLOCK)
-            setNativeNotificationBubblesEnabled(context, DEFAULT_NATIVE_NOTIFICATION_BUBBLES)
             setSystemUiInternationalNetworkDisplayEnabled(
                 context,
                 DEFAULT_SYSTEMUI_INTERNATIONAL_NETWORK_DISPLAY,
@@ -2877,7 +2697,6 @@ object LspConfig {
             setSettingsSkipSpecialPermissionRiskConfirmEnabled(context, DEFAULT_SETTINGS_SKIP_SPECIAL_PERMISSION_RISK_CONFIRM)
             setSettingsRestoreAppOpenButtonEnabled(context, DEFAULT_SETTINGS_RESTORE_APP_OPEN_BUTTON)
             setWallpapersRedOneEntryEnabled(context, DEFAULT_WALLPAPERS_RED_ONE_ENTRY)
-            setSettingsRefreshRateUnlocked(context, DEFAULT_SETTINGS_UNLOCK_REFRESH_RATE)
             setSettingsDisableAdaptiveRefreshRateEnabled(context, DEFAULT_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE)
             setSettingsRestoreSmartLockEnabled(context, DEFAULT_SETTINGS_RESTORE_SMART_LOCK)
             setSettingsForceGoogleEntryEnabled(context, DEFAULT_SETTINGS_FORCE_GOOGLE_ENTRY)
@@ -2900,10 +2719,6 @@ object LspConfig {
             setMobileNetworkHideHighDataSimCardEnabled(
                 context,
                 DEFAULT_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
-            )
-            setMobileNetworkHideSmartCloudAccelerationEnabled(
-                context,
-                DEFAULT_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
             )
             setMobileNetworkHidePhoneNumberEnabled(
                 context,
@@ -2962,11 +2777,9 @@ object LspConfig {
     @Synchronized
     fun syncTogglesForBoot(context: Context): Boolean {
         val nativeEnabled = isNativeNotifyIconEnabled(context)
-        val extremeRefresh165Enabled = isExtremeRefresh165Enabled(context)
         val recentTaskRadiusEnabled = isRecentTaskRadiusEnabled(context)
         val aodEnhanceEnabled = isAodEnhanceEnabled(context)
         val assistantPowerMode = getAssistantPowerMode(context)
-        val assistantGestureCircleEnabled = isAssistantGestureCircleEnabled(context)
         val assistantGestureCircleC17Enabled = isAssistantGestureCircleC17Enabled(context)
         val assistantNativePowerEnabled = isAssistantNativePowerEnabled(context)
         val assistantInternationalPowerChordEnabled =
@@ -2978,7 +2791,6 @@ object LspConfig {
         val aodRunningMultiplier = getAodRunningBrightnessMultiplier(context)
         val aodAllDayUnlock = isAodAllDayUnlockEnabled(context)
         val aodSingleClickBlock = isAodSingleClickBlockEnabled(context)
-        val nativeNotificationBubbles = isNativeNotificationBubblesEnabled(context)
         val systemUiInternationalNetworkDisplay =
             isSystemUiInternationalNetworkDisplayEnabled(context)
         val systemUiHideMobileRoamingIndicator =
@@ -3006,7 +2818,6 @@ object LspConfig {
         val settingsSkipSpecialPermissionRiskConfirm = isSettingsSkipSpecialPermissionRiskConfirmEnabled(context)
         val settingsRestoreAppOpenButton = isSettingsRestoreAppOpenButtonEnabled(context)
         val wallpapersRedOneEntry = isWallpapersRedOneEntryEnabled(context)
-        val settingsUnlockRefreshRate = isSettingsRefreshRateUnlocked(context)
         val settingsDisableAdaptiveRefreshRate = isSettingsDisableAdaptiveRefreshRateEnabled(context)
         val settingsRestoreSmartLock = isSettingsRestoreSmartLockEnabled(context)
         val settingsForceGoogleEntry = isSettingsForceGoogleEntryEnabled(context)
@@ -3020,8 +2831,6 @@ object LspConfig {
             isMobileNetworkHideRoamingServiceEnabled(context)
         val mobileNetworkHideHighDataSimCard =
             isMobileNetworkHideHighDataSimCardEnabled(context)
-        val mobileNetworkHideSmartCloudAcceleration =
-            isMobileNetworkHideSmartCloudAccelerationEnabled(context)
         val mobileNetworkHidePhoneNumber =
             isMobileNetworkHidePhoneNumberEnabled(context)
         val mobileNetworkForceCarrierOptions =
@@ -3190,15 +2999,6 @@ object LspConfig {
             flagFilePath = FLAG_FILE_PATH_NATIVE_NOTIFY_ICON
         )
         syncFlagState(
-            enabled = extremeRefresh165Enabled,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_EXTREME_REFRESH_165,
-                PROP_KEY_EXTREME_REFRESH_165
-            ),
-            settingsGlobalKey = SETTINGS_KEY_EXTREME_REFRESH_165,
-            flagFilePath = FLAG_FILE_PATH_EXTREME_REFRESH_165
-        )
-        syncFlagState(
             enabled = recentTaskRadiusEnabled,
             propertyKeys = listOf(
                 PERSIST_PROP_KEY_RECENT_TASK_RADIUS,
@@ -3223,14 +3023,6 @@ object LspConfig {
                 PROP_KEY_ASSISTANT_POWER_MODE
             ),
             settingsGlobalKey = SETTINGS_KEY_ASSISTANT_POWER_MODE
-        )
-        syncScalarState(
-            value = if (assistantGestureCircleEnabled) "1" else "0",
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE,
-                PROP_KEY_ASSISTANT_GESTURE_CIRCLE
-            ),
-            settingsGlobalKey = SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE
         )
         syncScalarState(
             value = if (assistantGestureCircleC17Enabled) "1" else "0",
@@ -3319,15 +3111,6 @@ object LspConfig {
                 PROP_KEY_AOD_SINGLE_CLICK_BLOCK
             ),
             settingsGlobalKey = SETTINGS_KEY_AOD_SINGLE_CLICK_BLOCK
-        )
-        syncFlagState(
-            enabled = nativeNotificationBubbles,
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_NATIVE_NOTIFICATION_BUBBLES,
-                PROP_KEY_NATIVE_NOTIFICATION_BUBBLES
-            ),
-            settingsGlobalKey = SETTINGS_KEY_NATIVE_NOTIFICATION_BUBBLES,
-            flagFilePath = FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES
         )
         syncScalarState(
             value = if (systemUiInternationalNetworkDisplay) "1" else "0",
@@ -3497,7 +3280,6 @@ object LspConfig {
             ),
             settingsGlobalKey = SETTINGS_KEY_WALLPAPERS_RED_ONE_ENTRY,
         )
-        syncRefreshRateUnlockMirrors(settingsUnlockRefreshRate)
         syncScalarState(
             value = if (settingsDisableAdaptiveRefreshRate) "1" else "0",
             propertyKeys = listOf(PERSIST_PROP_KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE,
@@ -3583,14 +3365,6 @@ object LspConfig {
                 PROP_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
             ),
             settingsGlobalKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
-        )
-        syncScalarState(
-            value = if (mobileNetworkHideSmartCloudAcceleration) "1" else "0",
-            propertyKeys = listOf(
-                PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-                PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            ),
-            settingsGlobalKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
         )
         syncScalarState(
             value = if (mobileNetworkHidePhoneNumber) "1" else "0",
@@ -3750,9 +3524,6 @@ object LspConfig {
     fun isNativeNotifyIconEnabledXposed(): Boolean =
         readXposedToggle(KEY_NATIVE_NOTIFY_ICON, DEFAULT_NATIVE_NOTIFY_ICON, PERSIST_PROP_KEY_NATIVE_NOTIFY_ICON, PROP_KEY_NATIVE_NOTIFY_ICON, SETTINGS_KEY_NATIVE_NOTIFY_ICON, FLAG_FILE_PATH_NATIVE_NOTIFY_ICON, LEGACY_FLAG_FILE_PATH_NATIVE_NOTIFY_ICON)
 
-    fun isExtremeRefresh165EnabledXposed(): Boolean =
-        readXposedToggle(KEY_EXTREME_REFRESH_165, false, PERSIST_PROP_KEY_EXTREME_REFRESH_165, PROP_KEY_EXTREME_REFRESH_165, SETTINGS_KEY_EXTREME_REFRESH_165, FLAG_FILE_PATH_EXTREME_REFRESH_165, LEGACY_FLAG_FILE_PATH_EXTREME_REFRESH_165)
-
     fun isRecentTaskRadiusEnabledXposed(): Boolean =
         readXposedToggle(KEY_RECENT_TASK_RADIUS, false, PERSIST_PROP_KEY_RECENT_TASK_RADIUS, PROP_KEY_RECENT_TASK_RADIUS, SETTINGS_KEY_RECENT_TASK_RADIUS, FLAG_FILE_PATH_RECENT_TASK_RADIUS, LEGACY_FLAG_FILE_PATH_RECENT_TASK_RADIUS)
 
@@ -3777,9 +3548,6 @@ object LspConfig {
             prefs.getInt(KEY_ASSISTANT_POWER_MODE, DEFAULT_ASSISTANT_POWER_MODE)
         }.getOrDefault(DEFAULT_ASSISTANT_POWER_MODE).sanitizeAssistantPowerMode()
     }
-
-    fun isAssistantGestureCircleEnabledXposed(): Boolean =
-        readXposedToggle(KEY_ASSISTANT_GESTURE_CIRCLE, false, PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE, PROP_KEY_ASSISTANT_GESTURE_CIRCLE, SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE)
 
     fun isAssistantGestureCircleC17EnabledXposed(): Boolean =
         readXposedToggle(KEY_ASSISTANT_GESTURE_CIRCLE_C17, false, PERSIST_PROP_KEY_ASSISTANT_GESTURE_CIRCLE_C17, PROP_KEY_ASSISTANT_GESTURE_CIRCLE_C17, SETTINGS_KEY_ASSISTANT_GESTURE_CIRCLE_C17)
@@ -3882,9 +3650,6 @@ object LspConfig {
 
     fun isAodSingleClickBlockEnabledXposed(): Boolean =
         readXposedToggle(KEY_AOD_SINGLE_CLICK_BLOCK, DEFAULT_AOD_SINGLE_CLICK_BLOCK, PERSIST_PROP_KEY_AOD_SINGLE_CLICK_BLOCK, PROP_KEY_AOD_SINGLE_CLICK_BLOCK, SETTINGS_KEY_AOD_SINGLE_CLICK_BLOCK)
-
-    fun isNativeNotificationBubblesEnabledXposed(): Boolean =
-        readXposedToggle(KEY_NATIVE_NOTIFICATION_BUBBLES, DEFAULT_NATIVE_NOTIFICATION_BUBBLES, PERSIST_PROP_KEY_NATIVE_NOTIFICATION_BUBBLES, PROP_KEY_NATIVE_NOTIFICATION_BUBBLES, SETTINGS_KEY_NATIVE_NOTIFICATION_BUBBLES, FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES, LEGACY_FLAG_FILE_PATH_NATIVE_NOTIFICATION_BUBBLES)
 
     fun isSystemUiInternationalNetworkDisplayEnabledXposed(): Boolean {
         return readXposedBoolean(
@@ -4104,16 +3869,6 @@ object LspConfig {
         defaultValue = DEFAULT_WALLPAPERS_RED_ONE_ENTRY,
     )
 
-    fun isSettingsRefreshRateUnlockedXposed(): Boolean {
-        return readXposedBooleanWithFallback(
-            persistPropertyKey = PERSIST_PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE,
-            propertyKey = PROP_KEY_SETTINGS_UNLOCK_REFRESH_RATE,
-            settingsKey = SETTINGS_KEY_SETTINGS_UNLOCK_REFRESH_RATE,
-            prefsKey = KEY_SETTINGS_UNLOCK_REFRESH_RATE,
-            defaultValue = DEFAULT_SETTINGS_UNLOCK_REFRESH_RATE,
-        )
-    }
-
     fun isSettingsDisableAdaptiveRefreshRateEnabledXposed(): Boolean = readXposedBooleanWithFallback(
         persistPropertyKey = PERSIST_PROP_KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE,
         propertyKey = PROP_KEY_SETTINGS_DISABLE_ADAPTIVE_REFRESH_RATE,
@@ -4219,16 +3974,6 @@ object LspConfig {
             settingsKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
             prefsKey = KEY_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
             defaultValue = DEFAULT_MOBILE_NETWORK_HIDE_HIGH_DATA_SIM_CARD,
-        )
-
-    fun isMobileNetworkHideSmartCloudAccelerationEnabledXposed(): Boolean =
-        readXposedBoolean(
-            persistPropertyKey =
-                PERSIST_PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            propertyKey = PROP_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            settingsKey = SETTINGS_KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            prefsKey = KEY_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
-            defaultValue = DEFAULT_MOBILE_NETWORK_HIDE_SMART_CLOUD_ACCELERATION,
         )
 
     fun isMobileNetworkHidePhoneNumberEnabledXposed(): Boolean =

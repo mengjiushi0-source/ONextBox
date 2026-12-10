@@ -18,8 +18,6 @@ internal enum class SettingsRealmeFeature(val key: String) {
     DirectionalSound("settings_realme_directional_sound"),
     BrightnessRange("settings_realme_brightness_range"),
     MultipleFaces("settings_realme_multiple_faces"),
-    SleepCapsule("settings_realme_sleep_capsule"),
-    HeartRate("settings_realme_heart_rate"),
     Laboratory("settings_realme_laboratory"),
     DcDimming("settings_realme_dc_dimming"),
     DualMusic("settings_realme_dual_music"),

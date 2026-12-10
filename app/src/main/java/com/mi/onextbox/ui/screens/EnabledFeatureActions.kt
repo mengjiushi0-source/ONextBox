@@ -53,15 +53,11 @@ internal class EnabledFeatureActions {
         R.string.feature_aod_single_click_block_title to { context, enabled -> LspConfig.setAodSingleClickBlockEnabled(context, enabled) },
         R.string.feature_assistant_international_power_chord_title to { context, enabled -> LspConfig.setAssistantInternationalPowerChordEnabled(context, enabled) },
         R.string.feature_assistant_ok_google_compatibility_title to { context, enabled -> LspConfig.setOkGoogleHotwordCompatibilityEnabled(context, enabled) },
-        R.string.feature_assistant_gesture_title to { context, enabled -> LspConfig.setAssistantGestureCircleEnabled(context, enabled) },
         R.string.feature_assistant_gesture_c17_title to { context, enabled -> LspConfig.setAssistantGestureCircleC17Enabled(context, enabled) },
         R.string.feature_athena_c17_swipe_up_protection_title to { context, enabled -> LspConfig.setAthenaC17SwipeUpProtectionEnabled(context, enabled) },
         R.string.feature_launcher_hide_widget_labels_title to { context, enabled -> LspConfig.setLauncherHideWidgetLabelsEnabled(context, enabled) },
         R.string.feature_launcher_search_compatibility_title to { context, enabled -> LspConfig.setLauncherSearchCompatibilityEnabled(context, enabled) },
         R.string.feature_hide_disconnected_bluetooth_title to { context, enabled -> LspConfig.setHideDisconnectedBluetoothEnabled(context, enabled) },
-        R.string.feature_esim_region_bypass_title to { context, enabled -> LspConfig.setEsimRegionRestrictionBypassEnabled(context, enabled) },
-        R.string.feature_esim_profile_limit_bypass_title to { context, enabled -> LspConfig.setEsimProfileLimitBypassEnabled(context, enabled) },
-        R.string.feature_esim_confirmation_prompt_title to { context, enabled -> LspConfig.setEsimConfirmationCodePromptEnabled(context, enabled) },
         R.string.feature_file_manager_hide_secure_access_tip_title to { context, enabled -> LspConfig.setFileManagerHideSecureAccessTipEnabled(context, enabled) },
         R.string.feature_file_manager_native_picker_title to { context, enabled -> LspConfig.setFileManagerNativePickerEnabled(context, enabled) },
         R.string.file_manager_default_title to { context, enabled -> DefaultFileManagerSettings.setEnabled(context, enabled) },
@@ -137,7 +133,6 @@ internal class EnabledFeatureActions {
         R.string.theme_store_night_title to { context, enabled -> ThemeStoreSettings.setNightResources(context, enabled) },
         R.string.secure_pay_hide_risk_cloud_title to { context, enabled -> SecurePaySettings.setEnabled(context, enabled) },
         AdditionalFeatureDefinitions.gamePromotions.action(),
-        AdditionalFeatureDefinitions.gameStartup.action(),
         AdditionalFeatureDefinitions.gameUnlimited.action(),
         AdditionalFeatureDefinitions.gameMusic.action(),
         AdditionalFeatureDefinitions.gameTemperature.action(),
@@ -170,19 +165,15 @@ internal class EnabledFeatureActions {
         R.string.settings_realme_laboratory to { context, enabled -> com.mi.onextbox.lsp.SettingsRealmeFeatures.set(context, com.mi.onextbox.lsp.SettingsRealmeFeature.Laboratory, enabled) },
         R.string.settings_realme_dc_dimming to { context, enabled -> com.mi.onextbox.lsp.SettingsRealmeFeatures.set(context, com.mi.onextbox.lsp.SettingsRealmeFeature.DcDimming, enabled) },
         R.string.settings_realme_dual_music to { context, enabled -> com.mi.onextbox.lsp.SettingsRealmeFeatures.set(context, com.mi.onextbox.lsp.SettingsRealmeFeature.DualMusic, enabled) },
-        R.string.settings_realme_sleep_capsule to { context, enabled -> com.mi.onextbox.lsp.SettingsRealmeFeatures.set(context, com.mi.onextbox.lsp.SettingsRealmeFeature.SleepCapsule, enabled) },
-        R.string.settings_realme_heart_rate to { context, enabled -> com.mi.onextbox.lsp.SettingsRealmeFeatures.set(context, com.mi.onextbox.lsp.SettingsRealmeFeature.HeartRate, enabled) },
         R.string.settings_home_hide_update_title to { context, enabled -> SettingsHomeCleanupSettings.set(context, SettingsHomeCleanupSettings.UPDATE, enabled) },
         R.string.feature_settings_app_info_card_title to { context, enabled -> LspConfig.setSettingsAppInfoCardEnabled(context, enabled) },
         R.string.feature_settings_restore_app_open_button_title to { context, enabled -> LspConfig.setSettingsRestoreAppOpenButtonEnabled(context, enabled) },
         R.string.feature_settings_skip_special_permission_risk_confirm_title to { context, enabled -> LspConfig.setSettingsSkipSpecialPermissionRiskConfirmEnabled(context, enabled) },
         R.string.feature_settings_c15_about_layout_title to { context, enabled -> LspConfig.setSettingsC15AboutLayoutEnabled(context, enabled) },
         R.string.ota_art_hide to { context, enabled -> ModernXposedPreferenceSync.setBooleanAndSync(context, OtaArtwork.HIDE, enabled) },
-        R.string.feature_settings_unlock_refresh_rate_title to { context, enabled -> LspConfig.setSettingsRefreshRateUnlocked(context, enabled) },
         R.string.feature_settings_disable_adaptive_refresh_rate_title to { context, enabled -> LspConfig.setSettingsDisableAdaptiveRefreshRateEnabled(context, enabled) },
         R.string.display_enhancement_sr_thermal_title to { context, enabled -> DisplayEnhancementThermalSettings.set(context, DisplayEnhancementThermalSettings.SUPER_RESOLUTION, enabled) },
         R.string.display_enhancement_color_thermal_title to { context, enabled -> DisplayEnhancementThermalSettings.set(context, DisplayEnhancementThermalSettings.VIDEO_COLOR, enabled) },
-        R.string.feature_extreme_refresh_165_title to { context, enabled -> LspConfig.setExtremeRefresh165Enabled(context, enabled) },
         R.string.feature_settings_force_google_title to { context, enabled -> LspConfig.setSettingsForceGoogleEntryEnabled(context, enabled) },
         R.string.feature_settings_international_title to { context, enabled -> LspConfig.setSettingsInternationalEnabled(context, enabled) },
         R.string.feature_settings_force_app_auto_start_title to { context, enabled -> LspConfig.setSettingsForceAppAutoStartEnabled(context, enabled) },
@@ -198,12 +189,10 @@ internal class EnabledFeatureActions {
         R.string.feature_mobile_network_hide_ai_link_boost_title to { context, enabled -> LspConfig.setMobileNetworkHideAiLinkBoostEnabled(context, enabled) },
         R.string.feature_mobile_network_hide_roaming_service_title to { context, enabled -> LspConfig.setMobileNetworkHideRoamingServiceEnabled(context, enabled) },
         R.string.feature_mobile_network_hide_high_data_sim_card_title to { context, enabled -> LspConfig.setMobileNetworkHideHighDataSimCardEnabled(context, enabled) },
-        R.string.feature_mobile_network_hide_smart_cloud_acceleration_title to { context, enabled -> LspConfig.setMobileNetworkHideSmartCloudAccelerationEnabled(context, enabled) },
         R.string.feature_permission_export_pages_title to { context, enabled -> LspConfig.setPermissionFeatureEnabled(context, LspConfig.PermissionFeature.ExportPermissionPages, enabled) },
         R.string.feature_permission_native_dialogs_title to { context, enabled -> LspConfig.setPermissionFeatureEnabled(context, LspConfig.PermissionFeature.NativePermissionDialogs, enabled) },
         R.string.feature_system_root_detection_title to { context, enabled -> LspConfig.setSystemRootDetectionBlocked(context, enabled) },
         R.string.feature_native_notify_icon_title to { context, enabled -> LspConfig.setNativeNotifyIconEnabled(context, enabled) },
-        R.string.feature_native_notification_bubbles_title to { context, enabled -> LspConfig.setNativeNotificationBubblesEnabled(context, enabled) },
         R.string.feature_native_power_menu_title to { context, enabled -> LspConfig.setSystemUiNativePowerMenuEnabled(context, enabled) },
         R.string.feature_force_native_clipboard_overlay_title to { context, enabled -> LspConfig.setSystemUiForceNativeClipboardOverlayEnabled(context, enabled) },
         R.string.feature_force_tonal_spot_title to { context, enabled -> LspConfig.setSystemUiForceTonalSpotEnabled(context, enabled) },
@@ -243,7 +232,6 @@ internal class EnabledFeatureActions {
         R.string.notification_removal_dnd to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.DoNotDisturb, enabled) },
         R.string.notification_removal_hotspot to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.HotspotPowerConsumption, enabled) },
         R.string.notification_removal_mute to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.MuteNotifications, enabled) },
-        R.string.notification_removal_gt to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.GtMode, enabled) },
         R.string.installer_enable to { context, enabled -> LspConfig.setInstallerFeatureEnabled(context, LspConfig.InstallerFeature.Enabled, enabled) },
         R.string.installer_uninstall to { context, enabled -> LspConfig.setInstallerFeatureEnabled(context, LspConfig.InstallerFeature.Uninstall, enabled) },
         R.string.installer_session to { context, enabled -> LspConfig.setInstallerFeatureEnabled(context, LspConfig.InstallerFeature.Session, enabled) },
@@ -330,9 +318,6 @@ internal class EnabledFeatureActions {
                 try {
                     val configured = EnabledFeatureCatalog.configured(context)
                     check(!enabled || EnabledFeatureCatalog.dependenciesActive(entry.title, configured))
-                    if (enabled && entry.title == R.string.feature_esim_region_bypass_title) {
-                        check(LspConfig.isEsimRegionRestrictionBypassAvailable(context))
-                    }
                     writers.getValue(entry.title)(context, enabled)
                     check(entry.read(context) == enabled)
                 } finally {

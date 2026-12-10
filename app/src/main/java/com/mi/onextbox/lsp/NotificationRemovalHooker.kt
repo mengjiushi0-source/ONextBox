@@ -17,8 +17,6 @@ internal object NotificationRemovalRules {
             channel == "FLA" && (id == 10011 || id == 10012) -> NotificationRemovalFeature.Flashlight
             channel == "channel_dnd_notice" && id == 10001 -> NotificationRemovalFeature.DoNotDisturb
             channel == "BLOCK_BANNER" && id == 10008 -> NotificationRemovalFeature.MuteNotifications
-            (channel == "gt_mode_channel_id" || channel == "gt_mode_channel_id_2.0") && id == 6 ->
-                NotificationRemovalFeature.GtMode
             else -> null
         }
         pkg == "com.oplus.battery" || pkg == "com.coloros.phonemanager" -> when {
@@ -157,9 +155,6 @@ internal object NotificationRemovalHooker {
             "com.oplus.systemui.statusbar.notification.flashlight.FlashlightNotification",
             "com.oplusos.systemui.flashlight.FlashlightNotification",
         ), setOf("sendNotification", "sendNotification\$1"), NotificationRemovalFeature.Flashlight)
-        hookVoid(loader, listOf("com.oplus.systemui.statusbar.util.GTUtils",
-            "com.oplusos.systemui.statusbar.util.GTUtils"),
-            setOf("notifyOpenGtMode", "showOpenGtModeNotify"), NotificationRemovalFeature.GtMode)
     }
 
     private fun hookVoid(loader: ClassLoader, classes: List<String>, names: Set<String>,

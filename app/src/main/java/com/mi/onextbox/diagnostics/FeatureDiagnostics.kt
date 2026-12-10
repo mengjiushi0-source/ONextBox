@@ -14,7 +14,7 @@ internal suspend fun featureDiagnosticRows(context: Context, events: List<Diagno
         .groupBy { it.name }.mapValues { (_, rows) -> rows.maxBy { it.time } }
     val version = SystemAdaptationDetector.current()
     val fingerprint = DiagnosticRules.fingerprint(com.mi.onextbox.lsp.frameworkPreferenceValues(
-        com.mi.onextbox.lsp.LspPreferenceStore.prefs(context).all, com.mi.onextbox.lsp.SideKeyFeaturePolicy.available,
+        com.mi.onextbox.lsp.LspPreferenceStore.prefs(context).all,
     ))
     return SharedFeatureDefinitions.all.filter { it.preferenceKey != null }.map { definition ->
         val key = checkNotNull(definition.preferenceKey)

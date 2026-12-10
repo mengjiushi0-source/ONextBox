@@ -1,8 +1,7 @@
 package com.mi.onextbox.lsp
 
 internal object SettingsRealmeLaboratory {
-    val children = setOf(SettingsRealmeFeature.DcDimming, SettingsRealmeFeature.DualMusic,
-        SettingsRealmeFeature.SleepCapsule, SettingsRealmeFeature.HeartRate)
+    val children = setOf(SettingsRealmeFeature.DcDimming, SettingsRealmeFeature.DualMusic)
     private val defaultSelected = setOf(SettingsRealmeFeature.DcDimming, SettingsRealmeFeature.DualMusic)
 
     fun selected(feature: SettingsRealmeFeature, read: (SettingsRealmeFeature, Boolean) -> Boolean): Boolean =

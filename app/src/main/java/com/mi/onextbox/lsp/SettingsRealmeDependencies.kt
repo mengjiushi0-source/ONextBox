@@ -4,11 +4,7 @@ import android.content.Context
 import android.content.Intent
 
 internal object SettingsRealmeDependencies {
-    fun packageName(feature: SettingsRealmeFeature): String? = when (feature) {
-        SettingsRealmeFeature.SleepCapsule -> "com.realme.wellbeing"
-        SettingsRealmeFeature.HeartRate -> "com.oplus.heartrate.detect"
-        else -> null
-    }
+    fun packageName(feature: SettingsRealmeFeature): String? = null
 
     fun launchIntent(context: Context, feature: SettingsRealmeFeature): Intent? {
         val pkg = packageName(feature) ?: return null

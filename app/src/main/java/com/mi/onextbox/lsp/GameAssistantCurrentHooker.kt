@@ -78,17 +78,6 @@ internal object GameAssistantCurrentHooker {
                     install(method) { chain -> if (on(GameAssistantSettings.PROMOTIONS)) unit else chain.proceed() }
                     deoptCallers(target, loader)
                 }
-                adapter("Startup animation") {
-                    val target = dex.findMethod { matcher {
-                        usingStrings("Creating startup animation")
-                        name = "invokeSuspend"; returnType = "java.lang.Object"; paramTypes("java.lang.Object")
-                    } }.single()
-                    require(target.className.endsWith("StartupAnimationFeature\$initialize\$2"))
-                    val unit = hostUnit(dex, loader)
-                    install(target.getMethodInstance(loader)) { chain ->
-                        if (on(GameAssistantSettings.REALME_STARTUP_ANIMATION)) unit else chain.proceed()
-                    }
-                }
                 adapter("Root safety state") { rootSafety(dex, loader) }
                 adapter("Sidebar application limit") { sidebar(dex, loader) }
                 adapter("Sidebar bookmark limit") { bookmarks(dex, loader) }

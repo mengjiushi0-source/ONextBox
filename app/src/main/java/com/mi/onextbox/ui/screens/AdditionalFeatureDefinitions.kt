@@ -33,7 +33,6 @@ internal object AdditionalFeatureDefinitions {
         { context, enabled -> GameAssistantSettings.set(context, key, enabled) }, preferenceKey = key,
     )
     val gamePromotions = game(GameAssistantSettings.PROMOTIONS, R.string.game_assistant_promotions_title, R.string.game_assistant_promotions_summary)
-    val gameStartup = game(GameAssistantSettings.REALME_STARTUP_ANIMATION, R.string.game_assistant_realme_startup_title, R.string.game_assistant_realme_startup_summary)
     val gameUnlimited = game(GameAssistantSettings.UNLIMITED, R.string.game_assistant_unlimited_title, R.string.game_assistant_unlimited_summary)
     val gameMusic = game(GameAssistantSettings.MUSIC, R.string.game_assistant_music_title, R.string.game_assistant_music_summary)
     val gameTemperature = game(GameAssistantSettings.TEMPERATURE, R.string.game_assistant_temperature_title, R.string.game_assistant_temperature_summary)
@@ -42,5 +41,5 @@ internal object AdditionalFeatureDefinitions {
     val gameDeveloper = game(GameAssistantSettings.DEVELOPER, R.string.game_assistant_developer_title, R.string.game_assistant_developer_summary)
     val gameSkins = game(GameAssistantSettings.SKINS, R.string.game_assistant_skins_title)
     val all = listOf(launcherIosMotion, keyboardMaterial, keyboardBottomLift, keyboardHideDismiss, keyboardFlagEmoji, aospVolume,
-        gamePromotions, gameStartup, gameUnlimited, gameMusic, gameTemperature, gameToolbarTemperature, gameRoot, gameDeveloper, gameSkins) + AospFeatureDefinitions.all
+        gamePromotions, gameUnlimited, gameMusic, gameTemperature, gameToolbarTemperature, gameRoot, gameDeveloper, gameSkins) + AospFeatureDefinitions.all
 }

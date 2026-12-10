@@ -194,7 +194,6 @@ object ModernXposedPreferenceSync : XposedServiceHelper.OnServiceListener {
             runCatching {
                 localPreferences =
                     LspPreferenceStore.prefs(appContext).also {
-                        SideKeySettings.enforceDisabled(it)
                         AospUiSettings.enforcePaused(it)
                         GoogleMessagesConfig.removeRetiredPreferences(it)
                         if (it.contains(LspConfig.RETIRED_GLOBAL_EXTREME_REFRESH_KEY)) {
@@ -257,9 +256,8 @@ object ModernXposedPreferenceSync : XposedServiceHelper.OnServiceListener {
     private fun copyAll(source: SharedPreferences, bound: RemoteBinding, keys: Set<String>? = null) {
         val started = System.nanoTime()
         check(LspFrameworkService.isCurrent(bound.service)) { "Xposed service changed before synchronization" }
-        SideKeySettings.enforceDisabled(source)
         val target = bound.preferences
-        val desired = frameworkPreferenceValues(source.all, SideKeyFeaturePolicy.available)
+        val desired = frameworkPreferenceValues(source.all)
         val previous = bound.mirrored ?: target.all.filterKeys {
             it != MODERN_PREFERENCES_READY_KEY && it != MODERN_PREFERENCES_REVISION_KEY
         }

@@ -21,7 +21,6 @@ com.android.launcher
 com.oplus.notificationmanager
 com.oplus.aod
 com.oplus.athena
-com.oplus.euicc
 com.oplus.wallpapers
 com.heytap.colorfulengine
 com.heytap.themestore
@@ -52,6 +51,5 @@ com.coloros.weather2
 net.oneplus.weather
 com.android.photopicker
 com.oplus.engineermode
-com.google.android.euicc
 
 com.oplus.stdsp

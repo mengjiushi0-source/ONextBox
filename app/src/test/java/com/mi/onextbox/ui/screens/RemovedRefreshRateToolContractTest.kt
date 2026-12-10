@@ -56,7 +56,6 @@ class RemovedRefreshRateToolContractTest {
             assertTrue(file.path, "feature_settings_unlock_refresh_rate_title" in names)
             assertTrue(file.path, "feature_settings_force_global_extreme_refresh_rate_title" in names)
         }
-        assertTrue(main("java/com/mi/onextbox/lsp/SettingsRefreshRateHooker.kt").exists())
         assertTrue(main("java/com/mi/onextbox/lsp/SettingsGlobalExtremeRefreshRateHooker.kt").exists())
     }
 

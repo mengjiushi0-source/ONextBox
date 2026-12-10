@@ -146,7 +146,6 @@ class OosLspModuleEntry : XposedModule() {
             com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("ImmersiveNavigationHooker.hook") { ImmersiveNavigationHooker.hook() }
         }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("FrameworkHooker.hook") { FrameworkHooker.hook(packageName = PACKAGE_SYSTEM, classLoader = loader) }
-        com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("SideKeyHooker.hookSystemServer") { SideKeyHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("AppErrorTrackingHooker.hookSystemServer") { AppErrorTrackingHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("StatusBarScrollToTopHooker.hookSystemServer") { StatusBarScrollToTopHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("BatteryOptimizationHooker.hookSystemServer") { BatteryOptimizationHooker.hookSystemServer(loader) }
@@ -363,13 +362,6 @@ class OosLspModuleEntry : XposedModule() {
 
             PACKAGE_ATHENA -> com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("AthenaPolicyHooker.hook") { AthenaPolicyHooker.hook(classLoader) }
 
-            RegionalAppPackages.ESIM_GLOBAL -> EuiccDiagnosticsHooker.hook(classLoader, google = true)
-
-            PACKAGE_OPLUS_EUICC -> {
-                com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("EuiccRegionRestrictionHooker.hook") { EuiccRegionRestrictionHooker.hook(classLoader, target.sourceDir) }
-                com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("EuiccDiagnosticsHooker.hook") { EuiccDiagnosticsHooker.hook(classLoader, apkPath = target.sourceDir) }
-            }
-
             PACKAGE_WALLPAPERS -> {
                 com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("WallpapersRedOneEntryHooker.hook") { WallpapersRedOneEntryHooker.hook(classLoader) }
                 com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("WallpaperMotionHooker.hook") { WallpaperMotionHooker.hook(classLoader) }
@@ -380,7 +372,6 @@ class OosLspModuleEntry : XposedModule() {
             }
 
             PACKAGE_PHONE -> {
-                com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("EuiccProfileLimitHooker.hookPhone") { EuiccProfileLimitHooker.hookPhone(classLoader, target.sourceDir) }
                 com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("NativeFiveGaPhoneHooker.hook") { NativeFiveGaPhoneHooker.hook(classLoader) }
                 com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("MobileNetworkHooker.hook") { MobileNetworkHooker.hook(classLoader) }
             }
@@ -629,7 +620,6 @@ class OosLspModuleEntry : XposedModule() {
         const val PACKAGE_LAUNCHER = "com.android.launcher"
         const val PACKAGE_OPLUS_AOD = "com.oplus.aod"
         const val PACKAGE_ATHENA = "com.oplus.athena"
-        const val PACKAGE_OPLUS_EUICC = "com.oplus.euicc"
         const val PACKAGE_WALLPAPERS = "com.oplus.wallpapers"
         const val PACKAGE_PHONE = "com.android.phone"
         const val PACKAGE_APP_MARKET = "com.heytap.market"

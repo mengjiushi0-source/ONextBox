@@ -33,7 +33,6 @@ object SettingsHooker {
         hookInternationalWallet(classLoader)
         hookRestoreDomesticAboutDevice(classLoader)
         hookRestoreSmartLock(classLoader)
-        hookConfigureNotificationRedirect(classLoader)
         hookForceGoogleEntry(classLoader)
         hookSkipSpecialPermissionRiskConfirm(classLoader)
         hookRestoreAppOpenButton(classLoader)
@@ -43,8 +42,6 @@ object SettingsHooker {
             .onFailure { log("C15 About device hardware hook registration failed", it) }
         runCatching { C15AboutOtaHooker.hook(classLoader) }
             .onFailure { log("C15 About device OTA hook registration failed", it) }
-        runCatching { SettingsRefreshRateHooker.hook(classLoader) }
-            .onFailure { log("Settings refresh-rate hook registration failed", it) }
     }
 
     /** C16 keeps these native controllers and the same preference/callback contracts. */
@@ -370,25 +367,6 @@ object SettingsHooker {
                 }
             )
         }.onFailure { log("hook GooglePreferenceController.getAvailabilityStatus failed", it) }
-    }
-
-    private fun hookConfigureNotificationRedirect(classLoader: ClassLoader) {
-        val hookClass = XposedHelpers.findClassIfExists(
-            "com.oplus.settings.SettingsActivityPlugin\$ConfigureNotificationSettings",
-            classLoader
-        ) ?: return
-        runCatching {
-            XposedBridge.hookAllMethods(
-                hookClass,
-                "onCreate",
-                object : XC_MethodHook() {
-                    override fun beforeHookedMethod(param: MethodHookParam) {
-                        if (!LspConfig.isNativeNotificationBubblesEnabledXposed()) return
-                        param.result = null
-                    }
-                }
-            )
-        }.onFailure { log("hook ConfigureNotificationSettings redirect failed", it) }
     }
 
     private fun hookRestoreAppOpenButton(classLoader: ClassLoader) {
