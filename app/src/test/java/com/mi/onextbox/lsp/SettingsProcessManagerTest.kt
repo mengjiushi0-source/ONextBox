@@ -23,9 +23,8 @@ class SettingsProcessManagerTest {
         assertFalse(source.contains("isRLMDevice"))
         assertFalse(source.contains("startActivity"))
         val ui = File("src/main/java/com/mi/onextbox/ui/screens/SettingsRealmePage.kt").readText()
-        // Only the two standalone-app features have dependency descriptions.
         assertNull(SettingsRealmeDependencies.packageName(SettingsRealmeFeature.ProcessManager))
-        assertTrue(ui.contains("else -> \"\""))
+        assertTrue(ui.contains("val dependencySummary = \"\""))
         assertFalse(ui.contains("settings_show_process_manager_summary"))
         assertTrue(ui.contains("FeatureAnimatedGroup"))
     }
