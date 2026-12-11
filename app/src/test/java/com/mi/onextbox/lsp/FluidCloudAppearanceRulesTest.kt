@@ -179,4 +179,20 @@ class FluidCloudAppearanceRulesTest {
         val disabled = FluidCloudAppearanceRules.lockMaskKey(active = false, onLockscreen = true, removeLockscreenMask = true, removeShadeMask = true)
         assertEquals(5, setOf(stripped, shade, kept, shadeKept, disabled).size)
     }
+
+    @Test
+    fun blurRadiusScalingAndRestoreRules() {
+        assertTrue(FluidCloudAppearanceRules.isIdentityBlur(100))
+        assertFalse(FluidCloudAppearanceRules.isIdentityBlur(0))
+        assertFalse(FluidCloudAppearanceRules.isIdentityBlur(300))
+
+        assertTrue(FluidCloudAppearanceRules.isValidOriginalBlurRadius(80))
+        assertFalse(FluidCloudAppearanceRules.isValidOriginalBlurRadius(null))
+        assertFalse(FluidCloudAppearanceRules.isValidOriginalBlurRadius(0))
+        assertFalse(FluidCloudAppearanceRules.isValidOriginalBlurRadius(FluidCloudAppearanceRules.MAX_SANE_BLUR_RADIUS + 1))
+
+        assertEquals(0, FluidCloudAppearanceRules.scaledBlurRadius(80, 0))
+        assertEquals(80, FluidCloudAppearanceRules.scaledBlurRadius(80, 100))
+        assertEquals(240, FluidCloudAppearanceRules.scaledBlurRadius(80, 300))
+    }
 }

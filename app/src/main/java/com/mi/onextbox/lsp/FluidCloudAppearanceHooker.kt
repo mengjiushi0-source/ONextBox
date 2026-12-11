@@ -149,11 +149,9 @@ internal class FluidCloudAppearanceHooker(
             val result = chain.proceed()
             if (!enabled() || result == null) return@Hooker result
             if (chain.getArg(1)?.toString() != CARD_CUSTOM) return@Hooker result
-            // requireBlurProxyForView only carries the blur radius (the reference module
-            // likewise scales blur here); opacity is applied through the mix seams.
-            if (FluidCloudAppearanceRules.isIdentityBlur(blurPercent())) return@Hooker result
+            val percent = blurPercent()
             runCatching {
-                if (applyBlurScale(result)) Reflect.callMethod(result, "applyBlurConfig")
+                if (applyBlurScale(result, percent)) Reflect.callMethod(result, "applyBlurConfig")
             }.onFailure { diagnose("Cannot apply Fluid Cloud blur tuning", it) }
             result
         })
@@ -161,7 +159,7 @@ internal class FluidCloudAppearanceHooker(
     }
 
     /** @param proxy value returned by `requireBlurProxyForView`. */
-    private fun applyBlurScale(proxy: Any): Boolean {
+    private fun applyBlurScale(proxy: Any, percent: Int): Boolean {
         val config = Reflect.callMethod(proxy, "getBlurConfig") ?: return false
         val field = config.javaClass.declaredFields.firstOrNull {
             it.name == "blurRadius" && it.type == Int::class.javaPrimitiveType
@@ -170,8 +168,15 @@ internal class FluidCloudAppearanceHooker(
         val current = field.getInt(config)
         if (current <= 0 || current > FluidCloudAppearanceRules.MAX_SANE_BLUR_RADIUS) return false
 
-        // Capture once: later calls see the scaled value, so the original must be remembered.
         val cached = originalBlurRadius.get(config)
+        if (FluidCloudAppearanceRules.isIdentityBlur(percent)) {
+            if (!FluidCloudAppearanceRules.isValidOriginalBlurRadius(cached)) return false
+            if (cached == current) return false
+            field.setInt(config, cached!!)
+            return true
+        }
+
+        // Capture once: later calls see the scaled value, so the original must be remembered.
         val base = if (FluidCloudAppearanceRules.isValidOriginalBlurRadius(cached)) {
             cached!!
         } else {
@@ -179,7 +184,7 @@ internal class FluidCloudAppearanceHooker(
             current
         }
 
-        val target = FluidCloudAppearanceRules.scaledBlurRadius(base, blurPercent())
+        val target = FluidCloudAppearanceRules.scaledBlurRadius(base, percent)
         if (target == current) return false
         field.setInt(config, target)
         return true

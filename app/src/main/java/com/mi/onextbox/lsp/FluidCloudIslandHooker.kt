@@ -134,6 +134,8 @@ internal class FluidCloudIslandHooker(
     private val originalColor = FluidCloudWeakIdentityCache<Int>()
     private val lastDirectColorState = FluidCloudWeakIdentityCache<Int>()
     private val originalRadius = FluidCloudWeakIdentityCache<Int>()
+    private val originalVrmRadius = FluidCloudWeakIdentityCache<Int>()
+    private val lastVrmBlurPercent = FluidCloudWeakIdentityCache<Int>()
 
     // Layer A: gradient overlay mask caches (C17 DynamicIslandHook:3837-4068)
     private val origGradStops = FluidCloudWeakIdentityCache<IntArray>()
@@ -257,6 +259,37 @@ internal class FluidCloudIslandHooker(
                 if (replacement == null) chain.proceed() else chain.proceed(arrayOf<Any?>(replacement))
             })
             runCatching { ModernHookRuntime.requireModule().deoptimize(setBlurParams) }
+            hooked = true
+        }
+
+        // B4: VRM.setBlurRadius(int) (C17 DynamicIslandHook:2209-2212, 3153-3158)
+        val setBlurRadius = findInHierarchy(vrmClass, METHOD_SET_RADIUS)
+        if (setBlurRadius != null) {
+            ModernHookRegistry.installFast("$TAG:vrmBlurRadius", setBlurRadius, XposedInterface.Hooker { chain ->
+                if (inReapply.get() == true) return@Hooker chain.proceed()
+                val vrm = chain.thisObject ?: return@Hooker chain.proceed()
+                val incoming = (chain.getArg(0) as? Int) ?: return@Hooker chain.proceed()
+                val replacement = runCatching {
+                    val view = vrmToView[vrm] ?: resolveHostViewForVrm(vrm)
+                    if (view == null || !isIslandCardView(view)) return@runCatching null
+                    recordVrmViewMapping(vrm, view)
+                    taggedIslandView.put(view, true)
+                    maybeHookPluginFromView(view)
+                    originalVrmRadius.put(vrm, incoming)
+                    val percent = blurPercent()
+                    lastVrmBlurPercent.put(vrm, percent)
+                    if (!enabled() || FluidCloudAppearanceRules.isIdentityBlur(percent)) return@runCatching null
+                    val target = FluidCloudAppearanceRules.scaledBlurRadius(incoming, percent)
+                    logOnce(
+                        "vrm_blur_apply",
+                        "DynamicIsland: VRM.setBlurRadius applied blur=$percent% ($incoming -> $target)",
+                    )
+                    target
+                }.onFailure { diagnose("VRM.setBlurRadius hook error", it) }.getOrNull()
+                if (replacement == null || replacement == incoming) chain.proceed()
+                else chain.proceed(arrayOf<Any?>(replacement))
+            })
+            runCatching { ModernHookRuntime.requireModule().deoptimize(setBlurRadius) }
             hooked = true
         }
         return hooked
@@ -566,6 +599,19 @@ internal class FluidCloudIslandHooker(
                         }
                     }
                 }
+            }
+            val percent = if (enabled()) blurPercent() else 100
+            val origRadius = originalVrmRadius[vrm]
+            if (origRadius != null && (force || lastVrmBlurPercent[vrm] != percent)) {
+                val targetRadius = if (FluidCloudAppearanceRules.isIdentityBlur(percent)) {
+                    origRadius
+                } else {
+                    FluidCloudAppearanceRules.scaledBlurRadius(origRadius, percent)
+                }
+                withReapply {
+                    Reflect.callMethod(vrm, METHOD_SET_RADIUS, targetRadius)
+                }
+                lastVrmBlurPercent.put(vrm, percent)
             }
             syncedBlurBackend = true
         }
