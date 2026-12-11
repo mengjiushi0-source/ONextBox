@@ -160,6 +160,8 @@
     <string name="fluid_appearance_remove_island_mask_summary">Strip the dark overlay gradient and opaque content background on top expanded cards</string>
     <string name="fluid_appearance_remove_lockscreen_mask_title">Remove lock screen card dark mask</string>
     <string name="fluid_appearance_remove_lockscreen_mask_summary">Strip the dark gradient mask on lock screen Fluid Cloud cards so opacity tuning takes full effect</string>
+    <string name="fluid_appearance_remove_shade_mask_title">Remove notification shade card dark mask</string>
+    <string name="fluid_appearance_remove_shade_mask_summary">Strip the dark gradient mask on notification shade Fluid Cloud cards</string>
     <string name="fluid_appearance_percent_group">Opacity and blur</string>
     <string name="fluid_appearance_opacity_island_title">Floating card opacity</string>
     <string name="fluid_appearance_opacity_lockscreen_title">Lock screen opacity</string>

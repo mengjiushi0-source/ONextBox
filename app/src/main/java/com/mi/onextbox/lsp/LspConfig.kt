@@ -190,6 +190,11 @@ object LspConfig {
     private const val PERSIST_PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "persist.sys.$PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK"
     private const val SETTINGS_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "oost_$KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK"
 
+    internal const val KEY_FLUID_CLOUD_REMOVE_SHADE_MASK = "systemui_fluid_cloud_remove_shade_mask"
+    private const val PROP_FLUID_CLOUD_REMOVE_SHADE_MASK = "oost.$KEY_FLUID_CLOUD_REMOVE_SHADE_MASK"
+    private const val PERSIST_PROP_FLUID_CLOUD_REMOVE_SHADE_MASK = "persist.sys.$PROP_FLUID_CLOUD_REMOVE_SHADE_MASK"
+    private const val SETTINGS_FLUID_CLOUD_REMOVE_SHADE_MASK = "oost_$KEY_FLUID_CLOUD_REMOVE_SHADE_MASK"
+
     internal const val KEY_FLUID_CLOUD_OPACITY_ISLAND = "systemui_fluid_cloud_opacity_island"
     internal const val KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN = "systemui_fluid_cloud_opacity_lockscreen"
     internal const val KEY_FLUID_CLOUD_OPACITY_IMMERSIVE = "systemui_fluid_cloud_opacity_immersive"
@@ -259,6 +264,26 @@ object LspConfig {
         PERSIST_PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
         SETTINGS_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
         FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK,
+    )
+
+    fun isFluidCloudRemoveShadeMask(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context,
+            KEY_FLUID_CLOUD_REMOVE_SHADE_MASK,
+            FluidCloudAppearanceRules.DEF_REMOVE_SHADE_MASK,
+        )
+
+    fun setFluidCloudRemoveShadeMask(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_REMOVE_SHADE_MASK, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_REMOVE_SHADE_MASK, PROP_FLUID_CLOUD_REMOVE_SHADE_MASK),
+            SETTINGS_FLUID_CLOUD_REMOVE_SHADE_MASK,
+        )
+
+    fun isFluidCloudRemoveShadeMaskXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_REMOVE_SHADE_MASK, PROP_FLUID_CLOUD_REMOVE_SHADE_MASK,
+        SETTINGS_FLUID_CLOUD_REMOVE_SHADE_MASK, KEY_FLUID_CLOUD_REMOVE_SHADE_MASK,
+        FluidCloudAppearanceRules.DEF_REMOVE_SHADE_MASK,
     )
 
     fun fluidCloudOpacityIsland(context: Context): Int =

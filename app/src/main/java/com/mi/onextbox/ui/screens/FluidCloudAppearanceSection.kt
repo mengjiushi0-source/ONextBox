@@ -37,6 +37,7 @@ internal fun FluidCloudAppearanceSection() {
     var highlight by remember(context) { mutableStateOf(LspConfig.isFluidCloudHighlightFollowsMedia(context)) }
     var removeIslandMask by remember(context) { mutableStateOf(LspConfig.isFluidCloudRemoveIslandMask(context)) }
     var removeLockscreenMask by remember(context) { mutableStateOf(LspConfig.isFluidCloudRemoveLockscreenMask(context)) }
+    var removeShadeMask by remember(context) { mutableStateOf(LspConfig.isFluidCloudRemoveShadeMask(context)) }
     var island by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityIsland(context)) }
     var lockscreen by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityLockscreen(context)) }
     var immersive by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityImmersive(context)) }
@@ -62,6 +63,7 @@ internal fun FluidCloudAppearanceSection() {
                 highlight = LspConfig.isFluidCloudHighlightFollowsMedia(context)
                 removeIslandMask = LspConfig.isFluidCloudRemoveIslandMask(context)
                 removeLockscreenMask = LspConfig.isFluidCloudRemoveLockscreenMask(context)
+                removeShadeMask = LspConfig.isFluidCloudRemoveShadeMask(context)
                 island = LspConfig.fluidCloudOpacityIsland(context)
                 lockscreen = LspConfig.fluidCloudOpacityLockscreen(context)
                 immersive = LspConfig.fluidCloudOpacityImmersive(context)
@@ -114,6 +116,17 @@ internal fun FluidCloudAppearanceSection() {
             onCheckedChange = { checked ->
                 removeLockscreenMask = checked
                 save { LspConfig.setFluidCloudRemoveLockscreenMask(context, checked) }
+            },
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.fluid_appearance_remove_shade_mask_title),
+            summary = stringResource(R.string.fluid_appearance_remove_shade_mask_summary),
+            checked = removeShadeMask,
+            enabled = tuning,
+            interactionEnabled = tuning && !applying,
+            onCheckedChange = { checked ->
+                removeShadeMask = checked
+                save { LspConfig.setFluidCloudRemoveShadeMask(context, checked) }
             },
         )
     }

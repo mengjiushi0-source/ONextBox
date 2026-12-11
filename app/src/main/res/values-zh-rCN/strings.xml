@@ -326,6 +326,8 @@
     <string name="fluid_appearance_remove_island_mask_summary">移除顶部展开流体云卡片叠加的黑色遮罩与不透明深色内容底</string>
     <string name="fluid_appearance_remove_lockscreen_mask_title">去除锁屏流体云遮罩</string>
     <string name="fluid_appearance_remove_lockscreen_mask_summary">移除锁屏流体云卡片叠加的深色渐变遮罩，让不透明度调节完整生效</string>
+    <string name="fluid_appearance_remove_shade_mask_title">去除通知栏流体云遮罩</string>
+    <string name="fluid_appearance_remove_shade_mask_summary">移除下拉通知栏中流体云卡片叠加的深色渐变遮罩</string>
     <string name="fluid_appearance_percent_group">不透明度与模糊</string>
     <string name="fluid_appearance_opacity_island_title">顶部展开卡片不透明度</string>
     <string name="fluid_appearance_opacity_lockscreen_title">锁屏流体云不透明度</string>

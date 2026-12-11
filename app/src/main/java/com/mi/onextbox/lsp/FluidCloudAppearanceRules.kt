@@ -27,6 +27,12 @@ internal object FluidCloudAppearanceRules {
     /** C17 `ConfigStore.java:60,834-836` defaults `fc_match_card` (remove lockscreen mask) to `true`. */
     const val DEF_REMOVE_LOCKSCREEN_MASK = true
 
+    /**
+     * C17 `ConfigStore.java:69,841,1445` (`fc_remove_shade_mask`), defaulted to `true` per user
+     * preference to match island & lockscreen mask toggles.
+     */
+    const val DEF_REMOVE_SHADE_MASK = true
+
     const val MIN_BLUR = 0
     const val MAX_BLUR = 300
     const val DEF_BLUR = 100
@@ -287,17 +293,38 @@ internal object FluidCloudAppearanceRules {
     /** C17 `FluidCloudHook.isMixMatchingExpected` (`:2556-2563`) background half. */
     fun isTransparentBackgroundLayer(color: Int): Boolean = alphaOf(color) == 0
 
+    /**
+     * C17 `FluidCloudHook.shouldStripCustomRowMask` (`:4311-4319`): lockscreen and shade each obey
+     * their own independent toggle.
+     */
+    fun shouldStripCustomRowMask(
+        active: Boolean,
+        onLockscreen: Boolean,
+        removeLockscreenMask: Boolean,
+        removeShadeMask: Boolean,
+    ): Boolean = active && (if (onLockscreen) removeLockscreenMask else removeShadeMask)
+
     /** Per-row state key so an unchanged knob never re-runs the reflective comparison. */
     fun lockStateKey(
         opacityPercent: Int,
         aodProgress: Float,
         removeLockscreenMask: Boolean = DEF_REMOVE_LOCKSCREEN_MASK,
+        removeShadeMask: Boolean = DEF_REMOVE_SHADE_MASK,
     ): Int =
-        (if (removeLockscreenMask) 1 shl 17 else 0) or
+        (if (removeShadeMask) 1 shl 18 else 0) or
+            (if (removeLockscreenMask) 1 shl 17 else 0) or
             (clampOpacity(opacityPercent) shl 9) or
             Math.round(clamp01(aodProgress) * 255f)
 
     /** Per-row mask sync key so repeated draw passes skip redundant MetaBall writes. */
-    fun lockMaskKey(active: Boolean, onLockscreen: Boolean, removeLockscreenMask: Boolean): Int =
-        (if (active) 4 else 0) or (if (onLockscreen) 2 else 0) or (if (removeLockscreenMask) 1 else 0)
+    fun lockMaskKey(
+        active: Boolean,
+        onLockscreen: Boolean,
+        removeLockscreenMask: Boolean,
+        removeShadeMask: Boolean = DEF_REMOVE_SHADE_MASK,
+    ): Int =
+        (if (active) 8 else 0) or
+            (if (onLockscreen) 4 else 0) or
+            (if (removeLockscreenMask) 2 else 0) or
+            (if (removeShadeMask) 1 else 0)
 }
