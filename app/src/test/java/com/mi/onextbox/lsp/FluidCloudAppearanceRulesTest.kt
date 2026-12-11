@@ -123,12 +123,37 @@ class FluidCloudAppearanceRulesTest {
         val aod = FluidCloudAppearanceRules.lockStateKey(100, 1f)
         val unmasked = FluidCloudAppearanceRules.lockStateKey(100, 0f, removeLockscreenMask = false)
         val shadeKept = FluidCloudAppearanceRules.lockStateKey(100, 0f, removeShadeMask = false)
+        val immDim = FluidCloudAppearanceRules.lockStateKey(100, 0f, immersiveOpacityPercent = 25)
+        val immSettled = FluidCloudAppearanceRules.lockStateKey(100, 0f, immersiveProgress = 1f)
+        val shadeSurface = FluidCloudAppearanceRules.lockStateKey(100, 0f, onLockscreen = false)
         assertTrue(flat != dim)
         assertTrue(flat != aod)
         assertTrue(flat != unmasked)
         assertTrue(flat != shadeKept)
+        assertTrue(flat != immDim)
+        assertTrue(flat != immSettled)
+        assertTrue(flat != shadeSurface)
         // The same inputs must produce the same key so the per-row cache can short-circuit.
         assertEquals(flat, FluidCloudAppearanceRules.lockStateKey(100, 0f))
+    }
+
+    @Test
+    fun immersiveOpacityRulesMatchC17() {
+        assertEquals(FluidCloudAppearanceRules.IMM_BUCKET_NORMAL, FluidCloudAppearanceRules.immersiveBucket(0f))
+        assertEquals(FluidCloudAppearanceRules.IMM_BUCKET_NORMAL, FluidCloudAppearanceRules.immersiveBucket(0.01f))
+        assertEquals(FluidCloudAppearanceRules.IMM_BUCKET_FADE, FluidCloudAppearanceRules.immersiveBucket(0.5f))
+        assertEquals(FluidCloudAppearanceRules.IMM_BUCKET_SETTLED, FluidCloudAppearanceRules.immersiveBucket(0.99f))
+        assertEquals(FluidCloudAppearanceRules.IMM_BUCKET_SETTLED, FluidCloudAppearanceRules.immersiveBucket(1f))
+
+        // Normal lock row follows lockscreenOpacity; settled immersive row follows immersiveOpacity.
+        assertEquals(15, FluidCloudAppearanceRules.effectiveLockOpacity(15, 80, 0f))
+        assertEquals(80, FluidCloudAppearanceRules.effectiveLockOpacity(15, 80, 1f))
+
+        // Stock lockscreen (100, keep mask) stays unmodified on normal row, modified when immersive < 100.
+        assertFalse(FluidCloudAppearanceRules.isLockRowModified(100, 100, removeLockscreenMask = false, immersiveProgress = 0f))
+        assertFalse(FluidCloudAppearanceRules.isLockRowModified(100, 30, removeLockscreenMask = false, immersiveProgress = 0f))
+        assertTrue(FluidCloudAppearanceRules.isLockRowModified(100, 30, removeLockscreenMask = false, immersiveProgress = 1f))
+        assertFalse(FluidCloudAppearanceRules.isLockRowModified(100, 100, removeLockscreenMask = false, immersiveProgress = 1f))
     }
 
     @Test

@@ -75,6 +75,7 @@ internal class FluidCloudAppearanceHooker(
     private val lockMixEngine = FluidCloudLockMixEngine(
         enabled = ::enabled,
         lockscreenOpacity = { opacityPercent(Surface.LOCKSCREEN) },
+        immersiveOpacity = { opacityPercent(Surface.IMMERSIVE) },
         materialEnabled = materialEnabled,
         removeLockscreenMask = removeLockscreenMask,
         removeShadeMask = removeShadeMask,

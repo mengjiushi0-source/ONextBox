@@ -260,6 +260,51 @@ internal object FluidCloudAppearanceRules {
     fun isLockscreenState(state: Int): Boolean =
         state == STATE_UNKNOWN || state == STATE_KEYGUARD || state == STATE_SHADE_LOCKED
 
+    // ---- B3 immersive music lock screen opacity --------------------------
+
+    const val IMMERSIVE_LOW = 0.01f
+    const val IMMERSIVE_HIGH = 0.99f
+    const val IMM_BUCKET_NORMAL = 0
+    const val IMM_BUCKET_FADE = 1
+    const val IMM_BUCKET_SETTLED = 2
+
+    /** C17 `FluidCloudHook.resolveImmBucket` (`:212-217`). */
+    fun immersiveBucket(progress: Float): Int = when {
+        progress >= IMMERSIVE_HIGH -> IMM_BUCKET_SETTLED
+        progress > IMMERSIVE_LOW -> IMM_BUCKET_FADE
+        else -> IMM_BUCKET_NORMAL
+    }
+
+    /** C17 `ConfigStore.isFcImmersiveOpacityModified` (`:1340-1343`) subset for opacity. */
+    fun isImmersiveOpacityModified(immersiveOpacityPercent: Int): Boolean =
+        !isIdentityOpacity(immersiveOpacityPercent)
+
+    /** Resolves which lock-surface opacity knob owns a custom row at [immersiveProgress]. */
+    fun effectiveLockOpacity(
+        lockscreenOpacity: Int,
+        immersiveOpacity: Int,
+        immersiveProgress: Float,
+    ): Int = if (immersiveBucket(immersiveProgress) == IMM_BUCKET_SETTLED) {
+        clampOpacity(immersiveOpacity)
+    } else {
+        clampOpacity(lockscreenOpacity)
+    }
+
+    /** C17 `FluidCloudHook.syncCustomRowLockMix` / `hasCustomMixDrifted` (`:2585-2586`) gate. */
+    fun isLockRowModified(
+        lockscreenOpacity: Int,
+        immersiveOpacity: Int,
+        removeLockscreenMask: Boolean,
+        immersiveProgress: Float,
+    ): Boolean {
+        val lockMod = !isLockscreenStockAppearance(lockscreenOpacity, removeLockscreenMask)
+        return if (immersiveBucket(immersiveProgress) == IMM_BUCKET_SETTLED) {
+            lockMod || isImmersiveOpacityModified(immersiveOpacity)
+        } else {
+            lockMod
+        }
+    }
+
     /** C17 `FluidCloudHook.argbNearEqual` (`:2529-2539`). */
     fun argbNearEqual(a: Int, b: Int, tolerance: Int): Boolean {
         if (a == b) return true
@@ -310,11 +355,17 @@ internal object FluidCloudAppearanceRules {
         aodProgress: Float,
         removeLockscreenMask: Boolean = DEF_REMOVE_LOCKSCREEN_MASK,
         removeShadeMask: Boolean = DEF_REMOVE_SHADE_MASK,
-    ): Int =
-        (if (removeShadeMask) 1 shl 18 else 0) or
-            (if (removeLockscreenMask) 1 shl 17 else 0) or
-            (clampOpacity(opacityPercent) shl 9) or
-            Math.round(clamp01(aodProgress) * 255f)
+        immersiveOpacityPercent: Int = DEF_OPACITY_IMMERSIVE,
+        immersiveProgress: Float = 0f,
+        onLockscreen: Boolean = true,
+    ): Long =
+        (if (onLockscreen) 1L shl 40 else 0L) or
+            ((immersiveBucket(immersiveProgress).toLong() and 3L) shl 38) or
+            (clampOpacity(immersiveOpacityPercent).toLong() shl 31) or
+            (if (removeShadeMask) 1L shl 18 else 0L) or
+            (if (removeLockscreenMask) 1L shl 17 else 0L) or
+            (clampOpacity(opacityPercent).toLong() shl 9) or
+            Math.round(clamp01(aodProgress) * 255f).toLong()
 
     /** Per-row mask sync key so repeated draw passes skip redundant MetaBall writes. */
     fun lockMaskKey(
