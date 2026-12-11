@@ -33,6 +33,7 @@ internal object NotificationArchiveHooker {
 
     private val adopted = CopyOnWriteArrayList<AdoptedFilter>()
     private val hookedMethods = ConcurrentHashMap.newKeySet<Method>()
+    private val decisionLogs = java.util.concurrent.atomic.AtomicInteger()
     private val observingView = AtomicBoolean()
     private val viewListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == NotificationArchiveSettings.VIEW_KEY) refresh()
@@ -77,6 +78,7 @@ internal object NotificationArchiveHooker {
         if (adopted.any { it.instance === candidate }) return
         adopted += AdoptedFilter(candidate, invalidateMethod(candidate.javaClass))
         attach(adopted.last(), entryType)
+        HookLog.i(TAG, "Adopted suspension filter ${candidate.javaClass.name} (total=${adopted.size})")
     }
 
     private fun isSuspendedFilter(type: Class<*>): Boolean {
@@ -135,7 +137,16 @@ internal object NotificationArchiveHooker {
     private fun decision(entry: Any?): Boolean? {
         if (entry == null || !NotificationArchiveSettings.enabledXposed()) return null
         val archived = isArchived(entry) ?: return null
-        return NotificationArchiveRules.hidden(archived, NotificationArchiveSettings.viewXposed())
+        val rules = NotificationArchiveSettings.rulesXposed()
+        val view = NotificationArchiveSettings.viewXposed()
+        // An empty rule set must never blank the shade: the archive view only ever narrows an
+        // already-configured selection, it does not create one.
+        if (rules.isEmpty()) return null
+        val result = NotificationArchiveRules.hidden(archived, view)
+        if (decisionLogs.getAndIncrement() < 8) {
+            HookLog.i(TAG, "decision entry archived=$archived view=$view rules=${rules.size} -> hide=$result")
+        }
+        return result
     }
 
     private fun isArchived(entry: Any): Boolean? {
@@ -160,6 +171,7 @@ internal object NotificationArchiveHooker {
 
     /** Rebuilds the list so a view switch takes effect immediately. */
     fun refresh() {
+        HookLog.i(TAG, "Refresh requested; adopted=${adopted.size}")
         adopted.forEach { filter ->
             val invalidate = filter.invalidateList ?: return@forEach
             runCatching { invalidate.invoke(filter.instance, INVALIDATE_REASON) }

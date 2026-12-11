@@ -39,14 +39,17 @@ internal object SmallWindowAllAppsHooker {
     private fun enabled(feature: LspConfig.SmallWindowFeature) =
         LspConfig.isSmallWindowFeatureEnabledXposed(feature)
 
-    fun hook(loader: ClassLoader) = SystemUiHookActivation.installReversible(
-        "small-window:all-apps",
-        setOf(
-            LspConfig.SmallWindowFeature.AllApps.key,
-            LspConfig.SmallWindowFeature.SymbolDiagnostic.key,
-        ),
-        { allApps() || diagnostic() },
-    ) { install(loader) }
+    fun hook(loader: ClassLoader) {
+        HookLog.i(TAG, "Requested (allApps=${allApps()} diagnostic=${diagnostic()})")
+        SystemUiHookActivation.installReversible(
+            "small-window:all-apps",
+            setOf(
+                LspConfig.SmallWindowFeature.AllApps.key,
+                LspConfig.SmallWindowFeature.SymbolDiagnostic.key,
+            ),
+            { allApps() || diagnostic() },
+        ) { install(loader) }
+    }
 
     private fun install(loader: ClassLoader) {
         val type = classCandidates.firstNotNullOfOrNull { name ->

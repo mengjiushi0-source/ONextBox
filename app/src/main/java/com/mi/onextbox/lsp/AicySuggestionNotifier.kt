@@ -15,16 +15,20 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.CalendarContract
 import com.mi.onextbox.diagnostics.RuntimeDiagnostics
-import com.mi.onextbox.lsp.compat.HookConfigSnapshot
 
 /**
  * Clipboard-driven Aicy scenes.
  *
  * The three pure-local scenes (web link, phone number, appointment) are evaluated inside the
- * SystemUI process, which is allowed to observe the clipboard while the user is elsewhere.
- * The result is delivered as a heads-up notification with a single action, so the feature works
- * without hooking any vendor suggestion pipeline. Every step is best-effort: a missing service or
- * a rejected notification must never disturb SystemUI.
+ * SystemUI process, which holds `READ_CLIPBOARD_IN_BACKGROUND` and can therefore observe the
+ * clipboard while the user is elsewhere. The result is delivered as a heads-up notification with a
+ * single action, so the feature works without hooking any vendor suggestion pipeline.
+ *
+ * Two failure modes are handled explicitly instead of failing silently:
+ *  - `ActivityThread.currentApplication()` can still be null when the module is attached very early;
+ *    registration is retried on the main looper until it succeeds.
+ *  - The action intent is never gated on `resolveActivity`, because SystemUI has narrow package
+ *    visibility. Resolution is logged and the action is posted regardless.
  */
 internal object AicySuggestionNotifier {
     private const val TAG = "ONextBox-AicySuggestion"
@@ -32,9 +36,12 @@ internal object AicySuggestionNotifier {
     private const val NOTIFICATION_ID = 0x0AC1
     private const val THROTTLE_MS = 1_500L
     private const val REPEAT_SUPPRESS_MS = 10_000L
+    private const val RETRY_DELAY_MS = 700L
+    private const val RETRY_LIMIT = 40
     private const val TITLE = "Aicy 建议"
 
     private var registered = false
+    private var retries = 0
     private var lastNotificationAt = 0L
     private var lastKey: String? = null
     private var lastKeyAt = 0L
@@ -48,7 +55,7 @@ internal object AicySuggestionNotifier {
     private fun install() {
         if (registered) return
         runCatching {
-            val context = currentContext() ?: error("SystemUI context is unavailable")
+            val context = currentContext() ?: error("SystemUI context is not ready")
             val clipboard = context.getSystemService(ClipboardManager::class.java)
                 ?: error("ClipboardManager is unavailable")
             val handler = Handler(Looper.getMainLooper())
@@ -57,7 +64,16 @@ internal object AicySuggestionNotifier {
             }
             registered = true
             HookLog.i(TAG, "Clipboard suggestion listener installed")
-        }.onFailure { HookLog.w(TAG, "Clipboard suggestions unavailable", it) }
+        }.onFailure { error ->
+            // Attach can happen before ActivityThread publishes the application instance.
+            if (retries < RETRY_LIMIT) {
+                retries++
+                HookLog.i(TAG, "Clipboard listener retry $retries/${RETRY_LIMIT}: ${error.message}")
+                Handler(Looper.getMainLooper()).postDelayed({ install() }, RETRY_DELAY_MS)
+            } else {
+                HookLog.w(TAG, "Clipboard suggestion listener unavailable after $RETRY_LIMIT retries", error)
+            }
+        }
     }
 
     private fun currentContext(): Context? = runCatching {
@@ -67,11 +83,26 @@ internal object AicySuggestionNotifier {
 
     private fun onClipboardChanged(context: Context) {
         runCatching {
-            if (!interactive(context)) return
-            val text = readClip(context) ?: return
-            val match = AicyClipboardRules.classify(text) ?: return
-            if (!AicySuggestionSettings.activeXposed(match.kind.sceneKey)) return
-            if (throttled(match)) return
+            if (!interactive(context)) {
+                HookLog.i(TAG, "Clipboard changed while the screen is off; ignored")
+                return
+            }
+            val text = readClip(context)
+            if (text.isNullOrBlank()) {
+                HookLog.i(TAG, "Clipboard changed but no text could be read")
+                return
+            }
+            val match = AicyClipboardRules.classify(text)
+            HookLog.i(TAG, "Clipboard len=${text.length} scene=${match?.kind?.sceneKey ?: "none"}")
+            if (match == null) return
+            if (!AicySuggestionSettings.activeXposed(match.kind.sceneKey)) {
+                HookLog.i(TAG, "Scene ${match.kind.sceneKey} is switched off; nothing posted")
+                return
+            }
+            if (throttled(match)) {
+                HookLog.i(TAG, "Suggestion suppressed by throttle")
+                return
+            }
             post(context, match)
         }.onFailure { HookLog.w(TAG, "Suggestion delivery failed", it) }
     }
@@ -100,10 +131,14 @@ internal object AicySuggestionNotifier {
     }
 
     private fun post(context: Context, match: AicyClipboardRules.Match) {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (manager == null) {
+            HookLog.w(TAG, "NotificationManager is unavailable in SystemUI")
+            return
+        }
         ensureChannel(manager)
-        val action = actionFor(context, match) ?: return
-        val notification = Notification.Builder(context, CHANNEL_ID)
+        val action = actionFor(context, match)
+        val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(Icon.createWithResource(context, android.R.drawable.ic_dialog_info))
             .setContentTitle("$TITLE · ${label(match.kind)}")
             .setContentText(match.value.take(120))
@@ -111,12 +146,18 @@ internal object AicySuggestionNotifier {
             .setAutoCancel(true)
             .setShowWhen(false)
             .setTimeoutAfter(8_000L)
-            .addAction(Notification.Action.Builder(
-                Icon.createWithResource(context, android.R.drawable.ic_menu_send), action.first, action.second,
-            ).build())
-            .build()
+        action?.let { (text, pending) ->
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, android.R.drawable.ic_menu_send), text, pending,
+                ).build(),
+            )
+        }
+        val notification = builder.build()
         notification.flags = notification.flags or Notification.FLAG_ONLY_ALERT_ONCE
-        manager.notify(TAG, NOTIFICATION_ID, notification)
+        runCatching { manager.notify(TAG, NOTIFICATION_ID, notification) }
+            .onSuccess { HookLog.i(TAG, "Suggestion posted: ${match.kind.sceneKey} action=${action != null}") }
+            .onFailure { HookLog.w(TAG, "NotificationManager rejected the suggestion", it) }
     }
 
     private fun ensureChannel(manager: NotificationManager) {
@@ -135,25 +176,33 @@ internal object AicySuggestionNotifier {
         AicyClipboardRules.Kind.Calendar -> "创建日程"
     }
 
-    /** Returns the action label and its pending intent, or null when no activity can handle it. */
+    /**
+     * Action intent plus its pending intent. Resolution is only logged: SystemUI cannot see every
+     * package, so a null result here does not mean the intent is unusable.
+     */
     private fun actionFor(
         context: Context,
         match: AicyClipboardRules.Match,
     ): Pair<String, PendingIntent>? {
         val intent = when (match.kind) {
             AicyClipboardRules.Kind.WebLink -> Intent(Intent.ACTION_VIEW, Uri.parse(match.value))
-            AicyClipboardRules.Kind.Phone -> Intent(Intent.ACTION_DIAL, Uri.parse(
-                "tel:${match.value.filter { it.isDigit() || it == '+' }}",
-            ))
+            AicyClipboardRules.Kind.Phone -> Intent(
+                Intent.ACTION_DIAL,
+                Uri.parse("tel:${match.value.filter { it.isDigit() || it == '+' }}"),
+            )
             AicyClipboardRules.Kind.Calendar -> Intent(Intent.ACTION_INSERT)
                 .setData(CalendarContract.Events.CONTENT_URI)
                 .putExtra(CalendarContract.Events.TITLE, match.value)
         }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (intent.resolveActivity(context.packageManager) == null) return null
-        val pending = PendingIntent.getActivity(
-            context, NOTIFICATION_ID + match.kind.ordinal, intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val resolvable = runCatching { intent.resolveActivity(context.packageManager) != null }
+            .getOrDefault(false)
+        HookLog.i(TAG, "Action resolvable=$resolvable for ${match.kind.sceneKey}")
+        val pending = runCatching {
+            PendingIntent.getActivity(
+                context, NOTIFICATION_ID + match.kind.ordinal, intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        }.getOrNull() ?: return null
         return label(match.kind) to pending
     }
 }
