@@ -285,6 +285,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- Archive rules chosen from the SystemUI long-press menu -->
+        <receiver
+            android:name=".lsp.ArchiveRuleReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.mi.onextbox.action.ARCHIVE_RULE" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>

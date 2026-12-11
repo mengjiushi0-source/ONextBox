@@ -81,6 +81,12 @@ internal class FluidCloudAppearanceHooker(
         SystemUiHookActivation.install(STATE, setOf(LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING), ::enabled) {
             val targets = resolver.resolve(loader, diagnose)
             logOnce("symbols", "Fluid Cloud symbols: ${targets.summary()}")
+            logOnce(
+                "knobs",
+                "Knobs: island=${opacityPercent(Surface.ISLAND)} lockscreen=${opacityPercent(Surface.LOCKSCREEN)} " +
+                    "immersive=${opacityPercent(Surface.IMMERSIVE)} blur=${blurPercent()} " +
+                    "highlight=${highlightFollowsMedia()}",
+            )
             if (targets.missing.isNotEmpty()) {
                 diagnose(
                     "Fluid Cloud symbols unresolved: ${targets.missing.joinToString(",")}",

@@ -36,7 +36,9 @@ internal object NotificationArchiveHooker {
     private val decisionLogs = java.util.concurrent.atomic.AtomicInteger()
     private val observingView = AtomicBoolean()
     private val viewListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == NotificationArchiveSettings.VIEW_KEY) refresh()
+        if (key == null || key == NotificationArchiveSettings.VIEW_KEY ||
+            key == NotificationArchiveRules.STORAGE_KEY
+        ) refresh()
     }
 
     fun hook(loader: ClassLoader) = SystemUiHookActivation.installReversible(
