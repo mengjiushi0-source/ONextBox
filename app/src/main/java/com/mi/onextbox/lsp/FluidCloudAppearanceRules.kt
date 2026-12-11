@@ -4,12 +4,11 @@ package com.mi.onextbox.lsp
  * Pure rules for the Fluid Cloud appearance tuning knobs (opacity / blur / highlight).
  *
  * No reflection and no side effects, so the arithmetic can be unit tested.
- * Default values mirror the reference module's shipped defaults; see
- * `docs/FluidCloudAppearance_接入说明.md` for the origin of each number.
+ * Clean-room rewrite referencing C17 `ConfigStore.java` (`:9-82,109-144,1246-1363`) and
+ * `DynamicIslandHook.java` (`:1924-1952,2406-2423,4127-4219`).
  *
  * Opacity is split into three tiers because the reference module patches three different native
- * views (expanded island card / lock screen fluid cloud / music lock screen backdrop). The tier is
- * resolved per blur proxy, see [classify].
+ * views (expanded island card / lock screen fluid cloud / music lock screen backdrop).
  */
 internal object FluidCloudAppearanceRules {
 
@@ -114,18 +113,34 @@ internal object FluidCloudAppearanceRules {
     /** The fixed dark RGB the reference module forces onto the island backdrop (0x1A1A1F). */
     const val ISLAND_DARK_RGB = 0x1a1a1f
 
+    /** C17 `DynamicIslandHook.applyTintToBlurParam` (`:4213-4219` / 1.1.4 bytecode) mix RGB & alpha scale. */
+    const val ISLAND_MIX_R = 0.10f
+    const val ISLAND_MIX_G = 0.10f
+    const val ISLAND_MIX_B = 0.12f
+    const val ISLAND_MIX_ALPHA_SCALE = 0.68f
+    const val DEFAULT_BLUR_BLEND_MODE = 4
+
+    fun defaultIslandOrigBlendColor(): FloatArray = floatArrayOf(0.702f, 0.702f, 0.702f, 0.302f)
+
+    fun defaultIslandOrigMixColor(): FloatArray = floatArrayOf(0.149f, 0.149f, 0.149f, 0.702f)
+
+    /** C17 `DynamicIslandHook.applyTintToBlurParam` non-custom `mMixColor` [r, g, b, a]. */
+    fun islandBlurParamMixColor(opacityPercent: Int): FloatArray = floatArrayOf(
+        ISLAND_MIX_R,
+        ISLAND_MIX_G,
+        ISLAND_MIX_B,
+        (opacityScale(opacityPercent) * ISLAND_MIX_ALPHA_SCALE).coerceIn(0f, 1f),
+    )
+
     /**
-     * Island backdrop colour: forces the fixed dark RGB (`0x1A1A1F`) and scales only the alpha.
-     *
-     * Port of the reference `computeDirectBbdColorArgb`'s non-custom branch verbatim, so the island
-     * matches C17 1.1.4 exactly rather than preserving the native RGB.
+     * Direct `BackgroundBlurDrawable` fallback island colour: forces `0x1A1A1F` and scales the
+     * observed original alpha (falling back to 174 if non-positive) with `Math.round`.
+     * Reference: C17 `DynamicIslandHook.computeDirectBbdColorArgb` (`:2406-2423`).
      */
     fun islandColor(base: Int, percent: Int): Int {
-        val scaled = if (isIdentityOpacity(percent)) {
-            alphaOf(base).let { if (it <= 0) DEFAULT_ISLAND_ALPHA else it }
-        } else {
-            ((DEFAULT_ISLAND_ALPHA * opacityScale(percent)).toInt()).coerceIn(MIN_ALPHA, MAX_ALPHA)
-        }
+        val origAlpha = alphaOf(base).let { if (it <= 0) DEFAULT_ISLAND_ALPHA else it }
+        val scaled = kotlin.math.round(origAlpha * opacityScale(percent)).toInt()
+            .coerceIn(MIN_ALPHA, MAX_ALPHA)
         return (scaled shl 24) or ISLAND_DARK_RGB
     }
 
@@ -140,6 +155,23 @@ internal object FluidCloudAppearanceRules {
     )
 
     fun isIslandCardName(simpleName: String): Boolean = simpleName in ISLAND_CARD_SIMPLE_NAMES
+
+    /**
+     * Lockscreen, capsule, and media carousel views excluded from island backdrop tinting.
+     * Reference: C17 `DynamicIslandHook.isInsideExcludedLockOrCapsuleView` (`:1924-1934`).
+     */
+    fun isExcludedIslandAncestorName(className: String): Boolean =
+        className.contains(".CapsuleContainer") ||
+            className.contains(".CapsuleItemView") ||
+            className.contains(".CapsuleEarView") ||
+            className.contains(".OplusCustomRow") ||
+            className.contains(".ExpandableNotificationRow") ||
+            className.contains(".OplusMediaCarouselView") ||
+            className.contains("KeyguardBottomArea") ||
+            className.contains("KeyguardStyle") ||
+            className.contains("KeyguardWidget") ||
+            className.startsWith("com.oplus.systemui.keyguard.") ||
+            className.startsWith("com.oplus.keyguard.")
 
     /**
      * Packs "follows media" and "night" into the colour's high bits so a single int works as a
