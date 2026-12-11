@@ -40,6 +40,8 @@ internal object FluidCloudAppearanceRules {
 
     fun clampBlur(value: Int): Int = value.coerceIn(MIN_BLUR, MAX_BLUR)
 
+    fun clamp01(value: Float): Float = value.coerceIn(0f, 1f)
+
     fun opacityScale(value: Int): Float = clampOpacity(value) / 100f
 
     fun blurScale(value: Int): Float = clampBlur(value) / 100f
@@ -220,4 +222,65 @@ internal object FluidCloudAppearanceRules {
 
     /** Stock rim colour the reference module restores when the tint is switched off. */
     const val STOCK_HIGHLIGHT_ARGB = -1 // 0xFFFFFFFF
+
+    // ---- B2 lock screen gate + mix comparison ----------------------------
+    //
+    // Clean-room rewrite of C17 `FluidCloudHook.java`:
+    //  - `isCustomOnLockscreen` (`:4250-4308`) and `isShadeBlurMode` (`:4340-4358`)
+    //  - `argbNearEqual` (`:2529-2539`) and `isMixMatchingExpected` (`:2541-2565`)
+
+    /** AOSP `StatusBarState`: SHADE=0, KEYGUARD=1, SHADE_LOCKED=2; -1 means "not resolved yet". */
+    const val STATE_UNKNOWN = -1
+    const val STATE_KEYGUARD = 1
+    const val STATE_SHADE_LOCKED = 2
+
+    /** C17 `FluidCloudHook.isShadeBlurMode` (`:4351`) name prefixes. */
+    private val SHADE_MODE_PREFIXES = listOf("SHADE", "NO_BLUR", "HEADS_UP")
+
+    /** C17 `FluidCloudHook.isShadeBlurMode` (`:4350-4355`): enum name half of the check. */
+    fun isShadeBlurModeName(name: String?): Boolean {
+        val value = name ?: return false
+        return SHADE_MODE_PREFIXES.any { value.startsWith(it) }
+    }
+
+    /** C17 `FluidCloudHook.isCustomOnLockscreen` (`:4291`): only keyguard / shade-locked / unknown pass. */
+    fun isLockscreenState(state: Int): Boolean =
+        state == STATE_UNKNOWN || state == STATE_KEYGUARD || state == STATE_SHADE_LOCKED
+
+    /** C17 `FluidCloudHook.argbNearEqual` (`:2529-2539`). */
+    fun argbNearEqual(a: Int, b: Int, tolerance: Int): Boolean {
+        if (a == b) return true
+        val alphaA = alphaOf(a)
+        val alphaB = alphaOf(b)
+        if (alphaA == 0 && alphaB == 0) return true
+        return kotlin.math.abs(alphaA - alphaB) <= tolerance &&
+            kotlin.math.abs(((a shr 16) and 0xFF) - ((b shr 16) and 0xFF)) <= tolerance &&
+            kotlin.math.abs(((a shr 8) and 0xFF) - ((b shr 8) and 0xFF)) <= tolerance &&
+            kotlin.math.abs((a and 0xFF) - (b and 0xFF)) <= tolerance
+    }
+
+    /** Foreground shader modes C17 rebuilds for the custom card (`FluidCloudHook.java:4450`). */
+    const val MIX_FG_TOP_MODE = 1
+    const val MIX_FG_BOTTOM_MODE = 2
+    const val MIX_COLOR_TOLERANCE = 2
+
+    /** C17 `FluidCloudHook.isMixMatchingExpected` (`:2551-2554`) foreground half. */
+    fun matchesExpectedForeground(
+        topMode: Int,
+        bottomMode: Int,
+        topLayerColor: Int,
+        bottomLayerColor: Int,
+        expectedTop: Int,
+        expectedBottom: Int,
+    ): Boolean = topMode == MIX_FG_TOP_MODE &&
+        bottomMode == MIX_FG_BOTTOM_MODE &&
+        argbNearEqual(topLayerColor, expectedTop, MIX_COLOR_TOLERANCE) &&
+        argbNearEqual(bottomLayerColor, expectedBottom, MIX_COLOR_TOLERANCE)
+
+    /** C17 `FluidCloudHook.isMixMatchingExpected` (`:2556-2563`) background half. */
+    fun isTransparentBackgroundLayer(color: Int): Boolean = alphaOf(color) == 0
+
+    /** Per-row state key so an unchanged knob never re-runs the reflective comparison. */
+    fun lockStateKey(opacityPercent: Int, aodProgress: Float): Int =
+        (clampOpacity(opacityPercent) shl 9) or Math.round(clamp01(aodProgress) * 255f)
 }

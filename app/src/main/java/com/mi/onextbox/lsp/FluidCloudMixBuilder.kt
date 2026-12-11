@@ -23,6 +23,7 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
 
     private val lock = Any()
     private val cache = HashMap<Int, Any>()
+    private val built = ArrayList<Any>(0x40)
     private var ctors: Ctors? = null
 
     // ------------------------------------------------------------- public
@@ -31,9 +32,16 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
      * @param originalMix the object returned by the platform `getMixConfig` / `customCardPlatformMixConfig`
      * @param opacity 0..1, already divided by 100
      * @param aodProgress 0..1 AOD reveal progress (0 in the non-AOD case, which is the common path)
+     * @param modified whether the knob actually changes the recipe; `false` keeps the native alpha (0xAE)
      */
-    fun buildMix(loader: ClassLoader, originalMix: Any?, opacity: Float, aodProgress: Float): Any? {
-        val colors = computeFgColors(opacity, aodProgress, modified = true, custom = true, fcColorEnabled = false, fcColor = 0)
+    fun buildMix(
+        loader: ClassLoader,
+        originalMix: Any?,
+        opacity: Float,
+        aodProgress: Float,
+        modified: Boolean = true,
+    ): Any? {
+        val colors = computeFgColors(opacity, aodProgress, modified, custom = true, fcColorEnabled = false, fcColor = 0)
         val c0 = colors[0]
         val c1 = colors[1]
 
@@ -66,9 +74,14 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
             }
             if (cache.size >= 0x140) cache.clear()
             cache[hash] = mix
+            built.add(mix)
+            if (built.size >= 0x200) built.clear()
             return mix
         }
     }
+
+    /** Identity check for a mix this builder produced, mirroring C17's `BUILT_MIX_SET` (`:122`). */
+    fun isBuilt(mix: Any?): Boolean = mix != null && synchronized(lock) { built.any { it === mix } }
 
     // ------------------------------------------------------- colour math
 
@@ -134,6 +147,9 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
         val color1 = if (shadowAlpha > 0) (shadowAlpha shl 24) or p0 else 0
         return intArrayOf(color0, color1)
     }
+
+    /** C17 `FluidCloudHook.easeAodProgress` (`:801-810`) with `sVisualAodControlled = false`. */
+    fun easedAodProgress(raw: Float): Float = easeAodProgress(raw)
 
     private fun easeAodProgress(raw: Float): Float {
         val p = clamp01(raw)

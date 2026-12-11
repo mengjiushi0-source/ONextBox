@@ -17,6 +17,7 @@ internal object SystemUiHookDispatcher {
             blurPercent = LspConfig::fluidCloudBlurPercentXposed,
             highlightFollowsMedia = LspConfig::isFluidCloudHighlightFollowsMediaXposed,
             mediaCoverColor = MediaCoverColor::current,
+            materialEnabled = LspConfig::isFluidCloudMaterialEnabledXposed,
             logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
             diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
         )

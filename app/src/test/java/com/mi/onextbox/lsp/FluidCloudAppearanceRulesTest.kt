@@ -69,4 +69,61 @@ class FluidCloudAppearanceRulesTest {
         assertTrue(FluidCloudAppearanceRules.isExcludedIslandAncestorName("com.oplus.systemui.keyguard.KeyguardView"))
         assertFalse(FluidCloudAppearanceRules.isExcludedIslandAncestorName("com.oplus.systemui.plugins.seedling.card.ui.view.CardBackgroundView"))
     }
+
+    @Test
+    fun lockscreenGateMatchesC17StateAndShadeRules() {
+        // C17 FluidCloudHook.isCustomOnLockscreen (:4291): -1 unknown, 1 keyguard, 2 shade-locked.
+        assertTrue(FluidCloudAppearanceRules.isLockscreenState(FluidCloudAppearanceRules.STATE_UNKNOWN))
+        assertTrue(FluidCloudAppearanceRules.isLockscreenState(FluidCloudAppearanceRules.STATE_KEYGUARD))
+        assertTrue(FluidCloudAppearanceRules.isLockscreenState(FluidCloudAppearanceRules.STATE_SHADE_LOCKED))
+        // 0 == SHADE: the notification shade must stay native.
+        assertFalse(FluidCloudAppearanceRules.isLockscreenState(0))
+        assertFalse(FluidCloudAppearanceRules.isLockscreenState(3))
+
+        // C17 FluidCloudHook.isShadeBlurMode (:4351) name prefixes.
+        assertTrue(FluidCloudAppearanceRules.isShadeBlurModeName("SHADE_LIGHT"))
+        assertTrue(FluidCloudAppearanceRules.isShadeBlurModeName("SHADE_DARK"))
+        assertTrue(FluidCloudAppearanceRules.isShadeBlurModeName("NO_BLUR_DARK"))
+        assertTrue(FluidCloudAppearanceRules.isShadeBlurModeName("HEADS_UP_MATERIAL_DARK"))
+        assertFalse(FluidCloudAppearanceRules.isShadeBlurModeName("WALLPAPER_A"))
+        assertFalse(FluidCloudAppearanceRules.isShadeBlurModeName("WALLPAPER_B"))
+        assertFalse(FluidCloudAppearanceRules.isShadeBlurModeName(null))
+    }
+
+    @Test
+    fun mixComparisonUsesC17NearEqualTolerance() {
+        // C17 FluidCloudHook.argbNearEqual (:2529-2539): alpha 0 on both sides is equal.
+        assertTrue(FluidCloudAppearanceRules.argbNearEqual(0x00112233, 0x00445566, 2))
+        assertTrue(FluidCloudAppearanceRules.argbNearEqual(0xFF1A1A1F.toInt(), 0xFF1B1A20.toInt(), 2))
+        // A 4-step channel gap exceeds the reference tolerance of 2.
+        assertFalse(FluidCloudAppearanceRules.argbNearEqual(0xFF1A1A1F.toInt(), 0xFF1E1A1F.toInt(), 2))
+        // Different alpha beyond tolerance must not match.
+        assertFalse(FluidCloudAppearanceRules.argbNearEqual(0x801A1A1F.toInt(), 0xFF1A1A1F.toInt(), 2))
+
+        // C17 isMixMatchingExpected (:2551-2554): foreground modes are fixed at 1 / 2.
+        assertTrue(
+            FluidCloudAppearanceRules.matchesExpectedForeground(
+                1, 2, 0xFF1A1A1F.toInt(), 0xFFB3B3B3.toInt(), 0xFF1A1A1F.toInt(), 0xFFB3B3B3.toInt(),
+            ),
+        )
+        assertFalse(
+            FluidCloudAppearanceRules.matchesExpectedForeground(
+                0, 2, 0xFF1A1A1F.toInt(), 0xFFB3B3B3.toInt(), 0xFF1A1A1F.toInt(), 0xFFB3B3B3.toInt(),
+            ),
+        )
+        // C17 isMixMatchingExpected (:2556-2563): background must stay fully transparent.
+        assertTrue(FluidCloudAppearanceRules.isTransparentBackgroundLayer(0x00112233))
+        assertFalse(FluidCloudAppearanceRules.isTransparentBackgroundLayer(0xFF112233.toInt()))
+    }
+
+    @Test
+    fun lockStateKeySeparatesOpacityAndAodProgress() {
+        val flat = FluidCloudAppearanceRules.lockStateKey(100, 0f)
+        val dim = FluidCloudAppearanceRules.lockStateKey(50, 0f)
+        val aod = FluidCloudAppearanceRules.lockStateKey(100, 1f)
+        assertTrue(flat != dim)
+        assertTrue(flat != aod)
+        // The same inputs must produce the same key so the per-row cache can short-circuit.
+        assertEquals(flat, FluidCloudAppearanceRules.lockStateKey(100, 0f))
+    }
 }
