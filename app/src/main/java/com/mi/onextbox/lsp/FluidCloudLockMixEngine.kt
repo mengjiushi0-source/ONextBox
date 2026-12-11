@@ -881,6 +881,9 @@ internal class FluidCloudLockMixEngine(
         return true
     }
 
+    /** C17 `isCustomOnLockscreen` (`:4250-4308`) exposed for the B5 rim gate. */
+    internal fun isLockscreenSurface(blurMode: Any?): Boolean = isCustomOnLockscreen(null, blurMode)
+
     /** C17 `isShadeBlurMode` (`:4340-4358`). */
     private fun isShadeBlurMode(mode: Any?): Boolean {
         if (mode == null) return false

@@ -1,5 +1,6 @@
 package com.mi.onextbox.lsp
 
+import android.view.View
 import com.mi.onextbox.lsp.FluidCloudAppearanceRules.Surface
 import com.mi.onextbox.lsp.compat.HotReloadLifecycle
 import com.mi.onextbox.lsp.compat.ModernHookRegistry
@@ -40,6 +41,15 @@ internal class FluidCloudAppearanceHooker(
         const val CARD_CUSTOM = "CUSTOM"
 
         /**
+         * Owner views the C17 rim tint accepts (FluidCloudHook.java:5017-5035). Media carousel
+         * and custom-row owners are excluded: their params are driven by the media pipeline.
+         */
+        const val CLS_CUSTOM_ROW = "OplusCustomRow"
+        const val CLS_MEDIA_CAROUSEL = "OplusMediaCarouselView"
+        const val CLS_EXPANDABLE_ROW = "ExpandableNotificationRow"
+        const val CARD_NOTIFICATION = "NOTIFICATION"
+
+        /**
          * Field names that plausibly carry a media cover colour on `MediaSeedling` or its data.
          * Name-based on purpose: a wrong guess would tint the rim with a duration or a flag, so
          * anything that does not match is ignored and the feature simply stays inert.
@@ -56,6 +66,12 @@ internal class FluidCloudAppearanceHooker(
 
     /** Last tint key per stroke/shadow params instance, to skip redundant reflective writes. */
     private val lastTint = FluidCloudWeakIdentityCache<Int>()
+
+    /**
+     * View whose `requireBlurProxyForView` call is currently on the stack. C17 keeps the same
+     * thread-local (`FluidCloudHook.java:195`) so the params hooks can reject media-owned params.
+     */
+    private val ownerView = ThreadLocal<View?>()
 
     /**
      * SystemUI symbols resolved once per install.
@@ -129,6 +145,7 @@ internal class FluidCloudAppearanceHooker(
                 )
             } else {
                 installBlurRadiusSeam(method)
+                installOwnerTracking(method)
                 installedNames += "blurRadius"
                 logOnce("material", "Fluid Cloud blur follows the appearance knob")
             }
@@ -154,6 +171,16 @@ internal class FluidCloudAppearanceHooker(
                 if (applyBlurScale(result, percent)) Reflect.callMethod(result, "applyBlurConfig")
             }.onFailure { diagnose("Cannot apply Fluid Cloud blur tuning", it) }
             result
+        })
+        ModernHookRuntime.requireModule().deoptimize(method)
+    }
+
+    /** @param proxy value returned by `requireBlurProxyForView`. */
+    private fun installOwnerTracking(method: java.lang.reflect.Method) {
+        ModernHookRegistry.installFast("$TAG:owner", method, XposedInterface.Hooker { chain ->
+            val view = chain.getArg(0) as? View
+            if (view != null) ownerView.set(view)
+            chain.proceed()
         })
         ModernHookRuntime.requireModule().deoptimize(method)
     }
@@ -219,11 +246,20 @@ internal class FluidCloudAppearanceHooker(
                     if (blurMode != null && method.parameterTypes.none { it == blurMode }) continue
                     ModernHookRegistry.installFast("$TAG:$name", method, XposedInterface.Hooker { chain ->
                         val result = chain.proceed()
-                        if (!enabled() || !highlightFollowsMedia() || result == null) return@Hooker result
-                        if (isMediaCard(chain)) return@Hooker result
+                        if (!enabled() || result == null) return@Hooker result
+                        // C17 gates on the NOTIFICATION card type only (FluidCloudHook.java:1457).
+                        val cardType = chain.getArg(0) as? String
+                        if (cardType != null && cardType != CARD_NOTIFICATION) return@Hooker result
+                        if (!isAllowedNormalNotifHighlightOwner(ownerView.get())) return@Hooker result
+                        val onLockscreen = lockMixEngine.isLockscreenSurface(chain.getArg(1))
                         val cover = mediaCoverColor()
-                        if (cover == 0) return@Hooker result
-                        runCatching { tintParams(result, kind, cover) }
+                        val tint = FluidCloudAppearanceRules.shouldTintLockNotification(
+                            active = enabled(),
+                            followsMedia = highlightFollowsMedia(),
+                            onLockscreen = onLockscreen,
+                            coverArgb = cover,
+                        )
+                        runCatching { tintParams(result, kind, cover, tint) }
                             .onFailure { diagnose("Cannot tint $name", it) }
                         result
                     })
@@ -343,15 +379,46 @@ internal class FluidCloudAppearanceHooker(
     private fun isMediaCard(chain: XposedInterface.Chain): Boolean =
         chain.getArg(0)?.toString()?.contains("MEDIA") == true
 
-    private fun tintParams(params: Any, kind: String, cover: Int) {
-        val colors = FluidCloudAppearanceRules.highlightColorsFromCover(cover)
+    /** C17 `isAllowedNormalNotifHighlightOwner` (`FluidCloudHook.java:5017-5035`). */
+    private fun isAllowedNormalNotifHighlightOwner(view: View?): Boolean {
+        if (view == null) return false
+        val name = view.javaClass.name
+        if (name.contains(CLS_MEDIA_CAROUSEL) || name.contains(CLS_CUSTOM_ROW) || name.contains("MediaContainer")) {
+            return false
+        }
+        if (hasAncestorView(view, CLS_CUSTOM_ROW) == null && hasAncestorView(view, CLS_MEDIA_CAROUSEL) == null) {
+            val parent = view.parent
+            if (parent is View && parent.javaClass.name.contains(CLS_EXPANDABLE_ROW)) return true
+            if (hasAncestorView(view, CLS_EXPANDABLE_ROW) != null) return true
+        }
+        return false
+    }
+
+    private fun hasAncestorView(view: View, simpleName: String): View? {
+        var parent = view.parent
+        while (parent is View) {
+            if (parent.javaClass.name.contains(simpleName)) return parent
+            parent = parent.parent
+        }
+        return null
+    }
+
+    /**
+     * Applies the C17 rim tint (`FluidCloudHook.java:1301-1319`): stroke gets the near colour,
+     * shadow the far one, and the stock white rim is written back when [allowTint] turns false.
+     * Params that were never tinted are left untouched so media-owned recipes keep their colour.
+     */
+    private fun tintParams(params: Any, kind: String, cover: Int, allowTint: Boolean) {
+        val previous = lastTint.get(params)
+        if (!allowTint && previous == null) return
+        val colors = if (allowTint) FluidCloudAppearanceRules.highlightColorsFromCover(cover) else null
         val argb = when {
             colors == null -> FluidCloudAppearanceRules.STOCK_HIGHLIGHT_ARGB
             kind == "stroke" -> colors.first
             else -> colors.second
         }
         val key = FluidCloudAppearanceRules.tintKey(argb, colors != null, kind == "shadow")
-        if (lastTint.get(params) == key) return
+        if (previous == key) return
 
         val setterName = if (kind == "stroke") "setStrokeLineColor" else "setShadowColor"
         val method = params.javaClass.declaredMethods.firstOrNull {

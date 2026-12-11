@@ -236,6 +236,27 @@ internal object FluidCloudAppearanceRules {
     /** Stock rim colour the reference module restores when the tint is switched off. */
     const val STOCK_HIGHLIGHT_ARGB = -1 // 0xFFFFFFFF
 
+    /**
+     * C17 `immersive_fp` default (`ConfigStore.java:1241`): on. The immersive card is supposed to
+     * keep the under-display fingerprint usable, so this ships enabled.
+     */
+    const val DEF_IMMERSIVE_FP = true
+
+    /** C17 `hideFpOnCapsule` default (`ConfigStore.java:753`): on. */
+    const val DEF_HIDE_FP_ON_CAPSULE = true
+
+    /**
+     * C17 rim gate (`FluidCloudHook.java:1330-1332`, `:1461`, `:1502`): the notification rim only
+     * follows the media cover while tuning is on, on the lock screen/shade surface, and a usable
+     * cover colour exists. Kept here so the same decision is unit-tested.
+     */
+    fun shouldTintLockNotification(
+        active: Boolean,
+        followsMedia: Boolean,
+        onLockscreen: Boolean,
+        coverArgb: Int,
+    ): Boolean = active && followsMedia && onLockscreen && (coverArgb and 0xFFFFFF) != 0
+
     // ---- B2 lock screen gate + mix comparison ----------------------------
     //
     // Clean-room rewrite of C17 `FluidCloudHook.java`:

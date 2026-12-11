@@ -195,4 +195,14 @@ class FluidCloudAppearanceRulesTest {
         assertEquals(80, FluidCloudAppearanceRules.scaledBlurRadius(80, 100))
         assertEquals(240, FluidCloudAppearanceRules.scaledBlurRadius(80, 300))
     }
+
+    @Test
+    fun lockNotificationHighlightGateMatchesC17() {
+        assertTrue(FluidCloudAppearanceRules.shouldTintLockNotification(true, true, true, 0xFF3366CC.toInt()))
+        assertFalse(FluidCloudAppearanceRules.shouldTintLockNotification(false, true, true, 0xFF3366CC.toInt()))
+        assertFalse(FluidCloudAppearanceRules.shouldTintLockNotification(true, false, true, 0xFF3366CC.toInt()))
+        assertFalse(FluidCloudAppearanceRules.shouldTintLockNotification(true, true, false, 0xFF3366CC.toInt()))
+        assertFalse(FluidCloudAppearanceRules.shouldTintLockNotification(true, true, true, 0))
+        assertFalse(FluidCloudAppearanceRules.shouldTintLockNotification(true, true, true, 0xFF000000.toInt()))
+    }
 }
