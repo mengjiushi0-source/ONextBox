@@ -73,6 +73,10 @@ internal fun SmallWindowFeaturesPage() {
             Triple(Feature.LargerSize, R.string.small_window_larger_size, R.string.small_window_larger_size_summary),
             Triple(Feature.CompactCaption, R.string.small_window_compact_caption, R.string.small_window_compact_caption_summary),
         ),
+        R.string.small_window_group_advanced to listOf(
+            Triple(Feature.AllApps, R.string.small_window_all_apps, R.string.small_window_all_apps_summary),
+            Triple(Feature.SymbolDiagnostic, R.string.small_window_symbol_diagnostic, R.string.small_window_symbol_diagnostic_summary),
+        ),
     )
     groups.forEach { (groupTitle, options) ->
         SettingsSection(stringResource(groupTitle))

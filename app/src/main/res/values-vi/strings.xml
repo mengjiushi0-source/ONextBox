@@ -2611,4 +2611,9 @@
     <string name="fluid_appearance_opacity_immersive_title">Độ mờ nền nhạc màn hình khóa</string>
     <string name="fluid_appearance_blur_title">Độ mạnh làm mờ</string>
     <string name="fluid_appearance_save_failed">Không thể lưu cài đặt giao diện. Vui lòng thử lại</string>
+    <string name="small_window_group_advanced">Nâng cao</string>
+    <string name="small_window_all_apps">Cho phép mọi ứng dụng dùng cửa sổ nổi</string>
+    <string name="small_window_all_apps_summary">Bỏ qua danh sách cho phép của hãng để mọi ứng dụng có thể mở trong cửa sổ nổi. Tính năng thử nghiệm, chỉ nên bật từng mục</string>
+    <string name="small_window_symbol_diagnostic">Chỉ phân giải ký hiệu (chẩn đoán)</string>
+    <string name="small_window_symbol_diagnostic_summary">Ghi lớp và phương thức của hãng vào nhật ký mà không cài hook nào</string>
 </resources>

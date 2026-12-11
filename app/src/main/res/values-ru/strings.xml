@@ -2618,4 +2618,9 @@
     <string name="fluid_appearance_opacity_immersive_title">Непрозрачность фона музыкального экрана блокировки</string>
     <string name="fluid_appearance_blur_title">Сила размытия</string>
     <string name="fluid_appearance_save_failed">Не удалось сохранить настройку оформления. Повторите попытку</string>
+    <string name="small_window_group_advanced">Дополнительно</string>
+    <string name="small_window_all_apps">Разрешить плавающие окна всем приложениям</string>
+    <string name="small_window_all_apps_summary">Обходить список допуска производителя, чтобы любое приложение открывалось в плавающем окне. Экспериментально: включайте по одному пункту</string>
+    <string name="small_window_symbol_diagnostic">Только поиск символов (диагностика)</string>
+    <string name="small_window_symbol_diagnostic_summary">Записывать найденные классы и методы в журнал без установки хуков</string>
 </resources>

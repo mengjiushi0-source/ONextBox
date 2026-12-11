@@ -236,6 +236,8 @@ internal object EnabledFeatureCatalog {
         Entry(R.string.small_window_landscape_ratio, FeaturePageMode.SystemUiSmallWindow) { context -> LspConfig.isSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.LandscapeRatio) },
         Entry(R.string.small_window_larger_size, FeaturePageMode.SystemUiSmallWindow) { context -> LspConfig.isSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.LargerSize) },
         Entry(R.string.small_window_compact_caption, FeaturePageMode.SystemUiSmallWindow) { context -> LspConfig.isSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.CompactCaption) },
+        Entry(R.string.small_window_all_apps, FeaturePageMode.SystemUiSmallWindow) { context -> LspConfig.isSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.AllApps) },
+        Entry(R.string.small_window_symbol_diagnostic, FeaturePageMode.SystemUiSmallWindow) { context -> LspConfig.isSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.SymbolDiagnostic) },
         Entry(R.string.notification_removal_overlay, FeaturePageMode.NotificationRemoval) { context -> LspConfig.isNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.Overlay) },
         Entry(R.string.notification_removal_vpn, FeaturePageMode.NotificationRemoval) { context -> LspConfig.isNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.Vpn) },
         Entry(R.string.notification_removal_developer, FeaturePageMode.NotificationRemoval) { context -> LspConfig.isNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.DeveloperMode) },

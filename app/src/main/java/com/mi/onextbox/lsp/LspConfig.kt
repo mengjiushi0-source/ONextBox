@@ -676,7 +676,9 @@ object LspConfig {
         LargerSize("small_window_larger_size"),
         CompactCaption("small_window_compact_caption"),
         UnlimitedCount("small_window_unlimited_count"),
-        UnlimitedFrameRate("small_window_unlimited_frame_rate");
+        UnlimitedFrameRate("small_window_unlimited_frame_rate"),
+        AllApps("small_window_all_apps"),
+        SymbolDiagnostic("small_window_symbol_diagnostic");
 
         val propertyKey: String get() = "oost.$key"
         val persistPropertyKey: String get() = "persist.sys.oost.$key"

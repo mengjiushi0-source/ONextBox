@@ -2613,4 +2613,9 @@
     <string name="fluid_appearance_opacity_immersive_title">音楽ロック画面の背景色の不透明度</string>
     <string name="fluid_appearance_blur_title">ぼかしの強さ</string>
     <string name="fluid_appearance_save_failed">外観設定を保存できません。もう一度お試しください</string>
+    <string name="small_window_group_advanced">詳細設定</string>
+    <string name="small_window_all_apps">全アプリのフローティングウィンドウを許可</string>
+    <string name="small_window_all_apps_summary">ベンダーの許可リストを迂回し、任意のアプリをフローティングウィンドウで開けるようにします。実験的機能のため一度に1つだけ有効にしてください</string>
+    <string name="small_window_symbol_diagnostic">シンボル解決のみ（診断）</string>
+    <string name="small_window_symbol_diagnostic_summary">解決したベンダーのクラスとメソッドをログに出力し、フックはインストールしません</string>
 </resources>

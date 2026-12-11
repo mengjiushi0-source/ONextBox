@@ -154,6 +154,7 @@ class OosLspModuleEntry : XposedModule() {
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("AppLockDelaySystemHooker.hook") { AppLockDelaySystemHooker.hook(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("NotificationRemovalHooker.hookSystemServer") { NotificationRemovalHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("SmallWindowHooker.hookSystemServer") { SmallWindowHooker.hookSystemServer(loader) }
+        com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("SmallWindowAllAppsHooker.hook") { SmallWindowAllAppsHooker.hook(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("KeyguardCaptureHooker.hookSystemServer") { KeyguardCaptureHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("ScreenCaptureHooker.hookSystemServer") { ScreenCaptureHooker.hookSystemServer(loader) }
         com.mi.onextbox.diagnostics.RuntimeDiagnostics.measure("InstallerRedirectHooker.hook") { InstallerRedirectHooker.hook(loader) }

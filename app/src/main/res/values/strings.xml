@@ -2690,4 +2690,9 @@
     <string name="aicy_scene_calendar_summary">Suggest creating an event when a full date and time is copied</string>
     <string name="aicy_scene_phone_title">Call the number</string>
     <string name="aicy_scene_phone_summary">Suggest calling a copied phone number</string>
+    <string name="small_window_group_advanced">Advanced</string>
+    <string name="small_window_all_apps">Allow all apps in floating windows</string>
+    <string name="small_window_all_apps_summary">Bypass the vendor admission list so any app can enter a floating window. Experimental: enable one small-window feature at a time</string>
+    <string name="small_window_symbol_diagnostic">Resolve symbols only (diagnostic)</string>
+    <string name="small_window_symbol_diagnostic_summary">Write the resolved vendor classes and methods to the log without installing any hook</string>
 </resources>

@@ -223,6 +223,8 @@ internal class EnabledFeatureActions {
         R.string.small_window_landscape_ratio to { context, enabled -> LspConfig.setSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.LandscapeRatio, enabled) },
         R.string.small_window_larger_size to { context, enabled -> LspConfig.setSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.LargerSize, enabled) },
         R.string.small_window_compact_caption to { context, enabled -> LspConfig.setSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.CompactCaption, enabled) },
+        R.string.small_window_all_apps to { context, enabled -> LspConfig.setSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.AllApps, enabled) },
+        R.string.small_window_symbol_diagnostic to { context, enabled -> LspConfig.setSmallWindowFeatureEnabled(context, LspConfig.SmallWindowFeature.SymbolDiagnostic, enabled) },
         R.string.notification_removal_overlay to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.Overlay, enabled) },
         R.string.notification_removal_vpn to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.Vpn, enabled) },
         R.string.notification_removal_developer to { context, enabled -> LspConfig.setNotificationRemovalEnabled(context, LspConfig.NotificationRemovalFeature.DeveloperMode, enabled) },

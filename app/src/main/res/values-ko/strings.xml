@@ -2613,4 +2613,9 @@
     <string name="fluid_appearance_opacity_immersive_title">음악 잠금 화면 배경 불투명도</string>
     <string name="fluid_appearance_blur_title">흐림 강도</string>
     <string name="fluid_appearance_save_failed">화면 설정을 저장할 수 없습니다. 다시 시도하세요</string>
+    <string name="small_window_group_advanced">고급</string>
+    <string name="small_window_all_apps">모든 앱 플로팅 창 허용</string>
+    <string name="small_window_all_apps_summary">제조사 허용 목록을 우회해 모든 앱을 플로팅 창으로 열 수 있게 합니다. 실험적 기능이므로 한 번에 하나만 켜세요</string>
+    <string name="small_window_symbol_diagnostic">심볼 확인만 (진단)</string>
+    <string name="small_window_symbol_diagnostic_summary">확인된 제조사 클래스와 메서드를 로그에만 기록하고 훅은 설치하지 않습니다</string>
 </resources>

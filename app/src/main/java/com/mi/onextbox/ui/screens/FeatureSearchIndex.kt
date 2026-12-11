@@ -150,6 +150,8 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.SystemUiSmallWindow, R.string.small_window_compact_caption, R.string.small_window_compact_caption_summary),
         Entry(FeaturePageMode.SystemUiSmallWindow, R.string.small_window_unlimited_count, R.string.small_window_unlimited_count_summary),
         Entry(FeaturePageMode.SystemUiSmallWindow, R.string.small_window_unlimited_frame_rate, R.string.small_window_unlimited_frame_rate_summary),
+        Entry(FeaturePageMode.SystemUiSmallWindow, R.string.small_window_all_apps, R.string.small_window_all_apps_summary),
+        Entry(FeaturePageMode.SystemUiSmallWindow, R.string.small_window_symbol_diagnostic, R.string.small_window_symbol_diagnostic_summary),
         Entry(
             FeaturePageMode.SystemUiVolume,
             R.string.feature_group_volume,
