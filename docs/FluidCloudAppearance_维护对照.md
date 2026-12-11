@@ -56,13 +56,15 @@
    - 或者用本机 jadx 看插件 APK：`D:\AI\Agent\tmp\c17_apk\tools\bin\jadx.bat`。
 4. 改完 CI 必须绿；真机装后按第 3 节核对日志。
 
-## 5. 与 C17 的已知差异
+## 5. 与 C17 的对齐情况
 
-1. **岛降到透明时的底色**：C17 `computeDirectBbdColorArgb` 强制 `0x1A1A1F` 深色；ONextBox 保留原 RGB、只缩放 alpha（避免把壁纸衍生色强制染成固定深色）。
+1. **岛降到透明时的底色**：**已严格对齐**。`FluidCloudAppearanceRules.islandColor` 逐条移植了 1.1.4
+   `computeDirectBbdColorArgb` 的非自定义分支——RGB 固定为 `0x1A1A1F`，仅随不透明度缩放 alpha
+   （`clamp(round(174 × 不透明度/100), 0, 255)`）。
 
-2. **锁屏/音乐不透明度**：**已严格对齐**，不再有差异。`FluidCloudMixBuilder` 逐条移植了 1.1.4 的
+2. **锁屏/音乐不透明度**：**已严格对齐**。`FluidCloudMixBuilder` 逐条移植了 1.1.4 的
    `computeExpectedMixFgColorsForOpacity`（含 `easeAodProgress` 缓动、通道向 `0x3D` 混合、alpha 向 `0x88` 混合）
    与 `buildMixForOpacity`（反射构造 `MixColorWithShader(int,int,int,int)` → `BlurMixSingle/MultiWithShader`，带哈希缓存）。
    仍然是 C17 的 `getMixConfig` / `customCardPlatformMixConfig` seam，返回重建的 mix。
 
-> 唯一有意保留的差异只剩岛的底色（第 1 条）。其余外观行为与 1.1.4 同源同算法。
+> **全部外观行为与 1.1.4 同源同算法，无已知差异。** 锁屏/音乐走 `FluidCloudMixBuilder`，岛走 `islandColor` + `FluidCloudIslandHooker`，均照 1.1.4 逐条还原。

@@ -111,18 +111,22 @@ internal object FluidCloudAppearanceRules {
     /** Alpha the reference module falls back to when the observed island colour is fully transparent. */
     const val DEFAULT_ISLAND_ALPHA = 174
 
+    /** The fixed dark RGB the reference module forces onto the island backdrop (0x1A1A1F). */
+    const val ISLAND_DARK_RGB = 0x1a1a1f
+
     /**
-     * Island backdrop colour: scales the alpha of the existing colour but keeps its RGB.
+     * Island backdrop colour: forces the fixed dark RGB (`0x1A1A1F`) and scales only the alpha.
      *
-     * The reference `computeDirectBbdColorArgb` forces a fixed dark RGB (`0x1A1A1F`) when it fades
-     * the island; the RGB is preserved here instead so a wallpaper-derived island tint is not lost,
-     * and only the transparency the user asked for is applied.
+     * Port of the reference `computeDirectBbdColorArgb`'s non-custom branch verbatim, so the island
+     * matches C17 1.1.4 exactly rather than preserving the native RGB.
      */
     fun islandColor(base: Int, percent: Int): Int {
-        val alpha = alphaOf(base).let { if (it <= 0) DEFAULT_ISLAND_ALPHA else it }
-        if (isIdentityOpacity(percent)) return base
-        val scaled = (alpha * opacityScale(percent)).toInt().coerceIn(MIN_ALPHA, MAX_ALPHA)
-        return (scaled shl 24) or (base and 0xFFFFFF)
+        val scaled = if (isIdentityOpacity(percent)) {
+            alphaOf(base).let { if (it <= 0) DEFAULT_ISLAND_ALPHA else it }
+        } else {
+            ((DEFAULT_ISLAND_ALPHA * opacityScale(percent)).toInt()).coerceIn(MIN_ALPHA, MAX_ALPHA)
+        }
+        return (scaled shl 24) or ISLAND_DARK_RGB
     }
 
     /**
