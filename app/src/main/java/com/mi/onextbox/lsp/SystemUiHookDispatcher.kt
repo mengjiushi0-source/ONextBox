@@ -18,6 +18,7 @@ internal object SystemUiHookDispatcher {
             highlightFollowsMedia = LspConfig::isFluidCloudHighlightFollowsMediaXposed,
             mediaCoverColor = MediaCoverColor::current,
             materialEnabled = LspConfig::isFluidCloudMaterialEnabledXposed,
+            removeLockscreenMask = LspConfig::isFluidCloudRemoveLockscreenMaskXposed,
             logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
             diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
         )

@@ -29,6 +29,7 @@ internal class FluidCloudAppearanceHooker(
     private val highlightFollowsMedia: () -> Boolean,
     private val mediaCoverColor: () -> Int,
     private val materialEnabled: () -> Boolean,
+    private val removeLockscreenMask: () -> Boolean = { FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK },
     private val logged: (String, String) -> Unit,
     private val diagnose: (String, Throwable) -> Unit,
 ) {
@@ -74,6 +75,7 @@ internal class FluidCloudAppearanceHooker(
         enabled = ::enabled,
         lockscreenOpacity = { opacityPercent(Surface.LOCKSCREEN) },
         materialEnabled = materialEnabled,
+        removeLockscreenMask = removeLockscreenMask,
         mixBuilder = mixBuilder,
         logged = logged,
         diagnose = diagnose,
@@ -88,7 +90,7 @@ internal class FluidCloudAppearanceHooker(
                 "knobs",
                 "Knobs: island=${opacityPercent(Surface.ISLAND)} lockscreen=${opacityPercent(Surface.LOCKSCREEN)} " +
                     "immersive=${opacityPercent(Surface.IMMERSIVE)} blur=${blurPercent()} " +
-                    "highlight=${highlightFollowsMedia()}",
+                    "highlight=${highlightFollowsMedia()} removeLockMask=${removeLockscreenMask()}",
             )
             if (targets.missing.isNotEmpty()) {
                 diagnose(

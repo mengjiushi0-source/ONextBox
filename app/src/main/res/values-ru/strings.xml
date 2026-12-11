@@ -2614,6 +2614,8 @@
     <string name="fluid_appearance_highlight_summary">Оттенять рамку уведомления на экране блокировки цветом обложки</string>
     <string name="fluid_appearance_remove_island_mask_title">Убрать тёмную маску верхней карточки</string>
     <string name="fluid_appearance_remove_island_mask_summary">Удалить тёмный градиент наложения и непрозрачный фон содержимого на раскрытой карточке</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_title">Убрать тёмную маску на экране блокировки</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_summary">Удалить тёмный градиент на карточках Fluid Cloud экрана блокировки для полноценной работы прозрачности</string>
     <string name="fluid_appearance_percent_group">Непрозрачность и размытие</string>
     <string name="fluid_appearance_opacity_island_title">Непрозрачность верхней карточки</string>
     <string name="fluid_appearance_opacity_lockscreen_title">Непрозрачность Fluid Cloud на экране блокировки</string>

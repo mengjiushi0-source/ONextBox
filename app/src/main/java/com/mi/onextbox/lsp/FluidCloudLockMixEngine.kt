@@ -2,6 +2,7 @@ package com.mi.onextbox.lsp
 
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -12,34 +13,46 @@ import com.mi.onextbox.lsp.compat.ModernReflect as Reflect
 import io.github.libxposed.api.XposedInterface
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * B2 — lock screen Fluid Cloud opacity.
+ * B2 — lock screen Fluid Cloud opacity & dark gradient mask removal (`fc_match_card`).
  *
- * Clean-room rewrite (GPLv3) of the C17 lock screen mix pipeline. Reference provenance:
+ * Clean-room rewrite (GPLv3) of the C17 lock screen mix & mask pipeline. Reference provenance:
+ *  - `ConfigStore.java` (`:60,834-836,1435-1438,1560-1572`) — `fc_match_card` default true
  *  - `FluidCloudHook.java`
  *    - `hookMix` (`:1180-1264`) — `getMixConfig(CardType, BlurMode)` + `customCardPlatformMixConfig()`
+ *    - `hookCustomRow` (`:1919-2027`) — `getContentBgColor` / `updateDrawableMetaColor` / `applyGradientColorsWithFade`
+ *    - `hookCustomRowView` (`:2045-2255`) — `setEntry` / `onAttachedToWindow` / `setImmersiveProgress` / `dispatchDraw`
+ *    - `hookCustomRowBgDraw` (`:2942-3084`) — `draw` / `setStackedNotificationMaskColor` / `notifyBlurParamChanged`
+ *    - `hookMetaBall` (`:3149-3174`, `handleMetaBallSetGradientColors` 1.1.4 bytecode `0499f0-049ae0`)
  *    - `isCustomOnLockscreen` (`:4250-4308`), `isShadeBlurMode` (`:4340-4358`)
  *    - `resolveLiveAodProgress` (`:840-876`), `easeAodProgress` (`:801-810`)
  *    - `buildMixForOpacity` (`:4411-4464`), `ensureMixCtors` (`:4579-4599`)
  *    - `syncCustomRowLockMix` (`:3882-3900` + 1.1.4 smali `:22327-22821`)
+ *    - `syncCustomRowMask` (`:3971` + 1.1.4 bytecode `04e810-04ed00`), `zeroMetaColorSafely` (`:3494-3510`)
+ *    - `resolveCustomRowMetaDrawable` (`:2408-2443`), `shouldStripCustomRowMask` (`:4311-4319`), `fromCardHandler` (`:4361-4367`)
  *    - `hasCustomMixDrifted` (`:2568-2616`), `isMixMatchingExpected` (`:2541-2565`), `argbNearEqual` (`:2529-2539`)
  *    - `applyBlurMixAndLight` (1.1.4 smali `:3411-3589`), `applyBlurColorFast` (smali `:3110-3300`)
- *    - `syncCustomRowMultiPlatformHelper` (`:3847-3880`)
- *    - `restoreShadeCustomRowIfNeeded` (`:3903-3943`)
+ *    - `syncCustomRowMultiPlatformHelper` (`:3847-3880`), `restoreShadeCustomRowIfNeeded` (`:3903-3943`)
  *    - `resolvePlatformBlurDrawable` (smali `:20807-20918`), `resolveBlurDrawable` (`:3979-3993`)
  *    - `handleUpdatePlatformBlurParamsAfter` (smali `:12743-13010`)
- *    - `onCustomRowDispatchDrawBefore` (smali `:18397-18720`), `onCustomRowBgDrawBefore` (smali `:18108-18395`)
+ *    - `onCustomRowDispatchDrawBefore` (`:2263-2392`), `onCustomRowBgDrawBefore` (smali `:18108-18395`)
  *    - `readRowImmersiveProgress` (smali `:19339-19406`)
+ *
+ * PLJ110 ColorOS 17.0.2.300 (`SystemUI.apk`) verified symbols:
+ *  - `NotificationBackgroundCustomRowHandler`: `INSTANCE`, `getContentBgColor`, `updateDrawableMetaColor`, `applyGradientColorsWithFade`
+ *  - `MetaBallBlurDrawable`: `setGradientColors(Orientation, int[])`, `setMetaColor(int)`
+ *  - `NotificationMenuRowProviderKt`: `tryGetMetaBallBlurDrawable(Drawable)`
+ *  - `OplusCustomRow`: `setEntry`, `entry`, `gradientColors`, `contentColors`, `mBackgroundNormal`, `viewBlurManager`
  *
  * Deliberate narrowings versus the reference (documented, not invented behaviour):
  *  - Stroke / shadow ("highlight") handling is B5 and blur radius scaling is B4; both are omitted.
  *  - `setImmersiveProgress` end-colour writes are B3; here the method is only observed so the
- *    immersive gate can read the live progress.
- *  - `modified` is `lockscreen opacity < 100` only. The reference also rebuilds whenever the AOD
- *    progress is non-zero; keeping 100% fully native is required by the acceptance criteria
- *    ("100% 可完整还原"). The AOD progress still feeds the colour formula while the knob is active.
- *  - Rows parked in the immersive state (`progress >= 0.99`) are left native: that surface is B3.
+ *    immersive gate and mask fade can follow the live progress.
+ *  - Shade mask removal (`fc_remove_shade_mask`) is omitted; only lock screen mask (`fc_match_card`)
+ *    is stripped so notification shade stays stock.
+ *  - Rows parked in the immersive state (`progress >= 0.99`) have their mix left native (B3).
  *
  * Safety contract: every reflective step and hook body is wrapped in `runCatching`; any failure
  * logs once and falls back to the native rendering path.
@@ -48,6 +61,7 @@ internal class FluidCloudLockMixEngine(
     private val enabled: () -> Boolean,
     private val lockscreenOpacity: () -> Int,
     private val materialEnabled: () -> Boolean,
+    private val removeLockscreenMask: () -> Boolean = { FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK },
     private val mixBuilder: FluidCloudMixBuilder,
     private val logged: (String, String) -> Unit,
     private val diagnose: (String, Throwable) -> Unit,
@@ -57,6 +71,10 @@ internal class FluidCloudLockMixEngine(
         const val CARD_CUSTOM = "CUSTOM"
 
         const val CLS_CUSTOM_ROW = "com.oplus.systemui.statusbar.notification.customcard.OplusCustomRow"
+        const val CLS_CUSTOM_ROW_HANDLER =
+            "com.oplus.systemui.notification.row.NotificationBackgroundCustomRowHandler"
+        const val CLS_META_BALL = "com.oplus.posteffect.drawable.MetaBallBlurDrawable"
+        const val CLS_ROW_PROVIDER = "com.oplus.systemui.notification.row.NotificationMenuRowProviderKt"
         const val CLS_BG_EXT = "com.oplus.systemui.statusbar.notification.row.NotificationBackgroundViewExtImp"
         const val CLS_PLATFORM_BLUR_DRAWABLE =
             "com.oplusos.systemui.common.blurability.platformblur.PlatformBlurDrawable"
@@ -86,11 +104,25 @@ internal class FluidCloudLockMixEngine(
     private val lastBlurScaleBits = FluidCloudWeakIdentityCache<Int>()
     private val lastRowImmersiveProgress = FluidCloudWeakIdentityCache<Float>()
 
+    private val metaDrawableToRow = FluidCloudWeakIdentityCache<View>()
+    private val origMetaGradColors = FluidCloudWeakIdentityCache<IntArray>()
+    private val lastCustomMaskVer = FluidCloudWeakIdentityCache<Int>()
+    private val lastCustomMetaRef = FluidCloudWeakIdentityCache<Any>()
+    private val maskStrippedRows = FluidCloudWeakIdentityCache<Boolean>()
+    @Volatile private var anyMetaRowMapped = false
+
     /** Guards the reflective write paths against re-entering our own hooks. */
     private val inSync = ThreadLocal<Boolean>()
+    private val inCustomMaskSync = ThreadLocal<Boolean>()
+    private val inMaskRestore = ThreadLocal<Boolean>()
+    private val inInternalMetaCall = ThreadLocal<Boolean>()
+    private val customRowHandlerActiveCount = AtomicInteger(0)
+    private val customRowHandlerDepth = ThreadLocal<Int>()
 
     private var customRowClass: Class<*>? = null
     private var platformBlurDrawableClass: Class<*>? = null
+    private var customRowHandlerClass: Class<*>? = null
+    private var rowProviderClass: Class<*>? = null
     private var cardTypeCustom: Any? = null
 
     // ------------------------------------------------------------- install
@@ -106,6 +138,10 @@ internal class FluidCloudLockMixEngine(
             .onFailure { diagnose("B2 updatePlatformBlurParams hook unavailable", it) }
         runCatching { installCustomRowHooks(loader) }
             .onFailure { diagnose("B2 OplusCustomRow hooks unavailable", it) }
+        runCatching { installCustomRowHandlerHooks(loader) }
+            .onFailure { diagnose("B2 NotificationBackgroundCustomRowHandler hooks unavailable", it) }
+        runCatching { installMetaBallHooks(loader) }
+            .onFailure { diagnose("B2 MetaBallBlurDrawable hooks unavailable", it) }
         runCatching { installBackgroundExtHooks(loader) }
             .onFailure { diagnose("B2 NotificationBackgroundViewExtImp hooks unavailable", it) }
         logOnce("b2:summary", "B2 lock screen mix hooks installed (${installedNames.joinToString(",")})")
@@ -179,6 +215,30 @@ internal class FluidCloudLockMixEngine(
         val rowClass = Reflect.findClassIfExists(CLS_CUSTOM_ROW, loader) ?: return
         customRowClass = rowClass
         platformBlurDrawableClass = Reflect.findClassIfExists(CLS_PLATFORM_BLUR_DRAWABLE, loader)
+        if (customRowHandlerClass == null) {
+            customRowHandlerClass = Reflect.findClassIfExists(CLS_CUSTOM_ROW_HANDLER, loader)
+        }
+        if (rowProviderClass == null) {
+            rowProviderClass = Reflect.findClassIfExists(CLS_ROW_PROVIDER, loader)
+        }
+
+        rowClass.declaredMethods.filter { it.name == "setEntry" && it.parameterCount == 1 }
+            .forEachIndexed { index, method ->
+                ModernHookRegistry.installFast("$TAG:b2:rowEntry:$index", method, XposedInterface.Hooker { chain ->
+                    val row = chain.thisObject as? View
+                    if (row != null) runCatching {
+                        lastLockState.remove(row)
+                        lastDriftCheckMs.remove(row)
+                        lastCustomMaskVer.remove(row)
+                    }
+                    val result = chain.proceed()
+                    if (row != null) runCatching {
+                        onRowSetEntryAfter(loader, row)
+                    }.onFailure { diagnose("B2 OplusCustomRow setEntry hook error", it) }
+                    result
+                })
+                installedNames += "rowEntry"
+            }
 
         rowClass.declaredMethods.filter { it.name == "onAttachedToWindow" && it.parameterCount == 0 }
             .forEachIndexed { index, method ->
@@ -206,7 +266,7 @@ internal class FluidCloudLockMixEngine(
             installedNames += "rowDraw"
         }
 
-        // Observed only: B3 owns the immersive end-colour writes on this seam.
+        // Observed for B3 fade gate + synchronizes lock mask across immersive enter/exit.
         rowClass.declaredMethods.filter {
             it.name == "setImmersiveProgress" && it.parameterCount == 1 &&
                 it.parameterTypes[0] == Float::class.javaPrimitiveType
@@ -215,10 +275,102 @@ internal class FluidCloudLockMixEngine(
                 val row = chain.thisObject as? View
                 val progress = (chain.getArg(0) as? Number)?.toFloat()
                 if (row != null && progress != null) lastRowImmersiveProgress.put(row, progress)
-                chain.proceed()
+                val result = chain.proceed()
+                if (row != null && progress != null) runCatching {
+                    onRowImmersiveAfter(loader, row, progress)
+                }.onFailure { diagnose("B2 OplusCustomRow setImmersiveProgress hook error", it) }
+                result
             })
             installedNames += "rowImmersive"
         }
+    }
+
+    /** C17 `FluidCloudHook.hookCustomRow` (`:1942-2027`). */
+    private fun installCustomRowHandlerHooks(loader: ClassLoader) {
+        val handlerClass = Reflect.findClassIfExists(CLS_CUSTOM_ROW_HANDLER, loader) ?: return
+        customRowHandlerClass = handlerClass
+
+        handlerClass.declaredMethods.filter { it.name == "getContentBgColor" && it.parameterCount == 1 }
+            .forEachIndexed { index, method ->
+                ModernHookRegistry.installFast("$TAG:b2:handlerBgColor:$index", method, XposedInterface.Hooker { chain ->
+                    if (runCatching { shouldStripLockscreenMask(null) }.getOrDefault(false)) {
+                        logOnce("b2:mask:bgColor", "B2 lock screen content bg color stripped")
+                        "#00000000"
+                    } else {
+                        chain.proceed()
+                    }
+                })
+                installedNames += "handlerBgColor"
+            }
+
+        handlerClass.declaredMethods.filter { it.name == "updateDrawableMetaColor" && it.parameterCount == 3 }
+            .forEachIndexed { index, method ->
+                ModernHookRegistry.installFast("$TAG:b2:handlerMeta:$index", method, XposedInterface.Hooker { chain ->
+                    enterCustomRowHandler()
+                    try {
+                        val result = chain.proceed()
+                        runCatching {
+                            if (shouldStripLockscreenMask(null)) {
+                                val meta = chain.getArg(2)
+                                if (meta != null) {
+                                    zeroMetaColorSafely(meta)
+                                    logOnce("b2:mask:meta", "B2 lock screen MetaBall tint stripped")
+                                }
+                            }
+                        }.onFailure { diagnose("B2 updateDrawableMetaColor hook error", it) }
+                        result
+                    } finally {
+                        exitCustomRowHandler()
+                    }
+                })
+                installedNames += "handlerMeta"
+            }
+
+        handlerClass.declaredMethods.filter { it.name == "applyGradientColorsWithFade" && it.parameterCount == 3 }
+            .forEachIndexed { index, method ->
+                ModernHookRegistry.installFast("$TAG:b2:handlerFade:$index", method, XposedInterface.Hooker { chain ->
+                    enterCustomRowHandler()
+                    try {
+                        val result = chain.proceed()
+                        runCatching {
+                            if (shouldStripLockscreenMask(null)) {
+                                val meta = chain.getArg(0)
+                                if (meta != null) {
+                                    zeroMetaColorSafely(meta)
+                                }
+                            }
+                        }.onFailure { diagnose("B2 applyGradientColorsWithFade hook error", it) }
+                        result
+                    } finally {
+                        exitCustomRowHandler()
+                    }
+                })
+                installedNames += "handlerFade"
+            }
+    }
+
+    /** C17 `FluidCloudHook.hookMetaBall` (`:3149-3174` + 1.1.4 bytecode `0499f0-049ae0`). */
+    private fun installMetaBallHooks(loader: ClassLoader) {
+        val metaClass = Reflect.findClassIfExists(CLS_META_BALL, loader) ?: return
+        metaClass.declaredMethods.filter { it.name == "setGradientColors" && it.parameterCount == 2 }
+            .forEachIndexed { index, method ->
+                ModernHookRegistry.installFast("$TAG:b2:metaGrad:$index", method, XposedInterface.Hooker { chain ->
+                    val meta = chain.thisObject
+                    if (meta == null || inInternalMetaCall.get() == true || !fromCardHandler(meta)) {
+                        return@Hooker chain.proceed()
+                    }
+                    val colors = chain.getArg(1) as? IntArray
+                    if (colors != null && origMetaGradColors[meta] == null) {
+                        origMetaGradColors.put(meta, colors.clone())
+                    }
+                    val strip = runCatching { shouldStripLockscreenMask(null) }.getOrDefault(false)
+                    if (!strip) return@Hooker chain.proceed()
+                    logOnce("b2:mask:grad", "B2 lock screen MetaBall gradient mask stripped")
+                    chain.proceed(arrayOf(chain.getArg(0), intArrayOf(0)))
+                })
+                runCatching { ModernHookRuntime.requireModule().deoptimize(method) }
+                installedNames += "metaGrad"
+            }
     }
 
     private fun installBackgroundExtHooks(loader: ClassLoader) {
@@ -245,6 +397,30 @@ internal class FluidCloudLockMixEngine(
             installedNames += "bgDraw"
         }
 
+        extClass.declaredMethods.filter {
+            it.name == "setStackedNotificationMaskColor" && it.parameterCount == 1 &&
+                it.parameterTypes[0] == Integer.TYPE
+        }.forEachIndexed { index, method ->
+            ModernHookRegistry.installFast("$TAG:b2:bgStackedMask:$index", method, XposedInterface.Hooker { chain ->
+                val result = chain.proceed()
+                val arg = chain.getArg(0) as? Int
+                val ext = chain.thisObject
+                if (ext != null && arg == 0) runCatching {
+                    val bgView = noArg(ext, "getBgView") as? View ?: field(ext, "bgView") as? View
+                    val parent = bgView?.parent as? View
+                    if (parent != null && isCustomRow(parent)) {
+                        val manager = field(parent, "viewBlurManager")
+                        if (isCustomOnLockscreen(manager, null) && active()) {
+                            lastLockState.remove(parent)
+                            lastCustomMaskVer.remove(parent)
+                        }
+                    }
+                }.onFailure { diagnose("B2 setStackedNotificationMaskColor hook error", it) }
+                result
+            })
+            installedNames += "bgStackedMask"
+        }
+
         extClass.declaredMethods.filter { it.name == "notifyBlurParamChanged" && it.parameterCount == 1 }
             .forEachIndexed { index, method ->
                 ModernHookRegistry.installFast("$TAG:b2:bgBlurMode:$index", method, XposedInterface.Hooker { chain ->
@@ -253,9 +429,10 @@ internal class FluidCloudLockMixEngine(
                     if (ext != null) runCatching {
                         val bgView = noArg(ext, "getBgView") as? View ?: field(ext, "bgView") as? View
                         val parent = bgView?.parent as? View
-                        if (parent != null && parent.javaClass.name == CLS_CUSTOM_ROW) {
+                        if (parent != null && isCustomRow(parent)) {
                             lastLockState.remove(parent)
                             lastDriftCheckMs.remove(parent)
+                            lastCustomMaskVer.remove(parent)
                         }
                     }.onFailure { diagnose("B2 notifyBlurParamChanged hook error", it) }
                     result
@@ -296,15 +473,60 @@ internal class FluidCloudLockMixEngine(
         rememberManager(manager)
         val parent = view.parent as? View ?: return
         if (!isCustomRow(parent)) return
-        if (!isCustomOnLockscreen(manager, null)) {
+        if (!isCustomOnLockscreen(manager, null) || !active()) {
             restoreRow(parent)
+            syncRowMask(loader, parent, manager, fromDraw = false, force = false)
             return
         }
-        if (!active()) return
         val aod = resolveLiveAodProgress(null)
         if (hasDrifted(parent, aod)) {
             lastLockState.remove(parent)
             syncRow(loader, parent, aod, force = true)
+        }
+        val immersive = readRowImmersiveProgress(parent)
+        if (immersive <= IMMERSIVE_LOW) {
+            syncRowMask(loader, parent, manager, fromDraw = false, force = false)
+        }
+    }
+
+    private fun onRowSetEntryAfter(loader: ClassLoader, row: View) {
+        val manager = field(row, "viewBlurManager")
+        if (manager != null) rememberManager(manager)
+        val onLock = isCustomOnLockscreen(manager, null)
+        if (!onLock) {
+            restoreRow(row)
+        } else if (active()) {
+            val aod = resolveLiveAodProgress(null)
+            if (hasDrifted(row, aod)) {
+                syncRow(loader, row, aod, force = true)
+            }
+        }
+        val immersive = if (onLock) readRowImmersiveProgress(row) else 0f
+        if (!onLock || immersive <= IMMERSIVE_LOW) {
+            syncRowMask(loader, row, manager, fromDraw = false, force = false)
+        } else if (immersive >= IMMERSIVE_HIGH) {
+            lastCustomMaskVer.remove(row)
+            if (shouldStripLockscreenMask(manager)) {
+                zeroMetaColorSafely(resolveCustomRowMetaDrawable(loader, row, null, null))
+            }
+        }
+    }
+
+    private fun onRowImmersiveAfter(loader: ClassLoader, row: View, progress: Float) {
+        val manager = field(row, "viewBlurManager")
+        if (manager != null) rememberManager(manager)
+        val onLock = isCustomOnLockscreen(manager, null)
+        if (!onLock || !active()) {
+            syncRowMask(loader, row, manager, fromDraw = false, force = false)
+            return
+        }
+        if (progress <= IMMERSIVE_LOW) {
+            syncRowMask(loader, row, manager, fromDraw = false, force = false)
+        } else {
+            lastCustomMaskVer.remove(row)
+            if (progress >= IMMERSIVE_HIGH && shouldStripLockscreenMask(manager)) {
+                zeroMetaColorSafely(resolveCustomRowMetaDrawable(loader, row, null, null))
+            }
         }
     }
 
@@ -313,17 +535,20 @@ internal class FluidCloudLockMixEngine(
         if (manager != null) rememberManager(manager)
         lastLockState.remove(row)
         lastDriftCheckMs.remove(row)
+        lastCustomMaskVer.remove(row)
         onRowDrawBefore(row, null)
     }
 
     /** C17 `onCustomRowDispatchDrawBefore` / `onCustomRowBgDrawBefore` reduction. */
     private fun onRowDrawBefore(row: View, ext: Any?) {
         if (inSync.get() == true) return
+        val loader = row.javaClass.classLoader ?: return
         val manager = field(row, "viewBlurManager")
         if (manager != null) rememberManager(manager)
         val onLock = isCustomOnLockscreen(manager, null)
         val aod = if (onLock) resolveLiveAodProgress(ext) else 0f
-        val key = FluidCloudAppearanceRules.lockStateKey(lockscreenOpacity(), aod) or
+        val removeMask = removeLockscreenMask()
+        val key = FluidCloudAppearanceRules.lockStateKey(lockscreenOpacity(), aod, removeMask) or
             (if (onLock) 1 shl 30 else 0)
         val immersive = if (onLock) readRowImmersiveProgress(row) else 0f
         val inFade = immersive > IMMERSIVE_LOW && immersive < IMMERSIVE_HIGH
@@ -334,22 +559,29 @@ internal class FluidCloudLockMixEngine(
             val previous = lastDriftCheckMs[row]
             if (previous != null && now - previous < DRIFT_CHECK_INTERVAL_MS) return
             lastDriftCheckMs.put(row, now)
-            if (!hasDrifted(row, aod)) return
+            val mixDrifted = hasDrifted(row, aod)
+            val maskKey = FluidCloudAppearanceRules.lockMaskKey(active(), true, removeMask)
+            val maskStale = immersive < IMMERSIVE_HIGH &&
+                (lastCustomMaskVer[row] != maskKey ||
+                    resolveCustomRowMetaDrawable(loader, row, null, null) !== lastCustomMetaRef[row])
+            if (!mixDrifted && !maskStale) return
         }
         lastLockState.put(row, key)
 
-        if (!onLock) {
+        if (!onLock || !active()) {
             restoreRow(row)
+            syncRowMask(loader, row, manager, fromDraw = true, force = false)
             return
         }
-        // A feature disable must hand the native recipe back: the hooks stay installed, so the
-        // gate has to restore here instead of relying on the hook being removed.
-        if (!active()) {
-            restoreRow(row)
+        if (inFade || immersive >= IMMERSIVE_HIGH) {
+            lastCustomMaskVer.remove(row)
+            if (immersive >= IMMERSIVE_HIGH && shouldStripLockscreenMask(manager)) {
+                zeroMetaColorSafely(resolveCustomRowMetaDrawable(loader, row, null, null))
+            }
             return
         }
-        if (inFade || immersive >= IMMERSIVE_HIGH) return
-        syncRow(row.javaClass.classLoader ?: return, row, aod, force = false)
+        syncRow(loader, row, aod, force = false)
+        syncRowMask(loader, row, manager, fromDraw = true, force = false)
     }
 
     // ------------------------------------------------------------- engine
@@ -440,8 +672,9 @@ internal class FluidCloudLockMixEngine(
         val config = noArg(proxy, "getBlurConfig") ?: return false
         val currentMix = noArg(config, "getPlatformMixConfig") ?: return false
 
+        val modifiedNow = modified()
         val opacity = FluidCloudAppearanceRules.opacityScale(lockscreenOpacity())
-        val expected = mixBuilder.computeFgColors(opacity, aodProgress, true, true, false, 0)
+        val expected = mixBuilder.computeFgColors(opacity, aodProgress, modifiedNow, true, false, 0)
         if (!matchesExpected(currentMix, expected[0], expected[1])) return true
 
         val platformDrawable = resolvePlatformBlurDrawable(proxy)
@@ -605,13 +838,178 @@ internal class FluidCloudLockMixEngine(
     private fun active(): Boolean = enabled() && !materialEnabled()
 
     private fun modified(): Boolean =
-        !FluidCloudAppearanceRules.isIdentityOpacity(lockscreenOpacity())
+        !FluidCloudAppearanceRules.isLockscreenStockAppearance(lockscreenOpacity(), removeLockscreenMask())
+
+    private fun shouldStripLockscreenMask(manager: Any?): Boolean {
+        if (!active() || inMaskRestore.get() == true || !removeLockscreenMask()) return false
+        return isCustomOnLockscreen(manager, null)
+    }
 
     private fun buildMix(loader: ClassLoader, originalMix: Any?, aodProgress: Float): Any? {
         val opacity = FluidCloudAppearanceRules.opacityScale(lockscreenOpacity())
-        return runCatching { mixBuilder.buildMix(loader, originalMix, opacity, aodProgress, modified = true) }
-            .onFailure { diagnose("B2 mix rebuild failed", it) }
-            .getOrNull()
+        return runCatching {
+            mixBuilder.buildMix(
+                loader,
+                originalMix,
+                opacity,
+                aodProgress,
+                modified = modified(),
+                stripLockscreenMask = removeLockscreenMask(),
+            )
+        }.onFailure { diagnose("B2 mix rebuild failed", it) }.getOrNull()
+    }
+
+    // ------------------------------------------------------------- mask sync
+
+    /** C17 `FluidCloudHook.syncCustomRowMask` (`:3971` + 1.1.4 bytecode `04e810-04ed00`). */
+    private fun syncRowMask(
+        loader: ClassLoader,
+        row: View,
+        manager: Any?,
+        fromDraw: Boolean,
+        force: Boolean,
+    ) {
+        val bg = field(row, "mBackgroundNormal") ?: return
+        val ext = noArg(bg, "getExt") ?: return
+        val proxy = noArg(ext, "getViewBlurProxy") ?: return
+        val meta = resolveCustomRowMetaDrawable(loader, row, bg, proxy) ?: return
+
+        val onLock = isCustomOnLockscreen(manager, null)
+        val immersive = if (onLock) readRowImmersiveProgress(row) else 0f
+        if (onLock && immersive > IMMERSIVE_LOW && immersive < IMMERSIVE_HIGH) return
+        if (onLock && immersive >= IMMERSIVE_HIGH) {
+            lastCustomMaskVer.remove(row)
+            if (shouldStripLockscreenMask(manager)) zeroMetaColorSafely(meta)
+            return
+        }
+
+        val maskKey = FluidCloudAppearanceRules.lockMaskKey(active(), onLock, removeLockscreenMask())
+        if (!force && lastCustomMaskVer[row] == maskKey && lastCustomMetaRef[row] === meta) return
+        lastCustomMaskVer.put(row, maskKey)
+        lastCustomMetaRef.put(row, meta)
+
+        inCustomMaskSync.set(true)
+        try {
+            if (shouldStripLockscreenMask(manager)) {
+                zeroMetaColorSafely(meta)
+                setMetaGradientColors(meta, intArrayOf(0))
+                maskStrippedRows.put(row, true)
+                logOnce("b2:mask:strip", "B2 lock screen custom row dark mask stripped")
+            } else {
+                val hadStripped = maskStrippedRows.remove(row) != null
+                val origGrad = origMetaGradColors[meta]
+                if (hadStripped || origGrad != null) {
+                    restoreNativeRowMask(loader, row, meta, origGrad)
+                    logOnce("b2:mask:restore", "B2 lock screen custom row mask restored to native")
+                }
+            }
+        } finally {
+            inCustomMaskSync.remove()
+        }
+
+        if (!fromDraw) {
+            (bg as? View)?.invalidate()
+            row.invalidate()
+        }
+    }
+
+    private fun restoreNativeRowMask(loader: ClassLoader, row: View, meta: Any, origGrad: IntArray?) {
+        var appliedColors: Any? = null
+        inMaskRestore.set(true)
+        try {
+            val handlerCls = customRowHandlerClass ?: Reflect.findClassIfExists(CLS_CUSTOM_ROW_HANDLER, loader)
+                ?.also { customRowHandlerClass = it }
+            val instance = handlerCls?.let { runCatching { it.getField("INSTANCE").get(null) }.getOrNull() }
+            val entry = field(row, "entry")
+            if (instance != null && entry != null) {
+                runCatching { Reflect.callMethod(instance, "updateDrawableMetaColor", row.context, entry, meta) }
+                val colorsObj = field(row, "gradientColors") ?: field(row, "contentColors")
+                appliedColors = colorsObj
+                if (colorsObj != null) {
+                    runCatching { Reflect.callMethod(instance, "applyGradientColorsWithFade", meta, colorsObj, 0f) }
+                }
+            }
+        } finally {
+            inMaskRestore.remove()
+        }
+        if (appliedColors == null && origGrad != null) {
+            setMetaGradientColors(meta, origGrad)
+        }
+    }
+
+    /** C17 `FluidCloudHook.resolveCustomRowMetaDrawable` (`:2408-2443`). */
+    private fun resolveCustomRowMetaDrawable(
+        loader: ClassLoader,
+        row: View,
+        bgArg: Any?,
+        proxyArg: Any?,
+    ): Any? {
+        val bg = bgArg ?: field(row, "mBackgroundNormal") ?: return null
+        val proxy = proxyArg ?: noArg(bg, "getExt")?.let { noArg(it, "getViewBlurProxy") } ?: return null
+        val background = (bg as? View)?.background
+        var drawable = runCatching { Reflect.callMethod(proxy, "getBlurDrawable", null) as? Drawable }.getOrNull()
+        if (drawable == null && background != null) {
+            drawable = runCatching { Reflect.callMethod(proxy, "getBlurDrawable", background) as? Drawable }.getOrNull()
+        }
+        if (drawable == null) {
+            drawable = resolvePlatformBlurDrawable(proxy) as? Drawable
+        }
+        if (drawable == null) return null
+        val providerCls = rowProviderClass ?: Reflect.findClassIfExists(CLS_ROW_PROVIDER, loader)
+            ?.also { rowProviderClass = it } ?: return null
+        val meta = runCatching {
+            Reflect.callStaticMethod(providerCls, "tryGetMetaBallBlurDrawable", drawable)
+        }.getOrNull() ?: return null
+        metaDrawableToRow.put(meta, row)
+        anyMetaRowMapped = true
+        return meta
+    }
+
+    /** C17 `FluidCloudHook.zeroMetaColorSafely` (`:3494-3510`). */
+    private fun zeroMetaColorSafely(meta: Any?) {
+        if (meta == null) return
+        inInternalMetaCall.set(true)
+        try {
+            runCatching { Reflect.callMethod(meta, "setMetaColor", 0) }
+        } finally {
+            inInternalMetaCall.remove()
+        }
+    }
+
+    private fun setMetaGradientColors(meta: Any, colors: IntArray) {
+        inInternalMetaCall.set(true)
+        try {
+            runCatching {
+                Reflect.callMethod(meta, "setGradientColors", GradientDrawable.Orientation.TOP_BOTTOM, colors)
+            }
+        } finally {
+            inInternalMetaCall.remove()
+        }
+    }
+
+    private fun enterCustomRowHandler() {
+        customRowHandlerActiveCount.incrementAndGet()
+        customRowHandlerDepth.set((customRowHandlerDepth.get() ?: 0) + 1)
+    }
+
+    private fun exitCustomRowHandler() {
+        val next = customRowHandlerActiveCount.decrementAndGet()
+        if (next < 0) customRowHandlerActiveCount.compareAndSet(next, 0)
+        val depth = customRowHandlerDepth.get() ?: 0
+        if (depth <= 1) customRowHandlerDepth.remove()
+        else customRowHandlerDepth.set(depth - 1)
+    }
+
+    /** C17 `FluidCloudHook.fromCardHandler` (`:4361-4367`). */
+    private fun fromCardHandler(meta: Any?): Boolean {
+        val depth = customRowHandlerDepth.get() ?: 0
+        if ((customRowHandlerActiveCount.get() > 0 && depth > 0) ||
+            inCustomMaskSync.get() == true ||
+            inMaskRestore.get() == true
+        ) {
+            return true
+        }
+        return anyMetaRowMapped && meta != null && metaDrawableToRow[meta] != null
     }
 
     private fun rememberManager(manager: Any) {

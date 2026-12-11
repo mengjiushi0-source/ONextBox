@@ -33,6 +33,7 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
      * @param opacity 0..1, already divided by 100
      * @param aodProgress 0..1 AOD reveal progress (0 in the non-AOD case, which is the common path)
      * @param modified whether the knob actually changes the recipe; `false` keeps the native alpha (0xAE)
+     * @param stripLockscreenMask whether `placeHolderColor` should be zeroed (`FluidCloudHook.java:4427-4432`)
      */
     fun buildMix(
         loader: ClassLoader,
@@ -40,6 +41,7 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
         opacity: Float,
         aodProgress: Float,
         modified: Boolean = true,
+        stripLockscreenMask: Boolean = true,
     ): Any? {
         val colors = computeFgColors(opacity, aodProgress, modified, custom = true, fcColorEnabled = false, fcColor = 0)
         val c0 = colors[0]
@@ -48,18 +50,20 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
         val isMulti = originalMix != null && originalMix.javaClass.name.contains("Multi")
         var mirrorScale = 1.0f
         var alphaWithBlurAmount = false
+        var placeHolderColor = 0
         if (isMulti) {
             (readField(originalMix, "mirrorScale") as? Float)?.let { mirrorScale = it }
             alphaWithBlurAmount = (readField(originalMix, "alphaWithBlurAmount") as? Boolean) ?: false
-            // placeHolderColor is only read when !isFcMatchCard(); the shipped default is match-card,
-            // so it stays 0 exactly like the reference module's default path.
+            if (!stripLockscreenMask) {
+                placeHolderColor = (readField(originalMix, "placeHolderColor") as? Int) ?: 0
+            }
         }
 
         var hash = ((c0 * 31 + c1) * 31 + 2) * 31 + (if (isMulti) 1 else 0)
         if (isMulti) {
             hash = hash * 31 + java.lang.Float.floatToIntBits(mirrorScale)
             hash = hash * 31 + (if (alphaWithBlurAmount) 1 else 0)
-            hash = hash * 31 + 0
+            hash = hash * 31 + placeHolderColor
         }
 
         synchronized(lock) {
@@ -68,7 +72,7 @@ internal class FluidCloudMixBuilder(private val diagnose: (String, Throwable) ->
             val shaderMain = ctor.shader.newInstance(1, c0, 2, c1)
             val shaderZero = ctor.shader.newInstance(0, 0, 0, 0)
             val mix = if (isMulti && ctor.multi != null) {
-                ctor.multi.newInstance(shaderMain, shaderZero, mirrorScale, alphaWithBlurAmount, 0)
+                ctor.multi.newInstance(shaderMain, shaderZero, mirrorScale, alphaWithBlurAmount, placeHolderColor)
             } else {
                 ctor.single.newInstance(shaderMain)
             }

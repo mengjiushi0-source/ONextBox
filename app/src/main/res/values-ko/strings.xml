@@ -2609,6 +2609,8 @@
     <string name="fluid_appearance_highlight_summary">잠금 화면 알림 테두리 하이라이트가 현재 음악 표지 색을 따릅니다</string>
     <string name="fluid_appearance_remove_island_mask_title">상단 확장 카드 어두운 마스크 제거</string>
     <string name="fluid_appearance_remove_island_mask_summary">상단 확장 플루이드 클라우드 카드의 어두운 그라데이션 및 불투명 배경을 제거합니다</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_title">잠금 화면 카드 어두운 마스크 제거</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_summary">잠금 화면 플루이드 클라우드 카드의 어두운 그라데이션 마스크를 제거하여 불투명도 조절이 완전히 적용되도록 합니다</string>
     <string name="fluid_appearance_percent_group">불투명도와 흐림</string>
     <string name="fluid_appearance_opacity_island_title">상단 확장 카드 불투명도</string>
     <string name="fluid_appearance_opacity_lockscreen_title">잠금 화면 플루이드 클라우드 불투명도</string>

@@ -24,6 +24,9 @@ internal object FluidCloudAppearanceRules {
     /** C17 `ConfigStore.java:835-836` defaults `fc_remove_island_mask` to `true`. */
     const val DEF_REMOVE_ISLAND_MASK = true
 
+    /** C17 `ConfigStore.java:60,834-836` defaults `fc_match_card` (remove lockscreen mask) to `true`. */
+    const val DEF_REMOVE_LOCKSCREEN_MASK = true
+
     const val MIN_BLUR = 0
     const val MAX_BLUR = 300
     const val DEF_BLUR = 100
@@ -63,6 +66,10 @@ internal object FluidCloudAppearanceRules {
     /** C17 `ConfigStore.isFcIslandStockAppearance` (`:1574-1577`) subset for opacity + mask. */
     fun isIslandStockAppearance(opacityPercent: Int, removeIslandMask: Boolean): Boolean =
         isIdentityOpacity(opacityPercent) && !removeIslandMask
+
+    /** C17 `ConfigStore.isFcLockNonColorModifiedInternal` (`:1560-1562`) subset for opacity + lock mask. */
+    fun isLockscreenStockAppearance(opacityPercent: Int, removeLockscreenMask: Boolean): Boolean =
+        isIdentityOpacity(opacityPercent) && !removeLockscreenMask
 
     /** C17 1.1.4 `DynamicIslandHook.shouldStripTopCardContentBg` (`:6157-6162`). */
     fun shouldStripTopCardContentBg(
@@ -281,6 +288,16 @@ internal object FluidCloudAppearanceRules {
     fun isTransparentBackgroundLayer(color: Int): Boolean = alphaOf(color) == 0
 
     /** Per-row state key so an unchanged knob never re-runs the reflective comparison. */
-    fun lockStateKey(opacityPercent: Int, aodProgress: Float): Int =
-        (clampOpacity(opacityPercent) shl 9) or Math.round(clamp01(aodProgress) * 255f)
+    fun lockStateKey(
+        opacityPercent: Int,
+        aodProgress: Float,
+        removeLockscreenMask: Boolean = DEF_REMOVE_LOCKSCREEN_MASK,
+    ): Int =
+        (if (removeLockscreenMask) 1 shl 17 else 0) or
+            (clampOpacity(opacityPercent) shl 9) or
+            Math.round(clamp01(aodProgress) * 255f)
+
+    /** Per-row mask sync key so repeated draw passes skip redundant MetaBall writes. */
+    fun lockMaskKey(active: Boolean, onLockscreen: Boolean, removeLockscreenMask: Boolean): Int =
+        (if (active) 4 else 0) or (if (onLockscreen) 2 else 0) or (if (removeLockscreenMask) 1 else 0)
 }

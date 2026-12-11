@@ -121,9 +121,25 @@ class FluidCloudAppearanceRulesTest {
         val flat = FluidCloudAppearanceRules.lockStateKey(100, 0f)
         val dim = FluidCloudAppearanceRules.lockStateKey(50, 0f)
         val aod = FluidCloudAppearanceRules.lockStateKey(100, 1f)
+        val unmasked = FluidCloudAppearanceRules.lockStateKey(100, 0f, removeLockscreenMask = false)
         assertTrue(flat != dim)
         assertTrue(flat != aod)
+        assertTrue(flat != unmasked)
         // The same inputs must produce the same key so the per-row cache can short-circuit.
         assertEquals(flat, FluidCloudAppearanceRules.lockStateKey(100, 0f))
+    }
+
+    @Test
+    fun lockscreenMaskDefaultsAndStockGateMatchC17() {
+        assertTrue(FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK)
+        assertTrue(FluidCloudAppearanceRules.isLockscreenStockAppearance(100, removeLockscreenMask = false))
+        assertFalse(FluidCloudAppearanceRules.isLockscreenStockAppearance(100, removeLockscreenMask = true))
+        assertFalse(FluidCloudAppearanceRules.isLockscreenStockAppearance(40, removeLockscreenMask = false))
+
+        val stripped = FluidCloudAppearanceRules.lockMaskKey(active = true, onLockscreen = true, removeLockscreenMask = true)
+        val shade = FluidCloudAppearanceRules.lockMaskKey(active = true, onLockscreen = false, removeLockscreenMask = true)
+        val kept = FluidCloudAppearanceRules.lockMaskKey(active = true, onLockscreen = true, removeLockscreenMask = false)
+        val disabled = FluidCloudAppearanceRules.lockMaskKey(active = false, onLockscreen = true, removeLockscreenMask = true)
+        assertEquals(4, setOf(stripped, shade, kept, disabled).size)
     }
 }

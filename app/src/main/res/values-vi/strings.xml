@@ -2607,6 +2607,8 @@
     <string name="fluid_appearance_highlight_summary">Nhuộm viền thông báo màn hình khóa theo màu bìa nhạc hiện tại</string>
     <string name="fluid_appearance_remove_island_mask_title">Xóa lớp phủ tối thẻ mở rộng phía trên</string>
     <string name="fluid_appearance_remove_island_mask_summary">Gỡ lớp gradient tối và nền nội dung mờ đục trên thẻ Fluid Cloud mở rộng</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_title">Xóa lớp phủ tối thẻ màn hình khóa</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_summary">Gỡ lớp phủ gradient tối trên thẻ Fluid Cloud màn hình khóa để điều chỉnh độ mờ phát huy đầy đủ</string>
     <string name="fluid_appearance_percent_group">Độ mờ và làm mờ</string>
     <string name="fluid_appearance_opacity_island_title">Độ mờ thẻ mở rộng phía trên</string>
     <string name="fluid_appearance_opacity_lockscreen_title">Độ mờ Fluid Cloud màn hình khóa</string>

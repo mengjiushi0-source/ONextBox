@@ -2609,6 +2609,8 @@
     <string name="fluid_appearance_highlight_summary">ロック画面通知の枠のハイライトを現在の音楽カバーの色に合わせます</string>
     <string name="fluid_appearance_remove_island_mask_title">上部展開カードの暗色マスクを除去</string>
     <string name="fluid_appearance_remove_island_mask_summary">上部展開フルードクラウドカードの暗色グラデーションと不透明な背景を除去します</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_title">ロック画面カードの暗色マスクを除去</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_summary">ロック画面フルードクラウドカードの暗色グラデーションマスクを除去し、不透明度調整を完全に反映します</string>
     <string name="fluid_appearance_percent_group">不透明度とぼかし</string>
     <string name="fluid_appearance_opacity_island_title">上部展開カードの不透明度</string>
     <string name="fluid_appearance_opacity_lockscreen_title">ロック画面のフルードクラウドの不透明度</string>

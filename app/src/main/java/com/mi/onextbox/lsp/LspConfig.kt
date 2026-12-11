@@ -185,6 +185,11 @@ object LspConfig {
     private const val PERSIST_PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK = "persist.sys.$PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK"
     private const val SETTINGS_FLUID_CLOUD_REMOVE_ISLAND_MASK = "oost_$KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK"
 
+    internal const val KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "systemui_fluid_cloud_remove_lockscreen_mask"
+    private const val PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "oost.$KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK"
+    private const val PERSIST_PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "persist.sys.$PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK"
+    private const val SETTINGS_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK = "oost_$KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK"
+
     internal const val KEY_FLUID_CLOUD_OPACITY_ISLAND = "systemui_fluid_cloud_opacity_island"
     internal const val KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN = "systemui_fluid_cloud_opacity_lockscreen"
     internal const val KEY_FLUID_CLOUD_OPACITY_IMMERSIVE = "systemui_fluid_cloud_opacity_immersive"
@@ -234,6 +239,26 @@ object LspConfig {
         PERSIST_PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK, PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK,
         SETTINGS_FLUID_CLOUD_REMOVE_ISLAND_MASK, KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK,
         FluidCloudAppearanceRules.DEF_REMOVE_ISLAND_MASK,
+    )
+
+    fun isFluidCloudRemoveLockscreenMask(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context,
+            KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
+            FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK,
+        )
+
+    fun setFluidCloudRemoveLockscreenMask(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK),
+            SETTINGS_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
+        )
+
+    fun isFluidCloudRemoveLockscreenMaskXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, PROP_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
+        SETTINGS_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK, KEY_FLUID_CLOUD_REMOVE_LOCKSCREEN_MASK,
+        FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK,
     )
 
     fun fluidCloudOpacityIsland(context: Context): Int =

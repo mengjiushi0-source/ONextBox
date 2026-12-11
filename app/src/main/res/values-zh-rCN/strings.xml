@@ -324,6 +324,8 @@
     <string name="fluid_appearance_highlight_summary">锁屏通知边框高光跟随当前音乐封面变色</string>
     <string name="fluid_appearance_remove_island_mask_title">去除顶部展开卡片遮罩</string>
     <string name="fluid_appearance_remove_island_mask_summary">移除顶部展开流体云卡片叠加的黑色遮罩与不透明深色内容底</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_title">去除锁屏流体云遮罩</string>
+    <string name="fluid_appearance_remove_lockscreen_mask_summary">移除锁屏流体云卡片叠加的深色渐变遮罩，让不透明度调节完整生效</string>
     <string name="fluid_appearance_percent_group">不透明度与模糊</string>
     <string name="fluid_appearance_opacity_island_title">顶部展开卡片不透明度</string>
     <string name="fluid_appearance_opacity_lockscreen_title">锁屏流体云不透明度</string>
