@@ -108,6 +108,12 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("FluidCloudMaterialHooker.hook") { FluidCloudMaterialHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudAppearanceHooker.hook") { fluidCloudAppearanceHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("FluidCloudIslandHooker.hook") { fluidCloudIslandHooker.hook(classLoader) }
+        RuntimeDiagnostics.measure("FluidCloudFingerprintHooker.hook") {
+            FluidCloudFingerprintHooker.hook(classLoader)
+        }
+        RuntimeDiagnostics.measure("FluidCloudFingerprintHideHooker.hook") {
+            FluidCloudFingerprintHideHooker.hook(classLoader)
+        }
         RuntimeDiagnostics.measure("PermanentClockSecondsHooker.hookSystemUi") { PermanentClockSecondsHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("ClockPeriodHooker.hook") { ClockPeriodHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("ClockTabularDigitsHooker.hook") { ClockTabularDigitsHooker.hook(classLoader) }

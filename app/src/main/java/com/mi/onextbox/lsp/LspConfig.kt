@@ -200,6 +200,59 @@ object LspConfig {
     internal const val KEY_FLUID_CLOUD_OPACITY_IMMERSIVE = "systemui_fluid_cloud_opacity_immersive"
     internal const val KEY_FLUID_CLOUD_BLUR_PERCENT = "systemui_fluid_cloud_blur_percent"
 
+    /**
+     * C17 `KEY_IMMERSIVE_FP` / `immersive_fp` (`ConfigStore.java:29,1241`): keep the under-display
+     * fingerprint visible and touchable while the immersive music card is expanded.
+     */
+    internal const val KEY_FLUID_CLOUD_IMMERSIVE_FP = "systemui_fluid_cloud_immersive_fp"
+    private const val PROP_FLUID_CLOUD_IMMERSIVE_FP = "oost.$KEY_FLUID_CLOUD_IMMERSIVE_FP"
+    private const val PERSIST_PROP_FLUID_CLOUD_IMMERSIVE_FP = "persist.sys.$PROP_FLUID_CLOUD_IMMERSIVE_FP"
+    private const val SETTINGS_FLUID_CLOUD_IMMERSIVE_FP = "oost_$KEY_FLUID_CLOUD_IMMERSIVE_FP"
+
+    fun isFluidCloudImmersiveFpEnabled(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context, KEY_FLUID_CLOUD_IMMERSIVE_FP,
+            FluidCloudAppearanceRules.DEF_IMMERSIVE_FP,
+        )
+
+    fun setFluidCloudImmersiveFpEnabled(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_IMMERSIVE_FP, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_IMMERSIVE_FP, PROP_FLUID_CLOUD_IMMERSIVE_FP),
+            SETTINGS_FLUID_CLOUD_IMMERSIVE_FP,
+        )
+
+    fun isFluidCloudImmersiveFpEnabledXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_IMMERSIVE_FP, PROP_FLUID_CLOUD_IMMERSIVE_FP,
+        SETTINGS_FLUID_CLOUD_IMMERSIVE_FP, KEY_FLUID_CLOUD_IMMERSIVE_FP,
+        FluidCloudAppearanceRules.DEF_IMMERSIVE_FP,
+    )
+
+    /** C17 `KEY_HIDE_FP_ON_CAPSULE` / `hideFpOnCapsule` (`ConfigStore.java:208,753`). */
+    internal const val KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE = "systemui_fluid_cloud_hide_fp_on_capsule"
+    private const val PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE = "oost.$KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE"
+    private const val PERSIST_PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE = "persist.sys.$PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE"
+    private const val SETTINGS_FLUID_CLOUD_HIDE_FP_ON_CAPSULE = "oost_$KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE"
+
+    fun isFluidCloudHideFpOnCapsule(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context, KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE,
+            FluidCloudAppearanceRules.DEF_HIDE_FP_ON_CAPSULE,
+        )
+
+    fun setFluidCloudHideFpOnCapsule(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE, PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE),
+            SETTINGS_FLUID_CLOUD_HIDE_FP_ON_CAPSULE,
+        )
+
+    fun isFluidCloudHideFpOnCapsuleXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE, PROP_FLUID_CLOUD_HIDE_FP_ON_CAPSULE,
+        SETTINGS_FLUID_CLOUD_HIDE_FP_ON_CAPSULE, KEY_FLUID_CLOUD_HIDE_FP_ON_CAPSULE,
+        FluidCloudAppearanceRules.DEF_HIDE_FP_ON_CAPSULE,
+    )
+
     fun isFluidCloudAppearanceTuningEnabled(context: Context): Boolean =
         LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_APPEARANCE_TUNING, false)
 
