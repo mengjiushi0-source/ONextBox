@@ -42,6 +42,8 @@ internal fun FluidCloudAppearanceSection() {
     var lockscreen by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityLockscreen(context)) }
     var immersive by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityImmersive(context)) }
     var blur by remember(context) { mutableIntStateOf(LspConfig.fluidCloudBlurPercent(context)) }
+    var immersiveFp by remember(context) { mutableStateOf(LspConfig.isFluidCloudImmersiveFpEnabled(context)) }
+    var hideFpOnCapsule by remember(context) { mutableStateOf(LspConfig.isFluidCloudHideFpOnCapsule(context)) }
     var applying by remember { mutableStateOf(false) }
 
     val saveFailed = { Toast.makeText(context, R.string.fluid_appearance_save_failed, Toast.LENGTH_LONG).show() }
@@ -68,6 +70,8 @@ internal fun FluidCloudAppearanceSection() {
                 lockscreen = LspConfig.fluidCloudOpacityLockscreen(context)
                 immersive = LspConfig.fluidCloudOpacityImmersive(context)
                 blur = LspConfig.fluidCloudBlurPercent(context)
+                immersiveFp = LspConfig.isFluidCloudImmersiveFpEnabled(context)
+                hideFpOnCapsule = LspConfig.isFluidCloudHideFpOnCapsule(context)
                 applying = false
             }
         }
@@ -131,12 +135,37 @@ internal fun FluidCloudAppearanceSection() {
         )
     }
 
+    SettingsSection(title = stringResource(R.string.fluid_appearance_fingerprint_group))
+    SettingsGroup {
+        SettingsToggleRow(
+            title = stringResource(R.string.fluid_appearance_immersive_fp_title),
+            summary = stringResource(R.string.fluid_appearance_immersive_fp_summary),
+            checked = immersiveFp,
+            interactionEnabled = !applying,
+            onCheckedChange = { checked ->
+                immersiveFp = checked
+                save { LspConfig.setFluidCloudImmersiveFpEnabled(context, checked) }
+            },
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.fluid_appearance_hide_fp_on_capsule_title),
+            summary = stringResource(R.string.fluid_appearance_hide_fp_on_capsule_summary),
+            checked = hideFpOnCapsule,
+            interactionEnabled = !applying,
+            onCheckedChange = { checked ->
+                hideFpOnCapsule = checked
+                save { LspConfig.setFluidCloudHideFpOnCapsule(context, checked) }
+            },
+        )
+    }
+
     if (!tuning) return
 
     SettingsSection(title = stringResource(R.string.fluid_appearance_percent_group))
     SettingsGroup {
         PercentRow(
             title = stringResource(R.string.fluid_appearance_opacity_island_title),
+            hint = stringResource(R.string.fluid_appearance_opacity_hint),
             value = island,
             range = FluidCloudAppearanceRules.MIN_OPACITY..FluidCloudAppearanceRules.MAX_OPACITY,
             enabled = !applying,
@@ -144,6 +173,7 @@ internal fun FluidCloudAppearanceSection() {
         )
         PercentRow(
             title = stringResource(R.string.fluid_appearance_opacity_lockscreen_title),
+            hint = stringResource(R.string.fluid_appearance_opacity_hint),
             value = lockscreen,
             range = FluidCloudAppearanceRules.MIN_OPACITY..FluidCloudAppearanceRules.MAX_OPACITY,
             enabled = !applying,
@@ -151,13 +181,19 @@ internal fun FluidCloudAppearanceSection() {
         )
         PercentRow(
             title = stringResource(R.string.fluid_appearance_opacity_immersive_title),
+            hint = stringResource(R.string.fluid_appearance_immersive_opacity_hint),
             value = immersive,
             range = FluidCloudAppearanceRules.MIN_OPACITY..FluidCloudAppearanceRules.MAX_OPACITY,
             enabled = !applying,
             onChange = { next -> immersive = next; save { LspConfig.setFluidCloudOpacityImmersive(context, next) } },
         )
+    }
+
+    SettingsSection(title = stringResource(R.string.fluid_appearance_blur_group))
+    SettingsGroup {
         PercentRow(
             title = stringResource(R.string.fluid_appearance_blur_title),
+            hint = stringResource(R.string.fluid_appearance_blur_hint),
             value = blur,
             range = FluidCloudAppearanceRules.MIN_BLUR..FluidCloudAppearanceRules.MAX_BLUR,
             enabled = !applying,
@@ -176,6 +212,7 @@ internal fun FluidCloudAppearanceSection() {
 @Composable
 private fun PercentRow(
     title: String,
+    hint: String? = null,
     value: Int,
     range: IntRange,
     enabled: Boolean,
@@ -186,6 +223,7 @@ private fun PercentRow(
         value = draft.toFloat(),
         onValueChange = { draft = it.toInt() },
         title = title,
+        summary = hint,
         valueText = "$draft%",
         enabled = enabled,
         valueRange = range.first.toFloat()..range.last.toFloat(),
