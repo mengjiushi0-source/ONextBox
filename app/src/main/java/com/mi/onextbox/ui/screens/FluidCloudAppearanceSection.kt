@@ -35,6 +35,7 @@ internal fun FluidCloudAppearanceSection() {
 
     var tuning by remember(context) { mutableStateOf(LspConfig.isFluidCloudAppearanceTuningEnabled(context)) }
     var highlight by remember(context) { mutableStateOf(LspConfig.isFluidCloudHighlightFollowsMedia(context)) }
+    var removeIslandMask by remember(context) { mutableStateOf(LspConfig.isFluidCloudRemoveIslandMask(context)) }
     var island by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityIsland(context)) }
     var lockscreen by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityLockscreen(context)) }
     var immersive by remember(context) { mutableIntStateOf(LspConfig.fluidCloudOpacityImmersive(context)) }
@@ -58,6 +59,7 @@ internal fun FluidCloudAppearanceSection() {
                 // Re-read so the UI never keeps a value the store rejected.
                 tuning = LspConfig.isFluidCloudAppearanceTuningEnabled(context)
                 highlight = LspConfig.isFluidCloudHighlightFollowsMedia(context)
+                removeIslandMask = LspConfig.isFluidCloudRemoveIslandMask(context)
                 island = LspConfig.fluidCloudOpacityIsland(context)
                 lockscreen = LspConfig.fluidCloudOpacityLockscreen(context)
                 immersive = LspConfig.fluidCloudOpacityImmersive(context)
@@ -88,6 +90,17 @@ internal fun FluidCloudAppearanceSection() {
             onCheckedChange = { checked ->
                 highlight = checked
                 save { LspConfig.setFluidCloudHighlightFollowsMedia(context, checked) }
+            },
+        )
+        SettingsToggleRow(
+            title = stringResource(R.string.fluid_appearance_remove_island_mask_title),
+            summary = stringResource(R.string.fluid_appearance_remove_island_mask_summary),
+            checked = removeIslandMask,
+            enabled = tuning,
+            interactionEnabled = tuning && !applying,
+            onCheckedChange = { checked ->
+                removeIslandMask = checked
+                save { LspConfig.setFluidCloudRemoveIslandMask(context, checked) }
             },
         )
     }

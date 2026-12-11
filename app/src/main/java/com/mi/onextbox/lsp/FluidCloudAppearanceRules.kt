@@ -21,6 +21,9 @@ internal object FluidCloudAppearanceRules {
     /** The expanded island card is intentionally more translucent than a lock screen row. */
     const val DEF_OPACITY_ISLAND = 45
 
+    /** C17 `ConfigStore.java:835-836` defaults `fc_remove_island_mask` to `true`. */
+    const val DEF_REMOVE_ISLAND_MASK = true
+
     const val MIN_BLUR = 0
     const val MAX_BLUR = 300
     const val DEF_BLUR = 100
@@ -54,6 +57,17 @@ internal object FluidCloudAppearanceRules {
     /** True when neither knob would change anything for this surface. */
     fun isIdentityTuning(opacityPercent: Int, blurPercent: Int): Boolean =
         isIdentityOpacity(opacityPercent) && isIdentityBlur(blurPercent)
+
+    /** C17 `ConfigStore.isFcIslandStockAppearance` (`:1574-1577`) subset for opacity + mask. */
+    fun isIslandStockAppearance(opacityPercent: Int, removeIslandMask: Boolean): Boolean =
+        isIdentityOpacity(opacityPercent) && !removeIslandMask
+
+    /** C17 1.1.4 `DynamicIslandHook.shouldStripTopCardContentBg` (`:6157-6162`). */
+    fun shouldStripTopCardContentBg(
+        enabled: Boolean,
+        opacityPercent: Int,
+        removeIslandMask: Boolean,
+    ): Boolean = enabled && (!isIdentityOpacity(opacityPercent) || removeIslandMask)
 
     /**
      * Resolves which opacity tier a blur proxy belongs to.

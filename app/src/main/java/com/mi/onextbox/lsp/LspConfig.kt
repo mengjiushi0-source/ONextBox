@@ -180,6 +180,11 @@ object LspConfig {
     private const val PERSIST_PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA = "persist.sys.$PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA"
     private const val SETTINGS_FLUID_CLOUD_HIGHLIGHT_MEDIA = "oost_$KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA"
 
+    internal const val KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK = "systemui_fluid_cloud_remove_island_mask"
+    private const val PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK = "oost.$KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK"
+    private const val PERSIST_PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK = "persist.sys.$PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK"
+    private const val SETTINGS_FLUID_CLOUD_REMOVE_ISLAND_MASK = "oost_$KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK"
+
     internal const val KEY_FLUID_CLOUD_OPACITY_ISLAND = "systemui_fluid_cloud_opacity_island"
     internal const val KEY_FLUID_CLOUD_OPACITY_LOCKSCREEN = "systemui_fluid_cloud_opacity_lockscreen"
     internal const val KEY_FLUID_CLOUD_OPACITY_IMMERSIVE = "systemui_fluid_cloud_opacity_immersive"
@@ -209,6 +214,26 @@ object LspConfig {
     fun isFluidCloudHighlightFollowsMediaXposed(): Boolean = readXposedBoolean(
         PERSIST_PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA, PROP_FLUID_CLOUD_HIGHLIGHT_MEDIA,
         SETTINGS_FLUID_CLOUD_HIGHLIGHT_MEDIA, KEY_FLUID_CLOUD_HIGHLIGHT_MEDIA, false,
+    )
+
+    fun isFluidCloudRemoveIslandMask(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context,
+            KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK,
+            FluidCloudAppearanceRules.DEF_REMOVE_ISLAND_MASK,
+        )
+
+    fun setFluidCloudRemoveIslandMask(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK, PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK),
+            SETTINGS_FLUID_CLOUD_REMOVE_ISLAND_MASK,
+        )
+
+    fun isFluidCloudRemoveIslandMaskXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK, PROP_FLUID_CLOUD_REMOVE_ISLAND_MASK,
+        SETTINGS_FLUID_CLOUD_REMOVE_ISLAND_MASK, KEY_FLUID_CLOUD_REMOVE_ISLAND_MASK,
+        FluidCloudAppearanceRules.DEF_REMOVE_ISLAND_MASK,
     )
 
     fun fluidCloudOpacityIsland(context: Context): Int =

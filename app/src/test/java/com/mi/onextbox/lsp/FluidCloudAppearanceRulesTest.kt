@@ -12,10 +12,18 @@ class FluidCloudAppearanceRulesTest {
     @Test
     fun islandDefaultsAndClampingMatchC17() {
         assertEquals(45, FluidCloudAppearanceRules.defaultOpacity(Surface.ISLAND))
+        assertTrue(FluidCloudAppearanceRules.DEF_REMOVE_ISLAND_MASK)
         assertEquals(0, FluidCloudAppearanceRules.clampOpacity(-10))
         assertEquals(100, FluidCloudAppearanceRules.clampOpacity(150))
         assertTrue(FluidCloudAppearanceRules.isIdentityOpacity(100))
         assertFalse(FluidCloudAppearanceRules.isIdentityOpacity(45))
+        assertTrue(FluidCloudAppearanceRules.isIslandStockAppearance(100, false))
+        assertFalse(FluidCloudAppearanceRules.isIslandStockAppearance(100, true))
+        assertFalse(FluidCloudAppearanceRules.isIslandStockAppearance(45, false))
+        assertFalse(FluidCloudAppearanceRules.shouldStripTopCardContentBg(false, 30, true))
+        assertFalse(FluidCloudAppearanceRules.shouldStripTopCardContentBg(true, 100, false))
+        assertTrue(FluidCloudAppearanceRules.shouldStripTopCardContentBg(true, 100, true))
+        assertTrue(FluidCloudAppearanceRules.shouldStripTopCardContentBg(true, 30, false))
     }
 
     @Test

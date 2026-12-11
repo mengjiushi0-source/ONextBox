@@ -27,6 +27,7 @@ internal object SystemUiHookDispatcher {
             isEnabled = LspConfig::isFluidCloudAppearanceTuningEnabledXposed,
             islandOpacity = { LspConfig.fluidCloudOpacityXposed(FluidCloudAppearanceRules.Surface.ISLAND) },
             blurPercent = LspConfig::fluidCloudBlurPercentXposed,
+            removeIslandMask = LspConfig::isFluidCloudRemoveIslandMaskXposed,
             logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },
             diagnose = { message, error -> HookLog.w("ONextBox-FluidTuning", message, error) },
         )
