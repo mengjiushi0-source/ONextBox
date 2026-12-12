@@ -26,7 +26,6 @@ internal object FluidCloudCapsulePositionHooker {
     private const val CLS_STYLE_CTRL = "com.oplus.systemui.keyguard.clockstyle.OplusKeyguardStyleBaseUIControllerImpl"
     private const val CLS_INTERACTOR = "com.oplus.systemui.notification.lockscreen.OplusNotificationCapsuleInteractorImpl"
     private const val CLS_CAPSULE_CONFIG = "com.oplus.systemui.notification.lockscreen.config.CapsuleConfig"
-    private const val CLS_FP_UTILS = "com.oplus.systemi.biometrics.finger.KeyguardFingerprintUtils"
     private const val CLS_FP_UTILS_REAL = "com.oplus.systemui.biometrics.finger.KeyguardFingerprintUtils"
 
     /** C17 `CapsulePositionHook.RAISE_OFFSET`. */
@@ -99,9 +98,7 @@ internal object FluidCloudCapsulePositionHooker {
         var marginMethod = getIconMarginBottom
         var sizeMethod = getPressedIconSize
         if (fp == null || marginMethod == null || sizeMethod == null) {
-            val utils = ModernReflect.findClassIfExists(CLS_FP_UTILS_REAL, loader)
-                ?: ModernReflect.findClassIfExists(CLS_FP_UTILS, loader)
-                ?: return -1
+            val utils = ModernReflect.findClassIfExists(CLS_FP_UTILS_REAL, loader) ?: return -1
             val instance = utils.getField("INSTANCE").get(null)
             marginMethod = utils.getMethod("getIconMarginBottom")
             sizeMethod = utils.getMethod("getPressedIconSize")
@@ -125,7 +122,6 @@ internal object FluidCloudCapsulePositionHooker {
         val item = (itemMethod!!.invoke(cfg) as Number).toInt()
 
         if (margin <= 0 || pressed <= 0 || item <= 0) return -1
-        val fpCenter = margin - pressed / 2
-        return (fpCenter - item / 2) + RAISE_OFFSET + userOffset
+        return FluidCloudCapsuleRules.targetMargin(margin, pressed, item, userOffset) ?: -1
     }
 }
