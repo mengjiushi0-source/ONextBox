@@ -104,7 +104,7 @@ internal object FluidCloudFingerprintHideHooker {
             }
         }
         listOf("updateFpIconAlphaRunnable", "onFpTouch").forEachIndexed { index, name ->
-            val method = findMethod(cls, name, if (name == "onFpTouch") arrayOf(Boolean::class.javaPrimitiveType) else emptyArray())
+            val method = findMethod(cls, name, if (name == "onFpTouch") arrayOf<Class<*>>(Boolean::class.javaPrimitiveType!!) else emptyArray())
                 ?: return@forEachIndexed
             ModernHookRegistry.installFast("$TAG:fpfade:$name:$index", method, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
@@ -136,7 +136,7 @@ internal object FluidCloudFingerprintHideHooker {
     /** FpIconOverlapFadeHook.hookFpIcon (:146-168). */
     private fun hookFpIcon(loader: ClassLoader): Boolean {
         val cls = ModernReflect.findClassIfExists(CLS_FP_ICON, loader) ?: return false
-        val method = findMethod(cls, "setVisibility", arrayOf(Integer.TYPE)) ?: return false
+        val method = findMethod(cls, "setVisibility", arrayOf<Class<*>>(Int::class.javaPrimitiveType!!)) ?: return false
         ModernHookRegistry.installFast("$TAG:fpfade:fpIconVisibility", method, XposedInterface.Hooker { chain ->
             val result = chain.proceed()
             if (uiMech == null) {
@@ -152,7 +152,7 @@ internal object FluidCloudFingerprintHideHooker {
     private fun hookCapsuleContainer(loader: ClassLoader): Boolean {
         val cls = ModernReflect.findClassIfExists(CLS_CAPSULE_CONTAINER, loader) ?: return false
         var hooked = 0
-        listOf("setShowing" to arrayOf(Boolean::class.javaPrimitiveType), "setVisibility" to arrayOf(Integer.TYPE))
+        listOf("setShowing" to arrayOf<Class<*>>(Boolean::class.javaPrimitiveType!!), "setVisibility" to arrayOf<Class<*>>(Int::class.javaPrimitiveType!!))
             .forEach { (name, types) ->
                 val method = findMethod(cls, name, types) ?: return@forEach
                 ModernHookRegistry.installFast("$TAG:fpfade:capsule:$name", method, XposedInterface.Hooker { chain ->
@@ -299,16 +299,16 @@ internal object FluidCloudFingerprintHideHooker {
             pressed.getLocationOnScreen(loc)
             return intArrayOf(loc[1], pressed.height + loc[1])
         }
-        runCatching {
-            val utils = ModernReflect.findClassIfExists(CLS_FP_UTILS, classLoader) ?: return@runCatching
+        val computed = runCatching {
+            val utils = ModernReflect.findClassIfExists(CLS_FP_UTILS, classLoader) ?: return@runCatching null
             val instance = utils.getField("INSTANCE").get(null)
             val marginBottom = (utils.getMethod("getIconMarginBottom").invoke(instance) as Number).toInt()
             val pressedSize = (utils.getMethod("getPressedIconSize").invoke(instance) as Number).toInt()
             val center = view.resources.displayMetrics.heightPixels - marginBottom
             val half = max(87, pressedSize / 2)
-            return@runCatching intArrayOf(center - half, center + half)
-        }
-        return intArrayOf(0, 0)
+            intArrayOf(center - half, center + half)
+        }.getOrNull()
+        return computed ?: intArrayOf(0, 0)
     }
 
     /** FpIconOverlapFadeHook.resolveCapsuleVerticalBounds (:396-409). */
@@ -329,11 +329,12 @@ internal object FluidCloudFingerprintHideHooker {
 
     /** FpIconOverlapFadeHook.readItemHeight (:411-428). */
     private fun readItemHeight(view: View): Int {
-        runCatching {
-            val config = ModernReflect.findClassIfExists(CLS_CAPSULE_CONFIG, classLoader) ?: return@runCatching
+        val fromConfig = runCatching {
+            val config = ModernReflect.findClassIfExists(CLS_CAPSULE_CONFIG, classLoader) ?: return@runCatching null
             val value = config.getMethod("getItemHeight").invoke(config.getField("INSTANCE").get(null)) as Number
-            if (value.toInt() > 0) return@runCatching value.toInt()
-        }
+            value.toInt().takeIf { it > 0 }
+        }.getOrNull()
+        if (fromConfig != null) return fromConfig
         return if (view.height > 0) view.height else 120
     }
 

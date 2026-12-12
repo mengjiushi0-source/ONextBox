@@ -33,6 +33,9 @@ internal object FluidCloudFingerprintHooker {
     private const val CLS_IMMERSIVE_TOUCH = "com.oplus.systemui.notification.lockscreen.immersive.OplusImmersiveTouchHandler"
     private const val CLS_UPDATE_ALPHA_RUNNABLE = "com.oplus.systemui.biometrics.finger.udfps.OnScreenFingerprintUiMech\$updateFpIconAlpha\$1"
 
+    private val INT: Class<*> = Int::class.javaPrimitiveType!!
+    private val BOOLEAN: Class<*> = Boolean::class.javaPrimitiveType!!
+
     private val ignoringFpTouch: MutableMap<Any, Boolean> =
         Collections.synchronizedMap(WeakHashMap<Any, Boolean>())
 
@@ -78,10 +81,10 @@ internal object FluidCloudFingerprintHooker {
     private fun hookBioController(loader: ClassLoader): Boolean {
         val cls = ModernReflect.findClassIfExists(CLS_BIO_CTRL, loader) ?: return false
         isFpIconVisibleMethod = findMethod(cls, "isFpIconVisible")
-        isInFingerViewAreaMethod = findMethod(cls, "isInFingerViewArea", Integer.TYPE, Integer.TYPE)
+        isInFingerViewAreaMethod = findMethod(cls, "isInFingerViewArea", INT, INT)
         notes += "ctrl"
 
-        findMethod(cls, "setImmersed", Boolean.TYPE)?.let { method ->
+        findMethod(cls, "setImmersed", BOOLEAN)?.let { method ->
             ModernHookRegistry.installFast("$TAG:fp:setImmersed", method, XposedInterface.Hooker { chain ->
                 chain.thisObject?.let { bioAuthController = it }
                 chain.proceed()
@@ -176,7 +179,7 @@ internal object FluidCloudFingerprintHooker {
         val cls = ModernReflect.findClassIfExists(CLS_BIO_CTRL, loader) ?: return false
         var count = 0
         for (name in listOf("setPendingFpShow", "setPendingFpState")) {
-            val method = findMethod(cls, name, Boolean.TYPE) ?: continue
+            val method = findMethod(cls, name, BOOLEAN) ?: continue
             ModernHookRegistry.installFast("$TAG:fp:$name", method, XposedInterface.Hooker { chain ->
                 if (LspConfig.isFluidCloudImmersiveFpEnabledXposed() && chain.getArg(0) == true) {
                     chain.proceed(arrayOf<Any?>(false))
