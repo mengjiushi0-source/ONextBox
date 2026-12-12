@@ -2624,4 +2624,16 @@
     <string name="small_window_all_apps_summary">ベンダーの許可リストを迂回し、任意のアプリをフローティングウィンドウで開けるようにします。実験的機能のため一度に1つだけ有効にしてください</string>
     <string name="small_window_symbol_diagnostic">シンボル解決のみ（診断）</string>
     <string name="small_window_symbol_diagnostic_summary">解決したベンダーのクラスとメソッドをログに出力し、フックはインストールしません</string>
+    <string name="fluid_appearance_blur_group">背景のぼかし</string>
+    <string name="fluid_appearance_opacity_hint" formatted="false">0% 完全透明、100% 既定の背景色</string>
+    <string name="fluid_appearance_immersive_opacity_hint" formatted="false">0% 完全透明、100% システム既定</string>
+    <string name="fluid_appearance_blur_hint" formatted="false">100% がシステム既定、0% でぼかし無効、最大 300% で強調</string>
+    <string name="fluid_appearance_fingerprint_group">指紋認証</string>
+    <string name="fluid_appearance_immersive_fp_title">音楽ロック画面で指紋を表示</string>
+    <string name="fluid_appearance_immersive_fp_summary">音楽カードを展開しても画面内指紋アイコンを表示し、そのままロック解除できる</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">カプセルが重なったら指紋アイコンを隠す</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">ロック画面のカプセルが指紋を覆う間はアイコンをフェードアウトし、離れるとフェードイン</string>
+    <string name="fluid_appearance_aod_group">常時表示ディスプレイ</string>
+    <string name="fluid_appearance_aod_translucent_title">AOD 通知の半透明ガラス</string>
+    <string name="fluid_appearance_aod_translucent_summary">全画面 AOD で通知の黒背景を外し、メディアカードと同じ半透明表示にする</string>
 </resources>

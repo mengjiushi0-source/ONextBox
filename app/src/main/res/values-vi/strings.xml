@@ -2622,4 +2622,16 @@
     <string name="small_window_all_apps_summary">Bỏ qua danh sách cho phép của hãng để mọi ứng dụng có thể mở trong cửa sổ nổi. Tính năng thử nghiệm, chỉ nên bật từng mục</string>
     <string name="small_window_symbol_diagnostic">Chỉ phân giải ký hiệu (chẩn đoán)</string>
     <string name="small_window_symbol_diagnostic_summary">Ghi lớp và phương thức của hãng vào nhật ký mà không cài hook nào</string>
+    <string name="fluid_appearance_blur_group">Làm mờ nền</string>
+    <string name="fluid_appearance_opacity_hint" formatted="false">0% trong suốt hoàn toàn, 100% nền mặc định</string>
+    <string name="fluid_appearance_immersive_opacity_hint" formatted="false">0% trong suốt hoàn toàn, 100% mặc định hệ thống</string>
+    <string name="fluid_appearance_blur_hint" formatted="false">100% là mặc định hệ thống, 0% tắt làm mờ, tối đa 300% để tăng cường</string>
+    <string name="fluid_appearance_fingerprint_group">Vân tay</string>
+    <string name="fluid_appearance_immersive_fp_title">Hiện vân tay trên màn hình khóa nhạc</string>
+    <string name="fluid_appearance_immersive_fp_summary">Hiện biểu tượng vân tay dưới màn hình và vẫn mở khóa được khi thẻ nhạc mở rộng</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">Ẩn vân tay khi viên nang che lấp</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">Mờ dần biểu tượng vân tay khi viên nang màn hình khóa che lên và hiện lại khi viên nang rời đi</string>
+    <string name="fluid_appearance_aod_group">Màn hình luôn bật</string>
+    <string name="fluid_appearance_aod_translucent_title">Kính mờ thông báo AOD</string>
+    <string name="fluid_appearance_aod_translucent_summary">Bỏ nền đen của thông báo trong AOD toàn màn hình và chuyển sang hiệu ứng trong mờ như thẻ media</string>
 </resources>

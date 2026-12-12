@@ -2624,4 +2624,16 @@
     <string name="small_window_all_apps_summary">제조사 허용 목록을 우회해 모든 앱을 플로팅 창으로 열 수 있게 합니다. 실험적 기능이므로 한 번에 하나만 켜세요</string>
     <string name="small_window_symbol_diagnostic">심볼 확인만 (진단)</string>
     <string name="small_window_symbol_diagnostic_summary">확인된 제조사 클래스와 메서드를 로그에만 기록하고 훅은 설치하지 않습니다</string>
+    <string name="fluid_appearance_blur_group">배경 흐림</string>
+    <string name="fluid_appearance_opacity_hint" formatted="false">0% 완전 투명, 100% 기본 배경색</string>
+    <string name="fluid_appearance_immersive_opacity_hint" formatted="false">0% 완전 투명, 100% 시스템 기본값</string>
+    <string name="fluid_appearance_blur_hint" formatted="false">100% 시스템 기본, 0% 흐림 끔, 최대 300% 강화</string>
+    <string name="fluid_appearance_fingerprint_group">지문</string>
+    <string name="fluid_appearance_immersive_fp_title">음악 잠금 화면에 지문 표시</string>
+    <string name="fluid_appearance_immersive_fp_summary">음악 카드를 펼쳐도 화면 내 지문 아이콘을 표시하고 정상적으로 잠금 해제</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">캡슐이 겹치면 지문 아이콘 숨기기</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">잠금 화면 캡슐이 지문을 가리는 동안 아이콘을 흐리게 하고, 벗어나면 다시 표시</string>
+    <string name="fluid_appearance_aod_group">상시 표시 화면</string>
+    <string name="fluid_appearance_aod_translucent_title">AOD 알림 반투명 유리</string>
+    <string name="fluid_appearance_aod_translucent_summary">전체 화면 AOD에서 알림 검은 배경을 제거하고 미디어 카드와 같은 반투명 효과로 표시</string>
 </resources>

@@ -2629,4 +2629,16 @@
     <string name="small_window_all_apps_summary">Обходить список допуска производителя, чтобы любое приложение открывалось в плавающем окне. Экспериментально: включайте по одному пункту</string>
     <string name="small_window_symbol_diagnostic">Только поиск символов (диагностика)</string>
     <string name="small_window_symbol_diagnostic_summary">Записывать найденные классы и методы в журнал без установки хуков</string>
+    <string name="fluid_appearance_blur_group">Размытие фона</string>
+    <string name="fluid_appearance_opacity_hint" formatted="false">0% — полностью прозрачно, 100% — фон по умолчанию</string>
+    <string name="fluid_appearance_immersive_opacity_hint" formatted="false">0% — полностью прозрачно, 100% — системный по умолчанию</string>
+    <string name="fluid_appearance_blur_hint" formatted="false">100% — системное значение, 0% — без размытия, до 300% — сильнее</string>
+    <string name="fluid_appearance_fingerprint_group">Отпечаток</string>
+    <string name="fluid_appearance_immersive_fp_title">Показывать отпечаток на музыкальном экране блокировки</string>
+    <string name="fluid_appearance_immersive_fp_summary">Показывать значок подэкранного отпечатка и сохранять разблокировку при раскрытой музыкальной карточке</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">Скрывать отпечаток при перекрытии капсулой</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">Плавно скрывать значок отпечатка, пока капсула экрана блокировки его перекрывает, и возвращать при смещении</string>
+    <string name="fluid_appearance_aod_group">Экран Always-On</string>
+    <string name="fluid_appearance_aod_translucent_title">Полупрозрачное стекло уведомлений AOD</string>
+    <string name="fluid_appearance_aod_translucent_summary">Убрать чёрную подложку уведомлений в полноэкранном AOD и сделать их полупрозрачными, как медиакарточку</string>
 </resources>

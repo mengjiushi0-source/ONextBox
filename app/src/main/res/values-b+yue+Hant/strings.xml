@@ -2622,4 +2622,16 @@
     <string name="small_window_all_apps_summary">跳過廠商准入名單，讓任何應用都可以入懸浮小窗。實驗性功能，建議一次只開一項</string>
     <string name="small_window_symbol_diagnostic">只解析符號（診斷）</string>
     <string name="small_window_symbol_diagnostic_summary">將解析到嘅廠商類同方法寫入日誌，唔裝任何鉤子</string>
+    <string name="fluid_appearance_blur_group">背景模糊</string>
+    <string name="fluid_appearance_opacity_hint" formatted="false">0% 全透明，100% 默認底色</string>
+    <string name="fluid_appearance_immersive_opacity_hint" formatted="false">0% 全透明，100% 系統默認</string>
+    <string name="fluid_appearance_blur_hint" formatted="false">100% 為系統默認，0% 關閉模糊，最高 300% 加強</string>
+    <string name="fluid_appearance_fingerprint_group">指紋</string>
+    <string name="fluid_appearance_immersive_fp_title">音樂鎖屏顯示指紋</string>
+    <string name="fluid_appearance_immersive_fp_summary">音樂卡展開時仍顯示屏下指紋圖標並可正常解鎖</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">膠囊重疊時隱藏指紋圖標</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">鎖屏膠囊遮住屏下指紋時淡出圖標，膠囊移開再淡入</string>
+    <string name="fluid_appearance_aod_group">息屏顯示</string>
+    <string name="fluid_appearance_aod_translucent_title">AOD 通知半透明毛玻璃</string>
+    <string name="fluid_appearance_aod_translucent_summary">全屏 AOD 下移除通知黑底，改為與媒體卡一致的半透明效果</string>
 </resources>

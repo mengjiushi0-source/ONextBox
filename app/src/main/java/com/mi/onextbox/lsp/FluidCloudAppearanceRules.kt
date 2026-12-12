@@ -245,6 +245,9 @@ internal object FluidCloudAppearanceRules {
     /** C17 `hideFpOnCapsule` default (`ConfigStore.java:753`): on. */
     const val DEF_HIDE_FP_ON_CAPSULE = true
 
+    /** C17 `aod_notif_translucent` default (`ConfigStore.java:754`): off. */
+    const val DEF_AOD_NOTIF_TRANSLUCENT = false
+
     /**
      * C17 rim gate (`FluidCloudHook.java:1330-1332`, `:1461`, `:1502`): the notification rim only
      * follows the media cover while tuning is on, on the lock screen/shade surface, and a usable

@@ -259,6 +259,8 @@ internal class FluidCloudAppearanceHooker(
                             onLockscreen = onLockscreen,
                             coverArgb = cover,
                         )
+                        if (kind == "stroke") FluidCloudAodTranslucentHooker.normalStroke.put(result, true)
+                        else FluidCloudAodTranslucentHooker.normalShadow.put(result, true)
                         runCatching { tintParams(result, kind, cover, tint) }
                             .onFailure { diagnose("Cannot tint $name", it) }
                         result

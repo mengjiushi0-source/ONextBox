@@ -44,6 +44,7 @@ internal fun FluidCloudAppearanceSection() {
     var blur by remember(context) { mutableIntStateOf(LspConfig.fluidCloudBlurPercent(context)) }
     var immersiveFp by remember(context) { mutableStateOf(LspConfig.isFluidCloudImmersiveFpEnabled(context)) }
     var hideFpOnCapsule by remember(context) { mutableStateOf(LspConfig.isFluidCloudHideFpOnCapsule(context)) }
+    var aodTranslucent by remember(context) { mutableStateOf(LspConfig.isFluidCloudAodNotifTranslucent(context)) }
     var applying by remember { mutableStateOf(false) }
 
     val saveFailed = { Toast.makeText(context, R.string.fluid_appearance_save_failed, Toast.LENGTH_LONG).show() }
@@ -72,6 +73,7 @@ internal fun FluidCloudAppearanceSection() {
                 blur = LspConfig.fluidCloudBlurPercent(context)
                 immersiveFp = LspConfig.isFluidCloudImmersiveFpEnabled(context)
                 hideFpOnCapsule = LspConfig.isFluidCloudHideFpOnCapsule(context)
+                aodTranslucent = LspConfig.isFluidCloudAodNotifTranslucent(context)
                 applying = false
             }
         }
@@ -155,6 +157,20 @@ internal fun FluidCloudAppearanceSection() {
             onCheckedChange = { checked ->
                 hideFpOnCapsule = checked
                 save { LspConfig.setFluidCloudHideFpOnCapsule(context, checked) }
+            },
+        )
+    }
+
+    SettingsSection(title = stringResource(R.string.fluid_appearance_aod_group))
+    SettingsGroup {
+        SettingsToggleRow(
+            title = stringResource(R.string.fluid_appearance_aod_translucent_title),
+            summary = stringResource(R.string.fluid_appearance_aod_translucent_summary),
+            checked = aodTranslucent,
+            interactionEnabled = !applying,
+            onCheckedChange = { checked ->
+                aodTranslucent = checked
+                save { LspConfig.setFluidCloudAodNotifTranslucent(context, checked) }
             },
         )
     }

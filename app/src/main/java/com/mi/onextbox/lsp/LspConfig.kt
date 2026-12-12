@@ -253,6 +253,31 @@ object LspConfig {
         FluidCloudAppearanceRules.DEF_HIDE_FP_ON_CAPSULE,
     )
 
+    /** C17 `KEY_AOD_NOTIF_TRANSLUCENT` / `aod_notif_translucent` (`ConfigStore.java:29,754`). */
+    internal const val KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT = "systemui_fluid_cloud_aod_notif_translucent"
+    private const val PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT = "oost.$KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT"
+    private const val PERSIST_PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT = "persist.sys.$PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT"
+    private const val SETTINGS_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT = "oost_$KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT"
+
+    fun isFluidCloudAodNotifTranslucent(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(
+            context, KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT,
+            FluidCloudAppearanceRules.DEF_AOD_NOTIF_TRANSLUCENT,
+        )
+
+    fun setFluidCloudAodNotifTranslucent(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT, PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT),
+            SETTINGS_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT,
+        )
+
+    fun isFluidCloudAodNotifTranslucentXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT, PROP_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT,
+        SETTINGS_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT, KEY_FLUID_CLOUD_AOD_NOTIF_TRANSLUCENT,
+        FluidCloudAppearanceRules.DEF_AOD_NOTIF_TRANSLUCENT,
+    )
+
     fun isFluidCloudAppearanceTuningEnabled(context: Context): Boolean =
         LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_APPEARANCE_TUNING, false)
 
