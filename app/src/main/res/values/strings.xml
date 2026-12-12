@@ -2713,4 +2713,6 @@
     <string name="small_window_all_apps_summary">Bypass the vendor admission list so any app can enter a floating window. Experimental: enable one small-window feature at a time</string>
     <string name="small_window_symbol_diagnostic">Resolve symbols only (diagnostic)</string>
     <string name="small_window_symbol_diagnostic_summary">Write the resolved vendor classes and methods to the log without installing any hook</string>
+    <string name="small_window_hide_caption_controls">Hide flexible window caption controls</string>
+    <string name="small_window_hide_caption_controls_summary">Fade out the three-dot caption controls in flexible windows; size and insets stay unchanged</string>
 </resources>

@@ -2685,4 +2685,6 @@
     <string name="small_window_all_apps_summary">跳过厂商准入名单，让任意应用都能进入悬浮小窗。实验性功能，建议一次只开一项</string>
     <string name="small_window_symbol_diagnostic">仅解析符号（诊断）</string>
     <string name="small_window_symbol_diagnostic_summary">把解析到的厂商类与方法写入日志，不安装任何钩子</string>
+    <string name="small_window_hide_caption_controls">隐藏小窗标题栏控件</string>
+    <string name="small_window_hide_caption_controls_summary">淡出小窗标题栏的三点控件，窗口尺寸与安全区不变</string>
 </resources>

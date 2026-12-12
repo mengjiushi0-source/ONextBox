@@ -2641,4 +2641,6 @@
     <string name="fluid_appearance_aod_group">Экран Always-On</string>
     <string name="fluid_appearance_aod_translucent_title">Полупрозрачное стекло уведомлений AOD</string>
     <string name="fluid_appearance_aod_translucent_summary">Убрать чёрную подложку уведомлений в полноэкранном AOD и сделать их полупрозрачными, как медиакарточку</string>
+    <string name="small_window_hide_caption_controls">Скрыть элементы заголовка плавающего окна</string>
+    <string name="small_window_hide_caption_controls_summary">Плавно скрывает меню из трёх точек; размеры окна и отступы не меняются</string>
 </resources>

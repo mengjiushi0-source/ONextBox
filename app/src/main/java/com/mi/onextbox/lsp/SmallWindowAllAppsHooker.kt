@@ -30,6 +30,11 @@ internal object SmallWindowAllAppsHooker {
     )
 
     private const val ADMISSION = "isSupportFlexibleWindow"
+
+    /**
+     * Second gate. This build has no `isInFlexibleTaskBlackList`; the constant stays so a system
+     * update that restores it is picked up, and the miss is logged instead of silent.
+     */
     private const val BLACKLIST = "isInFlexibleTaskBlackList"
 
     private fun allApps() = enabled(LspConfig.SmallWindowFeature.AllApps)
@@ -65,6 +70,15 @@ internal object SmallWindowAllAppsHooker {
         val blacklist = type.declaredMethods.filter { it.name == BLACKLIST && isBoolean(it) }
         admission.forEach { HookLog.i(TAG, "candidate ${describe(it)}") }
         blacklist.forEach { HookLog.i(TAG, "candidate ${describe(it)}") }
+        if (blacklist.isEmpty()) {
+            // Verified on PLJ110 (oplus-services classes3.dex): FlexibleWindowUtils exposes 445
+            // member names and none of them is `isInFlexibleTaskBlackList`. Siblings are reported
+            // but not hooked: choosing one without evidence would change admission semantics.
+            val siblings = type.declaredMethods.map { it.name }
+                .filter { it.contains("BlackList", ignoreCase = true) }
+                .distinct()
+            HookLog.w(TAG, "$BLACKLIST absent; blacklist siblings=$siblings")
+        }
         if (admission.isEmpty() && blacklist.isEmpty()) {
             HookLog.w(TAG, "No admission or blacklist method matched in ${type.name}")
             return

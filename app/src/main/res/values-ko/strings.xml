@@ -2636,4 +2636,6 @@
     <string name="fluid_appearance_aod_group">상시 표시 화면</string>
     <string name="fluid_appearance_aod_translucent_title">AOD 알림 반투명 유리</string>
     <string name="fluid_appearance_aod_translucent_summary">전체 화면 AOD에서 알림 검은 배경을 제거하고 미디어 카드와 같은 반투명 효과로 표시</string>
+    <string name="small_window_hide_caption_controls">플렉서블 창 캡션 컨트롤 숨기기</string>
+    <string name="small_window_hide_caption_controls_summary">점 세 개 컨트롤을 흐리게 합니다. 창 크기와 인셋은 그대로입니다</string>
 </resources>

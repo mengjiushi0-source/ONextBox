@@ -76,6 +76,7 @@ internal fun SmallWindowFeaturesPage() {
         R.string.small_window_group_advanced to listOf(
             Triple(Feature.AllApps, R.string.small_window_all_apps, R.string.small_window_all_apps_summary),
             Triple(Feature.SymbolDiagnostic, R.string.small_window_symbol_diagnostic, R.string.small_window_symbol_diagnostic_summary),
+            Triple(Feature.CaptionControlsHidden, R.string.small_window_hide_caption_controls, R.string.small_window_hide_caption_controls_summary),
         ),
     )
     groups.forEach { (groupTitle, options) ->

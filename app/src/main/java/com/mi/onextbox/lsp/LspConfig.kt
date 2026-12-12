@@ -831,7 +831,10 @@ object LspConfig {
         UnlimitedCount("small_window_unlimited_count"),
         UnlimitedFrameRate("small_window_unlimited_frame_rate"),
         AllApps("small_window_all_apps"),
-        SymbolDiagnostic("small_window_symbol_diagnostic");
+        SymbolDiagnostic("small_window_symbol_diagnostic"),
+
+        /** FreeShift `cc1` byte-2 installer: fade the caption's three-dot controls out. */
+        CaptionControlsHidden("small_window_hide_caption_controls");
 
         val propertyKey: String get() = "oost.$key"
         val persistPropertyKey: String get() = "persist.sys.oost.$key"

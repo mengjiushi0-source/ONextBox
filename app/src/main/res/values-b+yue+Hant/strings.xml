@@ -2634,4 +2634,6 @@
     <string name="fluid_appearance_aod_group">息屏顯示</string>
     <string name="fluid_appearance_aod_translucent_title">AOD 通知半透明毛玻璃</string>
     <string name="fluid_appearance_aod_translucent_summary">全屏 AOD 下移除通知黑底，改為與媒體卡一致的半透明效果</string>
+    <string name="small_window_hide_caption_controls">隱藏小窗標題列控件</string>
+    <string name="small_window_hide_caption_controls_summary">淡出小窗標題列嘅三點控件，視窗尺寸同安全區不變</string>
 </resources>

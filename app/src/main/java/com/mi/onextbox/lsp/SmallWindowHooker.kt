@@ -66,11 +66,13 @@ internal object SmallWindowHooker {
             installSafeInset(Reflect.findClass(Variant.Flexible.controllerClass, loader), Variant.Flexible, migrate = true)
         }
         SmallWindowPolicyHooker.install(loader, colorOs16 = true, oxygen15 = true)
+        SmallWindowCaptionHideHooker.hook(loader)
     }
 
     fun hookSystemServer(loader: ClassLoader, colorOs16: Boolean = false) {
         install(loader, Variant.Flexible)
         SmallWindowPolicyHooker.install(loader, colorOs16)
+        SmallWindowCaptionHideHooker.hook(loader)
     }
 
     private fun enabled(feature: Feature): Boolean = LspConfig.isSmallWindowFeatureEnabledXposed(feature)
