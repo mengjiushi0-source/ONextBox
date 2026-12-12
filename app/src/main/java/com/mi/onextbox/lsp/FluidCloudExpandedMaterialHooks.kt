@@ -107,21 +107,25 @@ internal class FluidCloudExpandedMaterialHooks(
     private fun installGradient(loader: ClassLoader, plugin: String, overlay: Class<*>?, separateOverlay: Boolean) {
         if (separateOverlay) {
             // ColorOS 17 keeps the overlay colours on the view itself as a colour triple.
+            // The plugin owns its own kotlin runtime, so the parameter type must be matched by
+            // name; a class-identity comparison never succeeds across class loaders.
             val setColors = overlay?.declaredMethods?.firstOrNull {
                 it.name == "a" && it.parameterCount == 2 &&
-                    it.parameterTypes[0] == Triple::class.java &&
+                    it.parameterTypes[0].name == "kotlin.Triple" &&
                     it.parameterTypes[1] == Boolean::class.javaPrimitiveType
             }
             if (setColors != null) {
+                // Build the triple from the plugin's own class loader; the module's copy of
+                // kotlin.Triple is a different class and would be rejected by reflection.
+                val tripleType = setColors.parameterTypes[0]
                 ModernHookRegistry.installFast("ONextBox-FluidMaterial:expanded:overlayColors", setColors,
                     XposedInterface.Hooker { chain ->
                         if (scope.current == null) return@Hooker chain.proceed()
                         val args = chain.args.toTypedArray()
-                        args[0] = Triple(
+                        args[0] = Reflect.newInstance(tripleType,
                             FluidCloudExpandedMaterialRules.GRADIENT_COLOR,
                             FluidCloudExpandedMaterialRules.GRADIENT_COLOR,
-                            FluidCloudExpandedMaterialRules.GRADIENT_COLOR,
-                        )
+                            FluidCloudExpandedMaterialRules.GRADIENT_COLOR)
                         chain.proceed(args)
                     })
                 ModernHookRuntime.requireModule().deoptimize(setColors)
