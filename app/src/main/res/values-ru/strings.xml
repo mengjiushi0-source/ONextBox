@@ -2636,8 +2636,8 @@
     <string name="fluid_appearance_fingerprint_group">Отпечаток</string>
     <string name="fluid_appearance_immersive_fp_title">Показывать отпечаток на музыкальном экране блокировки</string>
     <string name="fluid_appearance_immersive_fp_summary">Показывать значок подэкранного отпечатка и сохранять разблокировку при раскрытой музыкальной карточке</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_title">Скрывать отпечаток при перекрытии капсулой</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_summary">Плавно скрывать значок отпечатка, пока капсула экрана блокировки его перекрывает, и возвращать при смещении</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">Скрыть значок отпечатка на музыкальном экране блокировки</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">Значок скрыт, но датчик по-прежнему разблокирует по касанию</string>
     <string name="fluid_appearance_aod_group">Экран Always-On</string>
     <string name="fluid_appearance_aod_translucent_title">Полупрозрачное стекло уведомлений AOD</string>
     <string name="fluid_appearance_aod_translucent_summary">Убрать чёрную подложку уведомлений в полноэкранном AOD и сделать их полупрозрачными, как медиакарточку</string>

@@ -2629,8 +2629,8 @@
     <string name="fluid_appearance_fingerprint_group">指紋認証</string>
     <string name="fluid_appearance_immersive_fp_title">音楽ロック画面で指紋を表示</string>
     <string name="fluid_appearance_immersive_fp_summary">音楽カードを展開しても画面内指紋アイコンを表示し、そのままロック解除できる</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_title">カプセルが重なったら指紋アイコンを隠す</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_summary">ロック画面のカプセルが指紋を覆う間はアイコンをフェードアウトし、離れるとフェードイン</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">音楽ロック画面で指紋アイコンを隠す</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">アイコンは非表示のまま、指を置けばそのまま解除できます</string>
     <string name="fluid_appearance_aod_group">常時表示ディスプレイ</string>
     <string name="fluid_appearance_aod_translucent_title">AOD 通知の半透明ガラス</string>
     <string name="fluid_appearance_aod_translucent_summary">全画面 AOD で通知の黒背景を外し、メディアカードと同じ半透明表示にする</string>

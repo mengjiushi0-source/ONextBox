@@ -175,8 +175,8 @@
     <string name="fluid_appearance_fingerprint_group">Fingerprint</string>
     <string name="fluid_appearance_immersive_fp_title">Keep fingerprint on the music lock screen</string>
     <string name="fluid_appearance_immersive_fp_summary">Show the under-display fingerprint icon and keep it unlockable while the music card is expanded</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_title">Hide fingerprint when the capsule overlaps</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_summary">Fade the under-display fingerprint icon out while a lock screen capsule covers it, and fade it back in when the capsule moves away</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">Hide fingerprint icon on the music lock screen</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">Keep the indicator hidden while the sensor still unlocks with a touch</string>
     <string name="fluid_appearance_aod_group">Always-on display</string>
     <string name="fluid_appearance_aod_translucent_title">AOD notification translucent glass</string>
     <string name="fluid_appearance_aod_translucent_summary">Remove the black notification plate in full-screen AOD and fade it like the media card</string>

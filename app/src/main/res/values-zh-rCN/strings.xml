@@ -341,8 +341,8 @@
     <string name="fluid_appearance_fingerprint_group">指纹</string>
     <string name="fluid_appearance_immersive_fp_title">音乐锁屏显示指纹</string>
     <string name="fluid_appearance_immersive_fp_summary">音乐卡展开时仍显示屏下指纹图标并可正常解锁</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_title">胶囊重叠时隐藏指纹图标</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_summary">锁屏胶囊遮住屏下指纹时淡出图标，胶囊移开再淡入</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">音乐锁屏隐藏指纹图标</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">音乐锁屏不显示指纹图标，手指按上去仍可正常解锁</string>
     <string name="fluid_appearance_aod_group">息屏显示</string>
     <string name="fluid_appearance_aod_translucent_title">AOD 通知半透明毛玻璃</string>
     <string name="fluid_appearance_aod_translucent_summary">全屏 AOD 下移除通知黑底，改为与媒体卡一致的半透明效果</string>

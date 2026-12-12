@@ -2629,8 +2629,8 @@
     <string name="fluid_appearance_fingerprint_group">Vân tay</string>
     <string name="fluid_appearance_immersive_fp_title">Hiện vân tay trên màn hình khóa nhạc</string>
     <string name="fluid_appearance_immersive_fp_summary">Hiện biểu tượng vân tay dưới màn hình và vẫn mở khóa được khi thẻ nhạc mở rộng</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_title">Ẩn vân tay khi viên nang che lấp</string>
-    <string name="fluid_appearance_hide_fp_on_capsule_summary">Mờ dần biểu tượng vân tay khi viên nang màn hình khóa che lên và hiện lại khi viên nang rời đi</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_title">Ẩn biểu tượng vân tay trên màn hình khóa nhạc</string>
+    <string name="fluid_appearance_hide_fp_on_capsule_summary">Ẩn biểu tượng nhưng cảm biến vẫn mở khóa khi đặt tay</string>
     <string name="fluid_appearance_aod_group">Màn hình luôn bật</string>
     <string name="fluid_appearance_aod_translucent_title">Kính mờ thông báo AOD</string>
     <string name="fluid_appearance_aod_translucent_summary">Bỏ nền đen của thông báo trong AOD toàn màn hình và chuyển sang hiệu ứng trong mờ như thẻ media</string>

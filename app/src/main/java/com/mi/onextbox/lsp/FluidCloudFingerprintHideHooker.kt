@@ -224,7 +224,15 @@ internal object FluidCloudFingerprintHideHooker {
         animateFpLayout(mech, if (shouldHide) 0f else 1f)
     }
 
-    /** FpIconOverlapFadeHook.computeShouldHide (:285-315). */
+    /**
+     * The switch means "hide the icon on the immersive music lock screen, keep the sensor usable".
+     *
+     * C17's original gate faded the icon only when a visible capsule geometrically overlapped it
+     * (`FpIconOverlapFadeHook.computeShouldHide :285-315`). The requested behaviour is broader: on
+     * the music lock screen the icon must never show, while the touch area keeps unlocking through
+     * [FluidCloudFingerprintHooker]. The system's own immersive state (`readExtState == 2`) is the
+     * signal, so no geometry guess is involved.
+     */
     private fun computeShouldHide(obj: Any): Boolean {
         if (!LspConfig.isFluidCloudHideFpOnCapsuleXposed()) return false
         if (readBool(obj, "isShowFpWhenBouncer", false)) return false
@@ -236,27 +244,8 @@ internal object FluidCloudFingerprintHideHooker {
             if (readBool(stateController, "mPrimaryBouncerShowing", false)) return false
             if (readBool(stateController, "mOccluded", false)) return false
         }
-        val extState = readExtState(obj)
-        if (extState == 0 || extState == 3) return false
-        val container = capsuleContainer ?: return false
-        if (!container.isAttachedToWindow || container.visibility != View.VISIBLE) return false
-        if (container.alpha <= 0.05f) return false
-        val group = container as? ViewGroup ?: return false
-
-        val animatorHelper = callNoArg(container, "getAnimatorHelper")
-        val ambient = animatorHelper?.let { callNoArg(it, "getAmbientState") }
-        var immersiveCard: Any? = null
-        if (ambient != null) {
-            if (readBool(ambient, "isStackState", false)) return false
-            immersiveCard = callNoArg(ambient, "getImmersiveCard")
-        }
-        val bottom = findVisibleBottomCapsule(group, immersiveCard) ?: return false
-        val fpBounds = resolveFpVerticalBounds(obj, container)
-        val fpTop = fpBounds[0]
-        val fpBottom = fpBounds[1]
-        if (fpBottom <= fpTop) return false
-        val capsuleBounds = resolveCapsuleVerticalBounds(container, bottom)
-        return capsuleBounds[0] < fpBottom + 8 && capsuleBounds[1] > fpTop - 8
+        // 2 == immersive (music) lock screen, confirmed by FpIconOverlapFadeHook :339-341.
+        return readExtState(obj) == 2
     }
 
     /** FpIconOverlapFadeHook.readExtState (:317-337). */
