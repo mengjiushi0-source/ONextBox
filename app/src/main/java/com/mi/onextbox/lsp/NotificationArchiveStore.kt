@@ -29,13 +29,16 @@ internal object NotificationArchiveStore {
 
     /** Reads the reference store; migrates the legacy key once when the file is still empty. */
     fun read(context: Context): Set<NotificationArchiveRules.Rule> {
-        val decoded = runCatching {
+        val raw = runCatching {
             val p = prefs(context)
-            val raw = p.getStringSet(KEY_V2, null) ?: p.getStringSet(KEY_V1, null)
-            raw?.mapNotNullTo(LinkedHashSet()) { NotificationArchiveRules.decodeJson(it) }
+            p.getStringSet(KEY_V2, null) ?: p.getStringSet(KEY_V1, null)
         }.getOrNull()
 
-        if (decoded != null) return decoded
+        // Only an actually present key is authoritative; a missing key must fall through to the
+        // legacy mirror, otherwise the first read would silently drop existing rules.
+        if (raw != null) {
+            return raw.mapNotNullTo(LinkedHashSet()) { NotificationArchiveRules.decodeJson(it) }
+        }
         return migrateLegacy(context)
     }
 
