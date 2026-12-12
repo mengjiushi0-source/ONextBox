@@ -19,6 +19,7 @@ import java.util.WeakHashMap
 internal class FluidCloudNotificationMaterial(
     private val loader: ClassLoader,
     private val report: (String, Throwable) -> Unit,
+    private val panelEnabled: () -> Boolean = { LspConfig.isFluidCloudMaterialEnabledXposed() },
 ) {
     private var nativeApi: NativeApi? = null
     private val backgrounds = WeakHashMap<View, WeakReference<MaterialDrawable>>()
@@ -47,7 +48,7 @@ internal class FluidCloudNotificationMaterial(
     fun restoreReloadState(saved: Any?) {
         val values = saved as? Array<*> ?: return
         values.getOrNull(0)?.let(::observeManager)
-        if (!LspConfig.isFluidCloudMaterialEnabledXposed()) return
+        if (!panelEnabled()) return
         (values.getOrNull(2) as? Array<*>)?.filterIsInstance<View>()?.forEach { view ->
             (view.parent as? View)?.let { updatePanelAod(it) }
         }
@@ -110,7 +111,7 @@ internal class FluidCloudNotificationMaterial(
 
     fun updatePanelAod(row: View, fraction: Float? = null): Boolean {
         val view = Reflect.callMethod(row, "getMBackgroundNormal") as? View ?: return false
-        if (HotReloadLifecycle.isRetiring || !LspConfig.isFluidCloudMaterialEnabledXposed()) { releasePanelAod(view); return false }
+        if (HotReloadLifecycle.isRetiring || !panelEnabled()) { releasePanelAod(view); return false }
         val extension = Reflect.callMethod(view, "getExt") ?: return false
         val proxy = Reflect.callMethod(extension, "getViewBlurProxy")
         val progress = FluidCloudAodMaterialRules.progress(fraction ?: aod.progress(view))

@@ -39,6 +39,13 @@ class FluidCloudNotificationMaterialRulesTest {
         }
     }
 
+    @Test fun panelMaterialFollowsEitherSwitch() {
+        assertTrue(FluidCloudMaterialRules.usePanelMaterial(true, false))
+        assertTrue(FluidCloudMaterialRules.usePanelMaterial(false, true))
+        assertTrue(FluidCloudMaterialRules.usePanelMaterial(true, true))
+        assertFalse(FluidCloudMaterialRules.usePanelMaterial(false, false))
+    }
+
     @Test fun disabledFeatureLeavesEveryNativeCardUnchanged() {
         assertFalse(FluidCloudMaterialRules.shouldUseNotificationMaterial(false, "CUSTOM"))
         assertFalse(FluidCloudMaterialRules.shouldClearMiniBackground(false, 1))

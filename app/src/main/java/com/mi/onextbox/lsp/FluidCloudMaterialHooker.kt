@@ -40,13 +40,19 @@ internal object FluidCloudMaterialHooker {
             capture = { pluginLoaders.toTypedArray() },
             replay = { saved -> (saved as? Array<*>)?.filterIsInstance<ClassLoader>()?.forEach(::rememberPlugin) })
         watchPluginFactory(loader)
-        SystemUiHookActivation.install(STATE, setOf(LspConfig.KEY_FLUID_CLOUD_MATERIAL), ::enabled) {
+        // Panel cards must follow the ordinary notification recipe from the C17 appearance
+        // switches alone, without the global unified-material toggle.
+        SystemUiHookActivation.install(
+            STATE,
+            setOf(LspConfig.KEY_FLUID_CLOUD_MATERIAL, LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING),
+            ::panelEnabled,
+        ) {
             installMaterialHooks(loader)
         }
     }
 
     private fun installMaterialHooks(loader: ClassLoader) {
-        material = FluidCloudNotificationMaterial(loader, ::diagnose)
+        material = FluidCloudNotificationMaterial(loader, ::diagnose, ::panelEnabled)
         expandedMaterial = FluidCloudExpandedMaterialHooks(::enabled, ::logged, ::diagnose)
         HotReloadLifecycle.register(STATE,
             capture = { material.captureReloadState() },
@@ -167,7 +173,7 @@ internal object FluidCloudMaterialHooker {
             target.declaredMethods.filter { it.name == methodName }.forEach { method ->
                 ModernHookRegistry.installFast("$TAG:style:$methodName", method, XposedInterface.Hooker { chain ->
                     val result = chain.proceed()
-                    if (enabled()) {
+                    if (panelEnabled()) {
                         if (geometry) material.invalidateStyle() else material.invalidateColors()
                     }
                     result
@@ -188,7 +194,7 @@ internal object FluidCloudMaterialHooker {
                 ModernHookRegistry.installFast("$TAG:panel:$name", method, XposedInterface.Hooker { chain ->
                     if (name == "getMixConfig") chain.thisObject?.let(material::observeManager)
                     val type = chain.getArg(0) as? Enum<*>
-                    if (!FluidCloudMaterialRules.shouldUseNotificationMaterial(enabled(), type?.name)) return@Hooker chain.proceed()
+                    if (!FluidCloudMaterialRules.shouldUseNotificationMaterial(panelEnabled(), type?.name)) return@Hooker chain.proceed()
                     val args = chain.args.toTypedArray()
                     args[0] = notification.getField(FluidCloudMaterialRules.NOTIFICATION_CARD).get(null)
                     logged("panel", "Panel Fluid Cloud cards use ordinary notification material")
@@ -204,13 +210,13 @@ internal object FluidCloudMaterialHooker {
             val handler = Reflect.findClass("com.oplus.systemui.notification.row.NotificationBackgroundCustomRowHandler", loader)
             for (method in handler.declaredMethods.filter { it.name in setOf("getContentBgColor", "getGradientBgColors") }) {
                 ModernHookRegistry.installFast("$TAG:panel:${method.name}", method, XposedInterface.Hooker { chain ->
-                    if (enabled() && material.ready()) null else chain.proceed()
+                    if (panelEnabled() && material.ready()) null else chain.proceed()
                 })
             }
             // Already bound rows may retain a parsed gradient across a module reload.
             handler.declaredMethods.singleOrNull { it.name == "applyGradientColorsWithFade" }?.let { fade ->
                 ModernHookRegistry.installFast("$TAG:panel:gradientFade", fade, XposedInterface.Hooker { chain ->
-                    if (enabled() && material.ready()) null else chain.proceed()
+                    if (panelEnabled() && material.ready()) null else chain.proceed()
                 })
             }
             handler.declaredMethods.filter { it.name in listOf("parseData", "updateDrawableMetaColor", "needDrawBgColorByMetaBall") }
@@ -224,7 +230,7 @@ internal object FluidCloudMaterialHooker {
                 // OplusCustomRow bypasses getMixConfig during every immersive update. Returning
                 // the ordinary shader also prevents its legacy BlurMixMulti color interpolation
                 // from writing the dark custom recipe back into the native proxy.
-                val replacement = if (enabled()) runCatching {
+                val replacement = if (panelEnabled()) runCatching {
                     material.panelMix(requireNotNull(chain.thisObject))
                 }.onFailure { diagnose("Cannot replace immersive custom mix", it) }.getOrNull() else null
                 replacement ?: chain.proceed()
@@ -233,7 +239,7 @@ internal object FluidCloudMaterialHooker {
             val progress = row.getDeclaredMethod("setImmersiveProgress", Float::class.javaPrimitiveType)
             ModernHookRegistry.installFast("$TAG:panel:immersiveMask", progress, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
-                if (enabled()) runCatching {
+                if (panelEnabled()) runCatching {
                     val view = Reflect.getObjectField(requireNotNull(chain.thisObject), "mBackgroundNormal") as? View
                         ?: return@runCatching
                     if (!material.available(view)) return@runCatching
@@ -263,7 +269,7 @@ internal object FluidCloudMaterialHooker {
                 .getField(FluidCloudMaterialRules.CUSTOM_CARD).get(null) as Enum<*>
             val setter = config.declaredMethods.single { it.name == "setPlatformMixConfig" && it.parameterCount == 1 }
             ModernHookRegistry.installFast("$TAG:panel:preserveMix", setter, XposedInterface.Hooker { chain ->
-                val replacement = if (enabled()) runCatching {
+                val replacement = if (panelEnabled()) runCatching {
                     if (Reflect.callMethod(chain.thisObject, "getCardType") != custom.ordinal) null else material.panelMix()
                 }.onFailure { diagnose("Cannot preserve ordinary notification mix", it) }.getOrNull() else null
                 if (replacement == null) chain.proceed() else {
@@ -296,7 +302,7 @@ internal object FluidCloudMaterialHooker {
             ModernHookRegistry.installFast("$TAG:panel:draw", draw, XposedInterface.Hooker { chain ->
                 var extension: Any? = null
                 var proxy: Any? = null
-                val use = if (enabled()) runCatching {
+                val use = if (panelEnabled()) runCatching {
                     val receiver = requireNotNull(chain.thisObject)
                     val view = Reflect.callMethod(receiver, "getBgView") as? View ?: return@runCatching false
                     if (!row.isInstance(view.parent) || !material.available(view)) return@runCatching false
@@ -402,6 +408,15 @@ internal object FluidCloudMaterialHooker {
     }
 
     private fun enabled() = !HotReloadLifecycle.isRetiring && LspConfig.isFluidCloudMaterialEnabledXposed()
+
+    /**
+     * Notification shade cards follow the ordinary notification material for either switch, so the
+     * C17 appearance tuning alone reproduces the unified card without the global toggle.
+     */
+    private fun panelEnabled() = !HotReloadLifecycle.isRetiring && FluidCloudMaterialRules.usePanelMaterial(
+        LspConfig.isFluidCloudMaterialEnabledXposed(),
+        LspConfig.isFluidCloudAppearanceTuningEnabledXposed(),
+    )
     private fun logged(key: String, message: String) {
         if (applied.add(key)) HookLog.i(TAG, message)
     }
