@@ -2636,4 +2636,9 @@
     <string name="fluid_appearance_aod_translucent_summary">Bỏ nền đen của thông báo trong AOD toàn màn hình và chuyển sang hiệu ứng trong mờ như thẻ media</string>
     <string name="small_window_hide_caption_controls">Ẩn nút điều khiển thanh tiêu đề cửa sổ nổi</string>
     <string name="small_window_hide_caption_controls_summary">Làm mờ nút ba chấm, kích thước và vùng an toàn giữ nguyên</string>
+    <string name="fluid_appearance_capsule_group">Viên nang màn hình khóa</string>
+    <string name="fluid_appearance_capsule_align_title">Căn viên nang theo vân tay</string>
+    <string name="fluid_appearance_capsule_align_summary">Hạ viên nang màn hình khóa và AOD xuống tâm vân tay dưới màn hình, loại bỏ hiện tượng nhảy</string>
+    <string name="fluid_appearance_capsule_offset_title">Tinh chỉnh vị trí dọc</string>
+    <string name="fluid_appearance_capsule_offset_hint" formatted="false">Số dương dịch lên, số âm dịch xuống (-150 ~ +150 px)</string>
 </resources>

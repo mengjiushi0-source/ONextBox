@@ -2636,4 +2636,9 @@
     <string name="fluid_appearance_aod_translucent_summary">全屏 AOD 下移除通知黑底，改為與媒體卡一致的半透明效果</string>
     <string name="small_window_hide_caption_controls">隱藏小窗標題列控件</string>
     <string name="small_window_hide_caption_controls_summary">淡出小窗標題列嘅三點控件，視窗尺寸同安全區不變</string>
+    <string name="fluid_appearance_capsule_group">鎖屏膠囊</string>
+    <string name="fluid_appearance_capsule_align_title">膠囊對齊指紋</string>
+    <string name="fluid_appearance_capsule_align_summary">把鎖屏同 AOD 膠囊移到指紋位置，修正彈跳</string>
+    <string name="fluid_appearance_capsule_offset_title">垂直位置微調</string>
+    <string name="fluid_appearance_capsule_offset_hint" formatted="false">正數向上，負數向下（-150 ~ +150 px）</string>
 </resources>

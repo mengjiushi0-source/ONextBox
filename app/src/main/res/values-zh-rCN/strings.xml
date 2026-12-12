@@ -2687,4 +2687,9 @@
     <string name="small_window_symbol_diagnostic_summary">把解析到的厂商类与方法写入日志，不安装任何钩子</string>
     <string name="small_window_hide_caption_controls">隐藏小窗标题栏控件</string>
     <string name="small_window_hide_caption_controls_summary">淡出小窗标题栏的三点控件，窗口尺寸与安全区不变</string>
+    <string name="fluid_appearance_capsule_group">锁屏胶囊</string>
+    <string name="fluid_appearance_capsule_align_title">胶囊对齐指纹</string>
+    <string name="fluid_appearance_capsule_align_summary">把锁屏与 AOD 胶囊下移到指纹位置，修正跳动与上抬</string>
+    <string name="fluid_appearance_capsule_offset_title">垂直位置微调</string>
+    <string name="fluid_appearance_capsule_offset_hint" formatted="false">正数上移，负数下移（-150 ~ +150 px）</string>
 </resources>

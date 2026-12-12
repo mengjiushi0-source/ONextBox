@@ -2715,4 +2715,9 @@
     <string name="small_window_symbol_diagnostic_summary">Write the resolved vendor classes and methods to the log without installing any hook</string>
     <string name="small_window_hide_caption_controls">Hide flexible window caption controls</string>
     <string name="small_window_hide_caption_controls_summary">Fade out the three-dot caption controls in flexible windows; size and insets stay unchanged</string>
+    <string name="fluid_appearance_capsule_group">Capsule</string>
+    <string name="fluid_appearance_capsule_align_title">Align capsule to the fingerprint</string>
+    <string name="fluid_appearance_capsule_align_summary">Move the lock screen and AOD capsule down to the under-display fingerprint centre, removing the jump</string>
+    <string name="fluid_appearance_capsule_offset_title">Vertical fine tune</string>
+    <string name="fluid_appearance_capsule_offset_hint" formatted="false">Positive moves up, negative moves down (-150 to +150 px)</string>
 </resources>

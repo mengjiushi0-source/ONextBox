@@ -278,6 +278,39 @@ object LspConfig {
         FluidCloudAppearanceRules.DEF_AOD_NOTIF_TRANSLUCENT,
     )
 
+    /** C17 `KEY_ALIGN` (`ConfigStore.java:28,750`): move the capsule down to the fingerprint centre. */
+    internal const val KEY_FLUID_CLOUD_CAPSULE_ALIGN = "systemui_fluid_cloud_capsule_align"
+    private const val PROP_FLUID_CLOUD_CAPSULE_ALIGN = "oost.$KEY_FLUID_CLOUD_CAPSULE_ALIGN"
+    private const val PERSIST_PROP_FLUID_CLOUD_CAPSULE_ALIGN = "persist.sys.$PROP_FLUID_CLOUD_CAPSULE_ALIGN"
+    private const val SETTINGS_FLUID_CLOUD_CAPSULE_ALIGN = "oost_$KEY_FLUID_CLOUD_CAPSULE_ALIGN"
+
+    fun isFluidCloudCapsuleAlignEnabled(context: Context): Boolean =
+        LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_CAPSULE_ALIGN, false)
+
+    fun setFluidCloudCapsuleAlignEnabled(context: Context, enabled: Boolean) =
+        setSyncedBooleanPreference(
+            context, KEY_FLUID_CLOUD_CAPSULE_ALIGN, enabled,
+            listOf(PERSIST_PROP_FLUID_CLOUD_CAPSULE_ALIGN, PROP_FLUID_CLOUD_CAPSULE_ALIGN),
+            SETTINGS_FLUID_CLOUD_CAPSULE_ALIGN,
+        )
+
+    fun isFluidCloudCapsuleAlignEnabledXposed(): Boolean = readXposedBoolean(
+        PERSIST_PROP_FLUID_CLOUD_CAPSULE_ALIGN, PROP_FLUID_CLOUD_CAPSULE_ALIGN,
+        SETTINGS_FLUID_CLOUD_CAPSULE_ALIGN, KEY_FLUID_CLOUD_CAPSULE_ALIGN, false,
+    )
+
+    /** C17 `KEY_OFFSET` (`ConfigStore.java:76,751`), clamped to the UI range. */
+    internal const val KEY_FLUID_CLOUD_CAPSULE_OFFSET = "systemui_fluid_cloud_capsule_offset"
+
+    fun fluidCloudCapsuleOffset(context: Context): Int =
+        LspPreferenceStore.readInt(context, KEY_FLUID_CLOUD_CAPSULE_OFFSET, 0).coerceIn(-150, 150)
+
+    fun setFluidCloudCapsuleOffset(context: Context, value: Int) =
+        setSyncedIntPreference(context, KEY_FLUID_CLOUD_CAPSULE_OFFSET, value.coerceIn(-150, 150))
+
+    fun fluidCloudCapsuleOffsetXposed(): Int =
+        readXposedInt(KEY_FLUID_CLOUD_CAPSULE_OFFSET, 0).coerceIn(-150, 150)
+
     fun isFluidCloudAppearanceTuningEnabled(context: Context): Boolean =
         LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_APPEARANCE_TUNING, false)
 
