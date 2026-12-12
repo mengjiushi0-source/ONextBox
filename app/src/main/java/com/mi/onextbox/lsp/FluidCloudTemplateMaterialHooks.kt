@@ -93,6 +93,39 @@ internal object FluidCloudTemplateMaterialHooks {
             }
         }
 
+        fun firstView(holder: Any?): View? {
+            if (holder == null) return null
+            if (holder is View) return holder
+            for (field in holder.javaClass.declaredFields) {
+                if (!View::class.java.isAssignableFrom(field.type)) continue
+                val value = runCatching {
+                    field.isAccessible = true
+                    field.get(holder) as? View
+                }.getOrNull()
+                if (value != null) return value
+            }
+            return null
+        }
+
+        /** C17 re-obfuscated the holder fields; identify the wrapper factory by its shape. */
+        fun findInteractor(holder: Any?): Any? {
+            if (holder == null) return null
+            for (field in holder.javaClass.declaredFields) {
+                if (field.type.isPrimitive) continue
+                val value = runCatching {
+                    field.isAccessible = true
+                    field.get(holder)
+                }.getOrNull() ?: continue
+                val factory = runCatching {
+                    value.javaClass.declaredMethods.any {
+                        it.name == "F" && it.parameterCount == 1 && it.parameterTypes[0] == View::class.java
+                    }
+                }.getOrDefault(false)
+                if (factory) return value
+            }
+            return null
+        }
+
         // The container path also covers built-in templates whose wrapper f() has been
         // inlined. Unlike enum size alone, these hosts definitively identify expanded cards.
         for ((hostName, methodName, itemField, viewField, repoField) in listOf(
@@ -104,10 +137,14 @@ internal object FluidCloudTemplateMaterialHooks {
             ModernHookRegistry.installFast("$prefix:contentHost:$hostName", method, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
                 runCatching {
-                    val item = Reflect.getObjectField(requireNotNull(chain.thisObject), itemField) ?: return@runCatching
-                    val view = Reflect.getObjectField(item, viewField) as? View ?: return@runCatching
-                    val repo = Reflect.getObjectField(item, repoField) ?: return@runCatching
-                    val interactor = Reflect.getObjectField(repo, "a") ?: return@runCatching
+                    val receiver = requireNotNull(chain.thisObject)
+                    val item = Reflect.getObjectField(receiver, itemField)
+                    // C17 renamed the holder fields, so fall back to shape-based resolution.
+                    val view = item?.let { runCatching { Reflect.getObjectField(it, viewField) as? View }.getOrNull() }
+                        ?: firstView(item) ?: firstView(receiver) ?: return@runCatching
+                    val repo = item?.let { runCatching { Reflect.getObjectField(it, repoField) }.getOrNull() }
+                    val interactor = repo?.let { runCatching { Reflect.getObjectField(it, "a") }.getOrNull() }
+                        ?: findInteractor(receiver) ?: findInteractor(item) ?: return@runCatching
                     val wrapper = Reflect.callMethod(interactor, "F", view) ?: return@runCatching
                     apply(wrapper, view, cardContainer = true)
                 }.onFailure { report("Cannot configure expanded content host: $hostName", it) }
