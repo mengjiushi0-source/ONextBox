@@ -2643,9 +2643,4 @@
     <string name="fluid_appearance_aod_translucent_summary">Убрать чёрную подложку уведомлений в полноэкранном AOD и сделать их полупрозрачными, как медиакарточку</string>
     <string name="small_window_hide_caption_controls">Скрыть элементы заголовка плавающего окна</string>
     <string name="small_window_hide_caption_controls_summary">Плавно скрывает меню из трёх точек; размеры окна и отступы не меняются</string>
-    <string name="fluid_appearance_capsule_group">Капсула экрана блокировки</string>
-    <string name="fluid_appearance_capsule_align_title">Выровнять капсулу по отпечатку</string>
-    <string name="fluid_appearance_capsule_align_summary">Опускает капсулу экрана блокировки и AOD к центру подэкранного отпечатка, убирая скачок</string>
-    <string name="fluid_appearance_capsule_offset_title">Точная вертикальная подстройка</string>
-    <string name="fluid_appearance_capsule_offset_hint" formatted="false">Положительное значение — вверх, отрицательное — вниз (-150…+150 px)</string>
 </resources>

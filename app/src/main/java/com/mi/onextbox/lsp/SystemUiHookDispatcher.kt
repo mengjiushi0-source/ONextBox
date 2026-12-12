@@ -117,9 +117,6 @@ internal object SystemUiHookDispatcher {
         RuntimeDiagnostics.measure("FluidCloudAodTranslucentHooker.hook") {
             FluidCloudAodTranslucentHooker.hook(classLoader) { LspConfig.isFluidCloudAodNotifTranslucentXposed() }
         }
-        RuntimeDiagnostics.measure("FluidCloudCapsulePositionHooker.hook") {
-            FluidCloudCapsulePositionHooker.hook(classLoader)
-        }
         RuntimeDiagnostics.measure("PermanentClockSecondsHooker.hookSystemUi") { PermanentClockSecondsHooker.hookSystemUi(classLoader) }
         RuntimeDiagnostics.measure("ClockPeriodHooker.hook") { ClockPeriodHooker.hook(classLoader) }
         RuntimeDiagnostics.measure("ClockTabularDigitsHooker.hook") { ClockTabularDigitsHooker.hook(classLoader) }

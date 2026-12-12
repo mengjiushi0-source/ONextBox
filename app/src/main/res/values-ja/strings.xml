@@ -2638,9 +2638,4 @@
     <string name="fluid_appearance_aod_translucent_summary">全画面 AOD で通知の黒背景を外し、メディアカードと同じ半透明表示にする</string>
     <string name="small_window_hide_caption_controls">フレキシブルウィンドウのキャプション操作を隠す</string>
     <string name="small_window_hide_caption_controls_summary">三点メニューをフェードアウトします。サイズとインセットは変わりません</string>
-    <string name="fluid_appearance_capsule_group">ロック画面カプセル</string>
-    <string name="fluid_appearance_capsule_align_title">カプセルを指紋位置に合わせる</string>
-    <string name="fluid_appearance_capsule_align_summary">ロック画面と AOD のカプセルを画面内指紋の中心まで下げ、跳ねを抑えます</string>
-    <string name="fluid_appearance_capsule_offset_title">縦位置の微調整</string>
-    <string name="fluid_appearance_capsule_offset_hint" formatted="false">正の値で上へ、負の値で下へ（-150 ～ +150 px）</string>
 </resources>

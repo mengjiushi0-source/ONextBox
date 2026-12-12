@@ -45,8 +45,6 @@ internal fun FluidCloudAppearanceSection() {
     var immersiveFp by remember(context) { mutableStateOf(LspConfig.isFluidCloudImmersiveFpEnabled(context)) }
     var hideFpOnCapsule by remember(context) { mutableStateOf(LspConfig.isFluidCloudHideFpOnCapsule(context)) }
     var aodTranslucent by remember(context) { mutableStateOf(LspConfig.isFluidCloudAodNotifTranslucent(context)) }
-    var capsuleAlign by remember(context) { mutableStateOf(LspConfig.isFluidCloudCapsuleAlignEnabled(context)) }
-    var capsuleOffset by remember(context) { mutableIntStateOf(LspConfig.fluidCloudCapsuleOffset(context)) }
     var applying by remember { mutableStateOf(false) }
 
     val saveFailed = { Toast.makeText(context, R.string.fluid_appearance_save_failed, Toast.LENGTH_LONG).show() }
@@ -76,8 +74,6 @@ internal fun FluidCloudAppearanceSection() {
                 immersiveFp = LspConfig.isFluidCloudImmersiveFpEnabled(context)
                 hideFpOnCapsule = LspConfig.isFluidCloudHideFpOnCapsule(context)
                 aodTranslucent = LspConfig.isFluidCloudAodNotifTranslucent(context)
-                capsuleAlign = LspConfig.isFluidCloudCapsuleAlignEnabled(context)
-                capsuleOffset = LspConfig.fluidCloudCapsuleOffset(context)
                 applying = false
             }
         }
@@ -165,27 +161,6 @@ internal fun FluidCloudAppearanceSection() {
         )
     }
 
-    SettingsSection(title = stringResource(R.string.fluid_appearance_capsule_group))
-    SettingsGroup {
-        SettingsToggleRow(
-            title = stringResource(R.string.fluid_appearance_capsule_align_title),
-            summary = stringResource(R.string.fluid_appearance_capsule_align_summary),
-            checked = capsuleAlign,
-            interactionEnabled = !applying,
-            onCheckedChange = { checked ->
-                capsuleAlign = checked
-                save { LspConfig.setFluidCloudCapsuleAlignEnabled(context, checked) }
-            },
-        )
-        OffsetRow(
-            title = stringResource(R.string.fluid_appearance_capsule_offset_title),
-            hint = stringResource(R.string.fluid_appearance_capsule_offset_hint),
-            value = capsuleOffset,
-            enabled = !applying,
-            onChange = { next -> capsuleOffset = next; save { LspConfig.setFluidCloudCapsuleOffset(context, next) } },
-        )
-    }
-
     SettingsSection(title = stringResource(R.string.fluid_appearance_aod_group))
     SettingsGroup {
         SettingsToggleRow(
@@ -241,31 +216,6 @@ internal fun FluidCloudAppearanceSection() {
             onChange = { next -> blur = next; save { LspConfig.setFluidCloudBlurPercent(context, next) } },
         )
     }
-}
-
-/** Signed pixel offset slider for the capsule position knob (C17 `pref_offset_hint`). */
-@Composable
-private fun OffsetRow(
-    title: String,
-    hint: String? = null,
-    value: Int,
-    enabled: Boolean,
-    onChange: (Int) -> Unit,
-) {
-    var draft by remember(value) { mutableIntStateOf(value) }
-    SliderPreference(
-        value = draft.toFloat(),
-        onValueChange = { draft = it.toInt() },
-        title = title,
-        summary = hint,
-        valueText = if (draft > 0) "+$draft px" else "$draft px",
-        enabled = enabled,
-        valueRange = -150f..150f,
-        steps = 59,
-        onValueChangeFinished = {
-            if (draft != value) onChange(draft)
-        },
-    )
 }
 
 /**
