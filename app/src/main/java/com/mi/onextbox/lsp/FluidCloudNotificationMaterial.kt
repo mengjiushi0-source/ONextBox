@@ -91,7 +91,7 @@ internal class FluidCloudNotificationMaterial(
         if (refresh) {
             native.update(config, view.context,
                 (Reflect.callMethod(config, "getCornerRadius") as Number).toFloat(),
-                (Reflect.callMethod(config, "getRadiusWeight") as? Number)?.toFloat() ?: 0f, key)
+                (Reflect.callMethod(config, "getRadiusWeight") as? Number)?.toFloat() ?: 0f, key, proxy)
             state.key = key
             state.mix = Reflect.callMethod(config, "getPlatformMixConfig")
         }
@@ -265,7 +265,7 @@ internal class FluidCloudNotificationMaterial(
 
         fun newConfig(context: Context, radius: Float, weight: Float): Any =
             Reflect.newInstance(config, 0, 0, null, null, null, null, false, null, null, 0, null, 33554431)
-                .also { update(it, context, radius, weight, key(context, 0, 0, 0)) }
+                .also { update(it, context, radius, weight, key(context, 0, 0, 0), null) }
 
         fun mixForContext(context: Context): Any? =
             mix(manager(), mode.getField(key(context, 0, 0, 0).mode).get(null)!!)
@@ -323,7 +323,14 @@ internal class FluidCloudNotificationMaterial(
                     currentManager?.let { Reflect.callMethod(it, "useMotionBlur") == true } ?: false, "ONextBox Fluid Cloud")
         }
 
-        fun update(config: Any, context: Context, radius: Float, weight: Float, key: FluidCloudMaterialRules.StyleKey) {
+        fun update(
+            config: Any,
+            context: Context,
+            radius: Float,
+            weight: Float,
+            key: FluidCloudMaterialRules.StyleKey,
+            cardProxy: Any? = null,
+        ) {
             val selection = mode.getField(key.mode).get(null)!!
             val currentManager = manager()
             val source = reference(selection)
@@ -368,12 +375,29 @@ internal class FluidCloudNotificationMaterial(
             Reflect.callMethod(config, "setSupportMetaBall", source?.let { Reflect.getObjectField(it, "isSupportMetaBall") }
                 ?: (Reflect.callStaticMethod(feature, "isExpRegion") != true))
             if (currentManager != null) {
-                Reflect.callMethod(config, "setMotionBlurMixConfig",
-                    Reflect.callMethod(currentManager, "headsupCardMotionMixConfig", notificationCard, selection))
+                // C17 widened the head-up lookup with the row's own proxy; a missing
+                // signature must only drop motion blur, never the whole material config.
+                headsupMotionMix(currentManager, selection, cardProxy)?.let {
+                    Reflect.callMethod(config, "setMotionBlurMixConfig", it)
+                }
             }
             source?.let {
                 Reflect.callMethod(config, "setMotionBlurRadius", Reflect.callMethod(it, "getMotionBlurRadius"))
             }
+        }
+
+        /**
+         * C16 exposed `headsupCardMotionMixConfig(CardType, NotificationBlurMode)`; C17 adds the
+         * row's `ViewBlurProxy` as a third parameter. Resolve by passing whatever the live host
+         * accepts so a signature change cannot abort the notification material recipe.
+         */
+        private fun headsupMotionMix(manager: Any, selection: Any, proxy: Any?): Any? {
+            if (proxy != null) runCatching {
+                Reflect.callMethod(manager, "headsupCardMotionMixConfig", notificationCard, selection, proxy)
+            }.getOrNull()?.let { return it }
+            return runCatching {
+                Reflect.callMethod(manager, "headsupCardMotionMixConfig", notificationCard, selection)
+            }.getOrNull()
         }
 
         fun isBP(): Boolean = if (policy.parameterCount == 0) policy.invoke(null) == true else policy.invoke(null, false) == true
@@ -468,7 +492,7 @@ internal class FluidCloudNotificationMaterial(
             val view = owner.get() ?: return
             val next = native.key(view.context, bounds.width(), bounds.height(), revision)
             if (next == key) return
-            native.update(config, view.context, radius, weight, next)
+            native.update(config, view.context, radius, weight, next, proxy)
             Reflect.callMethod(config, "setCardType", 0)
             Reflect.callMethod(proxy, "applyBlurConfig")
             colorLayer = runCatching { native.colorLayer(view.context, radius) }
