@@ -32,6 +32,26 @@ class NotificationArchiveRulesTest {
         assertFalse(NotificationArchiveRules.archived(emptySet(), Target(10123, "com.example.chat", null)))
     }
 
+    @Test fun jsonWireFormatMatchesFreeShift() {
+        // FreeShift `vd1.java:205-214` writes `[uid, package, channel|null, archived]`.
+        assertEquals("[10123,\"com.example.chat\",null,true]", NotificationArchiveRules.encodeJson(appRule))
+        assertEquals(appRule, NotificationArchiveRules.decodeJson(NotificationArchiveRules.encodeJson(appRule)))
+        assertEquals(
+            "[10123,\"com.example.chat\",\"messages\",false]",
+            NotificationArchiveRules.encodeJson(channelRule),
+        )
+        assertEquals(channelRule, NotificationArchiveRules.decodeJson(NotificationArchiveRules.encodeJson(channelRule)))
+
+        assertNull(NotificationArchiveRules.decodeJson("not json"))
+        assertNull(NotificationArchiveRules.decodeJson("[1,\"pkg\",null]"))
+        assertNull(NotificationArchiveRules.decodeJson("[-1,\"pkg\",null,true]"))
+    }
+
+    @Test fun jsonRoundTripEscapesQuotesAndBackslashes() {
+        val tricky = Rule(7, "com.example.odd", "chan\"nel", true)
+        assertEquals(tricky, NotificationArchiveRules.decodeJson(NotificationArchiveRules.encodeJson(tricky)))
+    }
+
     @Test fun replacingARuleKeepsOneEntryPerIdentity() {
         val updated = NotificationArchiveRules.withRule(setOf(appRule), appRule.copy(archived = false))
         assertEquals(1, updated.size)

@@ -32,20 +32,14 @@ internal object NotificationArchiveSettings {
         ModernXposedPreferenceSync.setBooleanAndSync(context, VIEW_KEY, value)
 
     fun isArchivePreference(key: String?): Boolean =
-        key == null || key == KEY || key == VIEW_KEY || key == NotificationArchiveRules.STORAGE_KEY
+        key == null || key == KEY || key == VIEW_KEY || key == NotificationArchiveRules.STORAGE_KEY ||
+            NotificationArchiveStore.isStoreKey(key)
 
     fun rules(context: Context): Set<NotificationArchiveRules.Rule> =
-        NotificationArchiveRules.decode(
-            LspPreferenceStore.prefs(context)
-                .getStringSet(NotificationArchiveRules.STORAGE_KEY, emptySet()).orEmpty(),
-        )
+        NotificationArchiveStore.read(context)
 
     fun saveRules(context: Context, rules: Collection<NotificationArchiveRules.Rule>) {
-        check(
-            LspPreferenceStore.prefs(context).edit()
-                .putStringSet(NotificationArchiveRules.STORAGE_KEY, NotificationArchiveRules.encode(rules))
-                .commitOrReport(),
-        )
+        NotificationArchiveStore.write(context, rules)
     }
 
     // The framework snapshot is replaced atomically, so its identity is a sufficient cache key:

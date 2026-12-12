@@ -42,7 +42,12 @@ internal object NotificationArchiveHooker {
     }
 
     fun hook(loader: ClassLoader) = SystemUiHookActivation.installReversible(
-        TAG, setOf(NotificationArchiveSettings.KEY, NotificationArchiveRules.STORAGE_KEY),
+        TAG, setOf(
+            NotificationArchiveSettings.KEY,
+            NotificationArchiveRules.STORAGE_KEY,
+            NotificationArchiveStore.KEY_V2,
+            NotificationArchiveStore.KEY_V1,
+        ),
         NotificationArchiveSettings::enabledXposed,
     ) {
         RuntimeDiagnostics.measure("NotificationArchiveHooker.hook") { install(loader) }
