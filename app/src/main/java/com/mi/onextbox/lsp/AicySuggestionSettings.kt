@@ -37,7 +37,8 @@ internal object AicySuggestionSettings {
         LspPreferenceStore.prefs(context).getBoolean(ENHANCEMENT, enabled(context))
 
     fun sceneEnabled(context: Context, key: String): Boolean =
-        LspPreferenceStore.prefs(context).getBoolean(key, false)
+        // FreeShift y84.java:46 defaults every scene key to true; only the master switch is false.
+        LspPreferenceStore.prefs(context).getBoolean(key, true)
 
     fun setEnabled(context: Context, value: Boolean) =
         ModernXposedPreferenceSync.setBooleanAndSync(context, MASTER, value)
@@ -54,5 +55,5 @@ internal object AicySuggestionSettings {
 
     /** True only when the master, the enhancement switch and the scene itself are all on. */
     fun activeXposed(key: String): Boolean =
-        enabledXposed() && enhancedXposed() && HookConfigSnapshot.boolean(key, false) == true
+        enabledXposed() && enhancedXposed() && HookConfigSnapshot.boolean(key, true) == true
 }
