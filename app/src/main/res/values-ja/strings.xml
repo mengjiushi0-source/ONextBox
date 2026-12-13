@@ -120,9 +120,6 @@
     <string name="feature_international_notification_style_summary">固定通知やサイレント通知などのグローバル通知セクションを使用する</string>
     <string name="feature_fluid_cloud_title">フルイドクラウド</string>
     <string name="feature_fluid_cloud_entry_summary">質感・外観・機能拡張</string>
-    <string name="feature_fluid_cloud_card_group">カード</string>
-    <string name="feature_fluid_cloud_material_title">カードの質感を統一</string>
-    <string name="feature_fluid_cloud_material_failed">質感の設定を保存できません。もう一度お試しください</string>
     <string name="feature_fluid_cloud_battery_title">アイコン外の残量を維持</string>
     <string name="feature_fluid_cloud_battery_summary">フルイドクラウド表示中もバッテリーアイコン外の残量パーセントを維持</string>
     <string name="feature_group_control_center">コントロールセンター</string>

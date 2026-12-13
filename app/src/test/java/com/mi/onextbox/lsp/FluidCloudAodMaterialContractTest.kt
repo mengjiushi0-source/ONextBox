@@ -59,7 +59,7 @@ class FluidCloudAodMaterialContractTest {
         assertTrue(material.contains("aod.releaseAll()"))
         assertTrue(material.contains("panels.keys.toList().forEach(::releasePanelAod)"))
         assertTrue(material.contains("api().applyAod(config, mode, 0f)"))
-        assertTrue(material.contains("HotReloadLifecycle.isRetiring || !LspConfig.isFluidCloudMaterialEnabledXposed()"))
+        assertTrue(material.contains("HotReloadLifecycle.isRetiring || !LspConfig.isFluidCloudAppearanceTuningEnabledXposed()"))
     }
 
     @Test fun noGlobalDozePolicyOrRealNotificationTypeIsRewritten() {
@@ -76,7 +76,7 @@ class FluidCloudAodMaterialContractTest {
         val hook = source("FluidCloudMaterialHooker.kt")
             .substringAfter("private fun installNormalNotificationAod(")
             .substringBefore("private fun installPanelMaterial(")
-        assertTrue(hook.contains("if (enabled() && getStart.invoke(nativeColor) !== empty) nativeColor else null"))
+        assertTrue(hook.contains("if (panelEnabled() && getStart.invoke(nativeColor) !== empty) nativeColor else null"))
         assertTrue(hook.contains("scope.duringUpdate(activeColor) { chain.proceed() }"))
         assertTrue(hook.contains("scope.preservesColor(chain.thisObject)"))
         assertTrue(hook.contains("getStart.invoke(chain.thisObject)"))

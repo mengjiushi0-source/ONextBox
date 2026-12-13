@@ -314,9 +314,6 @@
     <string name="feature_international_notification_style_summary">启用国际版的置顶与静音通知分类样式</string>
     <string name="feature_fluid_cloud_title">流体云</string>
     <string name="feature_fluid_cloud_entry_summary">材质、外观与功能扩展</string>
-    <string name="feature_fluid_cloud_card_group">卡片</string>
-    <string name="feature_fluid_cloud_material_title">统一卡片材质</string>
-    <string name="feature_fluid_cloud_material_failed">无法保存材质设置，请重试</string>
     <string name="fluid_appearance_group">外观调节</string>
     <string name="fluid_appearance_tuning_title">启用外观调节</string>
     <string name="fluid_appearance_tuning_summary">在原生材质之上调节卡片不透明度与模糊强度</string>

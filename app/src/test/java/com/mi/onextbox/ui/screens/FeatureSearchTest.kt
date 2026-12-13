@@ -308,15 +308,12 @@ class FeatureSearchTest {
             assertEquals(FeaturePageMode.QuickAppServices, destinations.single().page)
         }
     }
-    @Test fun fluidCloudMaterialIsSearchableOnItsOwnPage() {
+    @Test fun fluidCloudEntriesAreSearchableOnTheirOwnPage() {
         assertTrue(FeaturePageMode.SystemUiFluidCloud.isNestedPage)
         val destinations = FeatureSearchIndex.entries.filter { it.page == FeaturePageMode.SystemUiFluidCloud }
-        assertEquals(7, destinations.size)
+        assertEquals(5, destinations.size)
         val category = destinations.single { it.title == com.mi.onextbox.R.string.feature_fluid_cloud_title }
         assertEquals(com.mi.onextbox.R.string.feature_fluid_cloud_entry_summary, category.description)
-        assertTrue(destinations.any { it.title == com.mi.onextbox.R.string.feature_fluid_cloud_card_group })
-        val material = destinations.single { it.title == com.mi.onextbox.R.string.feature_fluid_cloud_material_title }
-        assertEquals(0, material.description)
         assertTrue(destinations.any { it.title == com.mi.onextbox.R.string.fluid_media_blacklist_title })
         val browser = destinations.single { it.title == com.mi.onextbox.R.string.fluid_browser_title }
         assertEquals(com.mi.onextbox.R.string.fluid_browser_summary, browser.description)

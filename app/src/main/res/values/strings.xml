@@ -148,9 +148,6 @@
     <string name="feature_international_notification_style_summary">Use global notification sections, including pinned and silent notifications</string>
     <string name="feature_fluid_cloud_title">Fluid Cloud</string>
     <string name="feature_fluid_cloud_entry_summary">Materials, appearance and feature extensions</string>
-    <string name="feature_fluid_cloud_card_group">Cards</string>
-    <string name="feature_fluid_cloud_material_title">Unify card material</string>
-    <string name="feature_fluid_cloud_material_failed">Unable to save the material setting. Please try again</string>
     <string name="fluid_appearance_group">Appearance tuning</string>
     <string name="fluid_appearance_tuning_title">Enable appearance tuning</string>
     <string name="fluid_appearance_tuning_summary">Adjust card opacity and blur strength on top of the native material</string>

@@ -16,7 +16,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mi.onextbox.R
-import com.mi.onextbox.lsp.LspConfig
 import com.mi.onextbox.lsp.FluidCloudBrowserSettings
 import com.mi.onextbox.lsp.FluidCloudMediaSettings
 import com.mi.onextbox.lsp.FluidCloudRecentsSettings
@@ -36,8 +35,6 @@ internal fun FluidCloudFeaturesPage(onOpen: (FeaturePageMode) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    var enabled by remember(context) { mutableStateOf(LspConfig.isFluidCloudMaterialEnabled(context)) }
-    var applying by remember { mutableStateOf(false) }
     var mediaEnabled by remember(context) { mutableStateOf(FluidCloudMediaSettings.isEnabled(context)) }
     var mediaCount by remember(context) { mutableStateOf(FluidCloudMediaSettings.packages(context).size) }
     var mediaApplying by remember { mutableStateOf(false) }
@@ -48,7 +45,6 @@ internal fun FluidCloudFeaturesPage(onOpen: (FeaturePageMode) -> Unit) {
     DisposableEffect(context, owner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                if (!applying) enabled = LspConfig.isFluidCloudMaterialEnabled(context)
                 if (!mediaApplying) mediaEnabled = FluidCloudMediaSettings.isEnabled(context)
                 mediaCount = FluidCloudMediaSettings.packages(context).size
             }
@@ -82,37 +78,6 @@ internal fun FluidCloudFeaturesPage(onOpen: (FeaturePageMode) -> Unit) {
             owner.lifecycle.removeObserver(observer)
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
         }
-    }
-    SettingsSection(title = stringResource(R.string.feature_fluid_cloud_card_group))
-    SettingsGroup {
-        SettingsToggleRow(
-            title = stringResource(R.string.feature_fluid_cloud_material_title),
-            summary = "",
-            checked = enabled,
-            onCheckedChange = { checked ->
-                if (applying) return@SettingsToggleRow
-                applying = true
-                enabled = checked
-                scope.launch {
-                    try {
-                        val success = withContext(Dispatchers.IO) {
-                            LspConfig.setFluidCloudMaterialEnabled(context, checked)
-                            LspConfig.isFluidCloudMaterialEnabled(context) == checked
-                        }
-                        if (!success) {
-                            Toast.makeText(context, R.string.feature_fluid_cloud_material_failed, Toast.LENGTH_LONG).show()
-                        }
-                    } catch (cancel: CancellationException) {
-                        throw cancel
-                    } catch (_: Exception) {
-                        Toast.makeText(context, R.string.feature_fluid_cloud_material_failed, Toast.LENGTH_LONG).show()
-                    } finally {
-                        enabled = LspConfig.isFluidCloudMaterialEnabled(context)
-                        applying = false
-                    }
-                }
-            },
-        )
     }
     FluidCloudAppearanceSection()
     SettingsSection(title = stringResource(R.string.fluid_media_group))

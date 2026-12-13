@@ -120,9 +120,6 @@
     <string name="feature_international_notification_style_summary">고정 및 자동 알림을 포함한 전체 알림 섹션 사용</string>
     <string name="feature_fluid_cloud_title">플루이드 클라우드</string>
     <string name="feature_fluid_cloud_entry_summary">재질, 외관 및 기능 확장</string>
-    <string name="feature_fluid_cloud_card_group">카드</string>
-    <string name="feature_fluid_cloud_material_title">카드 재질 통일</string>
-    <string name="feature_fluid_cloud_material_failed">재질 설정을 저장할 수 없습니다. 다시 시도하세요</string>
     <string name="feature_fluid_cloud_battery_title">아이콘 밖의 배터리 잔량 유지</string>
     <string name="feature_fluid_cloud_battery_summary">플루이드 클라우드 표시 중에도 배터리 아이콘 밖의 잔량 백분율 유지</string>
     <string name="feature_group_control_center">제어 센터</string>

@@ -1,7 +1,5 @@
 package com.mi.onextbox.lsp
 
-import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -25,26 +23,16 @@ internal fun fluidCloudAnimationPolicy(loader: ClassLoader): java.lang.reflect.M
 internal object FluidCloudMaterialHooker {
     private const val TAG = "ONextBox-FluidMaterial"
     private const val STATE = "fluid-material:views"
-    private val installed = ConcurrentHashMap.newKeySet<ClassLoader>()
-    private val pluginLoaders = ConcurrentHashMap.newKeySet<ClassLoader>()
     private val diagnosed = ConcurrentHashMap.newKeySet<String>()
     private val applied = ConcurrentHashMap.newKeySet<String>()
     private lateinit var material: FluidCloudNotificationMaterial
-    private lateinit var expandedMaterial: FluidCloudExpandedMaterialHooks
-    @Volatile private var materialHooksInstalled = false
 
     fun hook(loader: ClassLoader) {
-        // The plugin factory can run before the feature is enabled. Record its loader
-        // here so the first live enable can bind an already loaded plugin.
-        HotReloadLifecycle.registerReplay("fluid-material:plugins",
-            capture = { pluginLoaders.toTypedArray() },
-            replay = { saved -> (saved as? Array<*>)?.filterIsInstance<ClassLoader>()?.forEach(::rememberPlugin) })
-        watchPluginFactory(loader)
-        // Panel cards must follow the ordinary notification recipe from the C17 appearance
-        // switches alone, without the global unified-material toggle.
+        // Panel cards follow the ordinary notification recipe from the C17 appearance switches
+        // alone; the former global unified-material toggle has been removed.
         SystemUiHookActivation.install(
             STATE,
-            setOf(LspConfig.KEY_FLUID_CLOUD_MATERIAL, LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING),
+            setOf(LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING),
             ::panelEnabled,
         ) {
             installMaterialHooks(loader)
@@ -53,45 +41,12 @@ internal object FluidCloudMaterialHooker {
 
     private fun installMaterialHooks(loader: ClassLoader) {
         material = FluidCloudNotificationMaterial(loader, ::diagnose, ::panelEnabled)
-        expandedMaterial = FluidCloudExpandedMaterialHooks(::enabled, ::logged, ::diagnose)
         HotReloadLifecycle.register(STATE,
             capture = { material.captureReloadState() },
             detach = { material.releaseAll() },
             restore = { material.restoreReloadState(it) })
-        HotReloadLifecycle.registerReplay("fluid-material:expanded-backgrounds",
-            capture = { expandedMaterial.captureReloadState() },
-            replay = { expandedMaterial.restoreReloadState(it) })
         installNormalNotificationAod(loader)
         installPanelMaterial(loader)
-        installFlashlightMaterial(loader)
-        materialHooksInstalled = true
-        pluginLoaders.forEach(::installPlugin)
-    }
-
-    private fun rememberPlugin(loader: ClassLoader) {
-        pluginLoaders += loader
-        if (materialHooksInstalled) installPlugin(loader)
-    }
-
-    private fun watchPluginFactory(loader: ClassLoader) {
-        runCatching {
-            val factory = Reflect.findClass("com.android.systemui.shared.plugins.PluginInstance\$PluginFactory", loader)
-            for (name in listOf("createClassLoader", "createPluginContext")) {
-                val method = factory.getDeclaredMethod(name)
-                ModernHookRegistry.installFast("$TAG:factory:$name", method, XposedInterface.Hooker { chain ->
-                    val result = chain.proceed()
-                    runCatching {
-                        val info = Reflect.getObjectField(requireNotNull(chain.thisObject), "pluginAppInfo") as? ApplicationInfo
-                        if (info?.packageName == FluidCloudMaterialRules.PLUGIN_PACKAGE) {
-                            val pluginLoader = (result as? ClassLoader) ?: (result as? Context)?.classLoader
-                            pluginLoader?.let(::rememberPlugin)
-                        }
-                    }.onFailure { diagnose("Plugin material hook unavailable", it) }
-                    result
-                })
-            }
-            HookLog.i(TAG, "Watching native Fluid Cloud plugin loader")
-        }.onFailure { diagnose("Cannot observe Fluid Cloud plugin", it) }
     }
 
     private fun installNormalNotificationAod(loader: ClassLoader) = runCatching {
@@ -123,7 +78,7 @@ internal object FluidCloudMaterialHooker {
             // Keep the real fraction for setAodState, dirty tracking and native stack caches.
             // EMPTY is used when no supported native renderer exists; retain its AOD fallback.
             val nativeColor = chain.getArg(0)
-            val activeColor = if (enabled() && getStart.invoke(nativeColor) !== empty) nativeColor else null
+            val activeColor = if (panelEnabled() && getStart.invoke(nativeColor) !== empty) nativeColor else null
             scope.duringUpdate(activeColor) { chain.proceed() }
         })
         ModernHookRuntime.requireModule().deoptimize(getColor)
@@ -327,102 +282,9 @@ internal object FluidCloudMaterialHooker {
         }.onFailure { diagnose("Panel background dispatch hook unavailable", it) }
     }
 
-    private fun installFlashlightMaterial(loader: ClassLoader) = runCatching {
-        val flashlight = FluidCloudFlashlightMaterial(::enabled, material::flashlightMix)
-        val target = Reflect.findClass("com.oplus.systemui.qs.detail.flashlight.FlashlightCardBgDrawableUtils", loader)
-        val method = target.getDeclaredMethod("create", View::class.java)
-        ModernHookRegistry.installFast("$TAG:qs:flashlight", method, XposedInterface.Hooker { chain ->
-            val original = chain.proceed()
-            val view = chain.getArg(0) as? View ?: return@Hooker original
-            if (!enabled()) {
-                material.release(view)
-                return@Hooker original
-            }
-            runCatching {
-                if (original is Drawable && material.available(view) &&
-                    flashlight.apply(original, view.context)) {
-                    logged("qs", "Flashlight native corner/launch chain retained; notification color inputs applied")
-                }
-            }.onFailure { diagnose("Cannot update control-center card", it) }
-            // Returning a generic MaterialDrawable hides PathCornerDrawable from the
-            // launch controller, causing its 53dp fallback radius and an end-frame snap.
-            original
-        })
-        val caller = Reflect.findClass("com.oplus.systemui.qs.detail.flashlight.OplusQSFlashlightDetailView", loader)
-        caller.declaredMethods.filter { it.name in listOf("inflateSecondaryLayout", "onConfigurationChanged") }
-            .forEach { runCatching { ModernHookRuntime.requireModule().deoptimize(it) } }
-    }.onFailure { diagnose("Control-center flashlight material hook unavailable", it) }
-
-    private fun installPlugin(loader: ClassLoader) {
-        if (HotReloadLifecycle.isRetiring) return
-        if (!installed.add(loader)) return
-        val prefix = "$TAG:plugin:${System.identityHashCode(loader)}"
-        // Do not clear native template layers if this plugin's replacement inputs failed.
-        if (expandedMaterial.install(loader, prefix).isFailure) return
-        installTemplates(loader, prefix)
-        FluidCloudTemplateMaterialHooks.install(loader, prefix, material, ::enabled, ::logged, ::diagnose)
-    }
-
-    private fun installTemplates(loader: ClassLoader, prefix: String) {
-        runCatching {
-            val target = Reflect.findClassIfExists(FluidCloudMaterialRules.SINGLE_BACKGROUND, loader)
-                ?: Reflect.findClass("${FluidCloudMaterialRules.PAGE_PACKAGE}.SingleCardPage\$bind\$1\$5\$4", loader)
-            val method = target.getDeclaredMethod("invokeSuspend", Any::class.java)
-            ModernHookRegistry.installFast("$prefix:single", method, XposedInterface.Hooker { chain ->
-                val result = chain.proceed()
-                runCatching {
-                    val page = Reflect.getObjectField(requireNotNull(chain.thisObject), "this\$0")!!
-                    clearTemplate(Reflect.getObjectField(page, "k") as View)
-                }.onFailure { diagnose("Cannot clear single-card template background", it) }
-                result
-            })
-        }.onFailure { diagnose("Single-card template hook unavailable", it) }
-        runCatching {
-            // ColorOS 17 removed the C16 mini-card collector. The page itself no longer matches the
-            // collector shape, so keep the native mini-card background rather than clearing it blind.
-            val target = Reflect.findClassIfExists(FluidCloudMaterialRules.MINI_BACKGROUND, loader)
-            if (target == null) {
-                logged("mini:absent", "Mini-card collector absent on this host; native background retained")
-                return@runCatching
-            }
-            val method = target.declaredMethods.single { it.name == "a" && it.parameterCount == 2 }
-            ModernHookRegistry.installFast("$prefix:mini", method, XposedInterface.Hooker { chain ->
-                val result = chain.proceed()
-                runCatching {
-                    val receiver = requireNotNull(chain.thisObject)
-                    val branch = Reflect.getObjectField(receiver, "b") as Int
-                    if (FluidCloudMaterialRules.shouldClearMiniBackground(enabled(), branch)) {
-                        val page = Reflect.getObjectField(receiver, "c")!!
-                        clearTemplate(Reflect.getObjectField(page, "k") as View)
-                    }
-                }.onFailure { diagnose("Cannot clear mini-card template background", it) }
-                result
-            })
-        }.onFailure { diagnose("Mini-card template hook unavailable", it) }
-    }
-
-    private fun clearTemplate(view: View) {
-        if (expandedMaterial.retainBackground(view)) return
-        if (enabled() && material.available(view)) material.clearTemplate(view)
-    }
-
-    @Suppress("DiscouragedApi")
-    private fun dimension(context: Context, name: String, packageName: String): Float {
-        val id = context.resources.getIdentifier(name, "dimen", packageName)
-        require(id != 0) { "Missing native dimension $name" }
-        return context.resources.getDimension(id)
-    }
-
-    private fun enabled() = !HotReloadLifecycle.isRetiring && LspConfig.isFluidCloudMaterialEnabledXposed()
-
-    /**
-     * Notification shade cards follow the ordinary notification material for either switch, so the
-     * C17 appearance tuning alone reproduces the unified card without the global toggle.
-     */
-    private fun panelEnabled() = !HotReloadLifecycle.isRetiring && FluidCloudMaterialRules.usePanelMaterial(
-        LspConfig.isFluidCloudMaterialEnabledXposed(),
-        LspConfig.isFluidCloudAppearanceTuningEnabledXposed(),
-    )
+    /** Notification shade cards follow the ordinary notification material from the C17 tuning. */
+    private fun panelEnabled() = !HotReloadLifecycle.isRetiring &&
+        FluidCloudMaterialRules.usePanelMaterial(LspConfig.isFluidCloudAppearanceTuningEnabledXposed())
     private fun logged(key: String, message: String) {
         if (applied.add(key)) HookLog.i(TAG, message)
     }

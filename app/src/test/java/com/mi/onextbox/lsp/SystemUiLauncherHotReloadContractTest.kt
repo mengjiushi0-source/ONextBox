@@ -72,9 +72,7 @@ class SystemUiLauncherHotReloadContractTest {
     }
 
     @Test fun nativePluginHooksHavePreCommitReplayOwners() {
-        assertContains("FluidCloudMaterialHooker.kt", "registerReplay(\"fluid-material:plugins\"", "forEach(::installPlugin)")
         assertContains("SystemUiRedOneHooker.kt", "registerReplay(\"red-one:plugins\"", "forEach(::installPersonalityClockHooks)")
-        assertContains("FluidCloudTemplateMaterialHooks.kt", "registerReplay(\"\$prefix:template-state\"", "Bundle(state.original)")
     }
 
     @Test fun launcherStartupOnlyHooksAreReplayedWithoutCallingApplicationOnCreate() {

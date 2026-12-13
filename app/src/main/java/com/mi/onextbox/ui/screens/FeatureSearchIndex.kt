@@ -238,8 +238,6 @@ internal object FeatureSearchIndex {
         Entry(FeaturePageMode.SystemUiStatusBarInteraction, R.string.feature_status_bar_remove_to_top_whitelist_title, R.string.feature_status_bar_remove_to_top_whitelist_summary),
         Entry(FeaturePageMode.SystemUiStatusBarInteraction, R.string.status_bar_keep_title, R.string.status_bar_keep_summary),
         Entry(FeaturePageMode.SystemUiFluidCloud, R.string.feature_fluid_cloud_title, R.string.feature_fluid_cloud_entry_summary),
-        Entry(FeaturePageMode.SystemUiFluidCloud, R.string.feature_fluid_cloud_card_group),
-        Entry(FeaturePageMode.SystemUiFluidCloud, R.string.feature_fluid_cloud_material_title),
         Entry(FeaturePageMode.SystemUiFluidCloud, R.string.fluid_browser_title, R.string.fluid_browser_summary),
         Entry(FeaturePageMode.SystemUiFluidCloud, R.string.fluid_media_blacklist_title, R.string.fluid_media_blacklist_summary),
         Entry(FeaturePageMode.SystemUiFluidCloud, R.string.fluid_recents_group),

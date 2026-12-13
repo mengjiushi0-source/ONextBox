@@ -27,12 +27,10 @@ internal object FluidCloudMaterialRules {
         enabled && cardType == CUSTOM_CARD
 
     /**
-     * Notification shade cards follow the ordinary notification recipe when either the unified
-     * material toggle or the C17 appearance tuning is on, so the ported appearance switches alone
-     * reproduce the unified card.
+     * Notification shade cards follow the ordinary notification recipe whenever the C17 appearance
+     * tuning is on.
      */
-    fun usePanelMaterial(materialEnabled: Boolean, appearanceTuning: Boolean): Boolean =
-        materialEnabled || appearanceTuning
+    fun usePanelMaterial(appearanceTuning: Boolean): Boolean = appearanceTuning
 
     fun shouldClearMiniBackground(enabled: Boolean, branch: Int): Boolean = enabled && branch != 0
 

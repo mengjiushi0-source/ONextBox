@@ -120,9 +120,6 @@
     <string name="feature_international_notification_style_summary">Sử dụng các phần thông báo chung, bao gồm thông báo được ghim và thông báo im lặng</string>
     <string name="feature_fluid_cloud_title">Fluid Cloud</string>
     <string name="feature_fluid_cloud_entry_summary">Chất liệu, giao diện và mở rộng tính năng</string>
-    <string name="feature_fluid_cloud_card_group">Thẻ</string>
-    <string name="feature_fluid_cloud_material_title">Đồng nhất chất liệu thẻ</string>
-    <string name="feature_fluid_cloud_material_failed">Không thể lưu cài đặt chất liệu. Vui lòng thử lại</string>
     <string name="feature_fluid_cloud_battery_title">Giữ phần trăm pin ngoài biểu tượng</string>
     <string name="feature_fluid_cloud_battery_summary">Giữ phần trăm pin ngoài biểu tượng pin khi Fluid Cloud xuất hiện</string>
     <string name="feature_group_control_center">Trung tâm điều khiển</string>

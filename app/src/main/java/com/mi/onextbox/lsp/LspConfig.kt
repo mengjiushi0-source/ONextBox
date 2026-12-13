@@ -150,24 +150,6 @@ object LspConfig {
         SETTINGS_FLUID_CLOUD_BATTERY, KEY_FLUID_CLOUD_BATTERY, false,
     )
 
-    internal const val KEY_FLUID_CLOUD_MATERIAL = "systemui_fluid_cloud_unified_material"
-    private const val PROP_FLUID_CLOUD_MATERIAL = "oost.$KEY_FLUID_CLOUD_MATERIAL"
-    private const val PERSIST_PROP_FLUID_CLOUD_MATERIAL = "persist.sys.$PROP_FLUID_CLOUD_MATERIAL"
-    private const val SETTINGS_FLUID_CLOUD_MATERIAL = "oost_$KEY_FLUID_CLOUD_MATERIAL"
-
-    fun isFluidCloudMaterialEnabled(context: Context): Boolean =
-        LspPreferenceStore.readBoolean(context, KEY_FLUID_CLOUD_MATERIAL, false)
-
-    fun setFluidCloudMaterialEnabled(context: Context, enabled: Boolean) {
-        setSyncedBooleanPreference(context, KEY_FLUID_CLOUD_MATERIAL, enabled,
-            listOf(PERSIST_PROP_FLUID_CLOUD_MATERIAL, PROP_FLUID_CLOUD_MATERIAL), SETTINGS_FLUID_CLOUD_MATERIAL)
-    }
-
-    fun isFluidCloudMaterialEnabledXposed(): Boolean = readXposedBoolean(
-        PERSIST_PROP_FLUID_CLOUD_MATERIAL, PROP_FLUID_CLOUD_MATERIAL,
-        SETTINGS_FLUID_CLOUD_MATERIAL, KEY_FLUID_CLOUD_MATERIAL, false,
-    )
-
     // ---- Fluid Cloud appearance tuning ----------------------------------
 
     internal const val KEY_FLUID_CLOUD_APPEARANCE_TUNING = "systemui_fluid_cloud_appearance_tuning"
@@ -3145,11 +3127,6 @@ object LspConfig {
             value = if (isFluidCloudBatteryEnabled(context)) "1" else "0",
             propertyKeys = listOf(PERSIST_PROP_FLUID_CLOUD_BATTERY, PROP_FLUID_CLOUD_BATTERY),
             settingsGlobalKey = SETTINGS_FLUID_CLOUD_BATTERY,
-        )
-        syncScalarState(
-            value = if (isFluidCloudMaterialEnabled(context)) "1" else "0",
-            propertyKeys = listOf(PERSIST_PROP_FLUID_CLOUD_MATERIAL, PROP_FLUID_CLOUD_MATERIAL),
-            settingsGlobalKey = SETTINGS_FLUID_CLOUD_MATERIAL,
         )
         syncScalarState(
             value = if (isRoundNotificationClearButtonEnabled(context)) "1" else "0",

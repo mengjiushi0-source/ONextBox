@@ -51,7 +51,7 @@ class SystemUiInactiveHooksContractTest {
 
     @Test fun remainingNotificationAndKeyguardHooksAreInstalledOnlyWhenNeeded() {
         val groups = mapOf(
-            "FluidCloudMaterialHooker" to "LspConfig.KEY_FLUID_CLOUD_MATERIAL",
+            "FluidCloudMaterialHooker" to "LspConfig.KEY_FLUID_CLOUD_APPEARANCE_TUNING",
             "RotationSuggestionHooker" to "RotationSuggestionSettings::enabledXposed",
             "SideVolumeAppearanceHooker" to "SideVolumeAppearanceSettings::enabledXposed",
             "HideNotificationClearHooker" to "HideNotificationClearSettings::enabledXposed",
@@ -71,9 +71,6 @@ class SystemUiInactiveHooksContractTest {
             val entry = source(hook).substringAfter("SystemUiHookActivation.$api(", "").substringBefore("\n    private fun")
             assertTrue(hook, entry.contains(preference))
         }
-        val fluid = source("FluidCloudMaterialHooker")
-        assertTrue(fluid.contains("if (materialHooksInstalled) installPlugin(loader)"))
-        assertTrue(fluid.contains("pluginLoaders.forEach(::installPlugin)"))
         assertTrue(source("PowerIndicatorHooker").contains("if (enabled()) roots.toList().forEach(::bind) else detachOwners()"))
     }
 

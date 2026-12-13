@@ -62,7 +62,6 @@ internal class EnabledFeatureActions {
         R.string.feature_file_manager_native_picker_title to { context, enabled -> LspConfig.setFileManagerNativePickerEnabled(context, enabled) },
         R.string.file_manager_default_title to { context, enabled -> DefaultFileManagerSettings.setEnabled(context, enabled) },
         R.string.feature_fluid_cloud_battery_title to { context, enabled -> LspConfig.setFluidCloudBatteryEnabled(context, enabled) },
-        R.string.feature_fluid_cloud_material_title to { context, enabled -> LspConfig.setFluidCloudMaterialEnabled(context, enabled) },
         R.string.fluid_recents_title to { context, enabled -> FluidCloudRecentsSettings.setEnabled(context, enabled) },
         R.string.status_bar_keep_title to { context, enabled -> StatusBarKeepSettings.setEnabled(context, enabled) },
         R.string.carrier_name_title to { context, enabled -> CarrierNameSettings.setEnabled(context, enabled) },

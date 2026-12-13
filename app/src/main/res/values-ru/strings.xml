@@ -120,9 +120,6 @@
     <string name="feature_international_notification_style_summary">Использовать глобальные разделы уведомлений, включая закрепленные и автоматические уведомления</string>
     <string name="feature_fluid_cloud_title">Fluid Cloud</string>
     <string name="feature_fluid_cloud_entry_summary">Материалы, оформление и расширение функций</string>
-    <string name="feature_fluid_cloud_card_group">Карточки</string>
-    <string name="feature_fluid_cloud_material_title">Единый материал карточек</string>
-    <string name="feature_fluid_cloud_material_failed">Не удалось сохранить настройку материала. Повторите попытку</string>
     <string name="feature_fluid_cloud_battery_title">Сохранять процент вне значка батареи</string>
     <string name="feature_fluid_cloud_battery_summary">Сохранять процент заряда вне значка батареи при показе Fluid Cloud</string>
     <string name="feature_group_control_center">Центр управления</string>

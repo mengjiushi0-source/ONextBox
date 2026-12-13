@@ -17,7 +17,6 @@ internal object SystemUiHookDispatcher {
             blurPercent = LspConfig::fluidCloudBlurPercentXposed,
             highlightFollowsMedia = LspConfig::isFluidCloudHighlightFollowsMediaXposed,
             mediaCoverColor = MediaCoverColor::current,
-            materialEnabled = LspConfig::isFluidCloudMaterialEnabledXposed,
             removeLockscreenMask = LspConfig::isFluidCloudRemoveLockscreenMaskXposed,
             removeShadeMask = LspConfig::isFluidCloudRemoveShadeMaskXposed,
             logged = { _, message -> HookLog.i("ONextBox-FluidTuning", message) },

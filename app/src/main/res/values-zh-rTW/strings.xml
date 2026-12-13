@@ -125,9 +125,6 @@
     <string name="feature_international_notification_style_summary">啟用國際版的置頂與靜音通知分類樣式</string>
     <string name="feature_fluid_cloud_title">流體雲</string>
     <string name="feature_fluid_cloud_entry_summary">材質、外觀與功能擴充</string>
-    <string name="feature_fluid_cloud_card_group">卡片</string>
-    <string name="feature_fluid_cloud_material_title">統一卡片材質</string>
-    <string name="feature_fluid_cloud_material_failed">無法儲存材質設定，請重試</string>
     <string name="feature_fluid_cloud_battery_title">保留圖示外電量</string>
     <string name="feature_fluid_cloud_battery_summary">流體雲顯示時保留圖示外的電量百分比</string>
     <string name="feature_group_control_center">控制中心</string>

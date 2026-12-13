@@ -62,7 +62,6 @@ internal class FluidCloudLockMixEngine(
     private val enabled: () -> Boolean,
     private val lockscreenOpacity: () -> Int,
     private val immersiveOpacity: () -> Int = { FluidCloudAppearanceRules.DEF_OPACITY_IMMERSIVE },
-    private val materialEnabled: () -> Boolean,
     private val removeLockscreenMask: () -> Boolean = { FluidCloudAppearanceRules.DEF_REMOVE_LOCKSCREEN_MASK },
     private val removeShadeMask: () -> Boolean = { FluidCloudAppearanceRules.DEF_REMOVE_SHADE_MASK },
     private val mixBuilder: FluidCloudMixBuilder,
@@ -966,7 +965,7 @@ internal class FluidCloudLockMixEngine(
         return view.javaClass.name == CLS_CUSTOM_ROW
     }
 
-    private fun active(): Boolean = enabled() && !materialEnabled()
+    private fun active(): Boolean = enabled()
 
     private fun modified(): Boolean =
         !FluidCloudAppearanceRules.isLockscreenStockAppearance(lockscreenOpacity(), removeLockscreenMask())

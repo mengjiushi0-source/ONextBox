@@ -108,7 +108,6 @@ internal object EnabledFeatureCatalog {
         Entry(R.string.feature_file_manager_native_picker_title, FeaturePageMode.FileManager) { context -> LspConfig.isFileManagerNativePickerEnabled(context) },
         Entry(R.string.file_manager_default_title, FeaturePageMode.FileManager) { context -> DefaultFileManagerSettings.enabled(context) },
         Entry(R.string.feature_fluid_cloud_battery_title, FeaturePageMode.SystemUiStatusBarBattery) { context -> LspConfig.isFluidCloudBatteryEnabled(context) },
-        Entry(R.string.feature_fluid_cloud_material_title, FeaturePageMode.SystemUiFluidCloud) { context -> LspConfig.isFluidCloudMaterialEnabled(context) },
         Entry(R.string.fluid_media_blacklist_title, FeaturePageMode.SystemUiFluidCloud) { context -> FluidCloudMediaSettings.isEnabled(context) },
         Entry(R.string.fluid_browser_title, FeaturePageMode.SystemUiFluidCloud) { context -> FluidCloudBrowserSettings.isEnabled(context) },
         Entry(R.string.fluid_recents_title, FeaturePageMode.SystemUiFluidCloud) { context -> FluidCloudRecentsSettings.isEnabled(context) },

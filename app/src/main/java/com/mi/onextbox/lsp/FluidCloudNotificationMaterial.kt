@@ -19,7 +19,7 @@ import java.util.WeakHashMap
 internal class FluidCloudNotificationMaterial(
     private val loader: ClassLoader,
     private val report: (String, Throwable) -> Unit,
-    private val panelEnabled: () -> Boolean = { LspConfig.isFluidCloudMaterialEnabledXposed() },
+    private val panelEnabled: () -> Boolean = { LspConfig.isFluidCloudAppearanceTuningEnabledXposed() },
 ) {
     private var nativeApi: NativeApi? = null
     private val backgrounds = WeakHashMap<View, WeakReference<MaterialDrawable>>()
@@ -502,7 +502,7 @@ internal class FluidCloudNotificationMaterial(
         }
 
         override fun draw(canvas: Canvas) {
-            if (HotReloadLifecycle.isRetiring || !LspConfig.isFluidCloudMaterialEnabledXposed() || blurDisabled()) {
+            if (HotReloadLifecycle.isRetiring || !LspConfig.isFluidCloudAppearanceTuningEnabledXposed() || blurDisabled()) {
                 runCatching { Reflect.callMethod(proxy, "setBlurEnabled", false) }
                 fallback?.draw(canvas)
                 return
