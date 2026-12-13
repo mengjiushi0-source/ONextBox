@@ -93,39 +93,6 @@ internal object FluidCloudTemplateMaterialHooks {
             }
         }
 
-        fun firstView(holder: Any?): View? {
-            if (holder == null) return null
-            if (holder is View) return holder
-            for (field in holder.javaClass.declaredFields) {
-                if (!View::class.java.isAssignableFrom(field.type)) continue
-                val value = runCatching {
-                    field.isAccessible = true
-                    field.get(holder) as? View
-                }.getOrNull()
-                if (value != null) return value
-            }
-            return null
-        }
-
-        /** C17 re-obfuscated the holder fields; identify the wrapper factory by its shape. */
-        fun findInteractor(holder: Any?): Any? {
-            if (holder == null) return null
-            for (field in holder.javaClass.declaredFields) {
-                if (field.type.isPrimitive) continue
-                val value = runCatching {
-                    field.isAccessible = true
-                    field.get(holder)
-                }.getOrNull() ?: continue
-                val factory = runCatching {
-                    value.javaClass.declaredMethods.any {
-                        it.name == "F" && it.parameterCount == 1 && it.parameterTypes[0] == View::class.java
-                    }
-                }.getOrDefault(false)
-                if (factory) return value
-            }
-            return null
-        }
-
         // The container path also covers built-in templates whose wrapper f() has been
         // inlined. Unlike enum size alone, these hosts definitively identify expanded cards.
         for ((hostName, methodName, itemField, viewField, repoField) in listOf(
@@ -137,14 +104,10 @@ internal object FluidCloudTemplateMaterialHooks {
             ModernHookRegistry.installFast("$prefix:contentHost:$hostName", method, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
                 runCatching {
-                    val receiver = requireNotNull(chain.thisObject)
-                    val item = Reflect.getObjectField(receiver, itemField)
-                    // C17 renamed the holder fields, so fall back to shape-based resolution.
-                    val view = item?.let { runCatching { Reflect.getObjectField(it, viewField) as? View }.getOrNull() }
-                        ?: firstView(item) ?: firstView(receiver) ?: return@runCatching
-                    val repo = item?.let { runCatching { Reflect.getObjectField(it, repoField) }.getOrNull() }
-                    val interactor = repo?.let { runCatching { Reflect.getObjectField(it, "a") }.getOrNull() }
-                        ?: findInteractor(receiver) ?: findInteractor(item) ?: return@runCatching
+                    val item = Reflect.getObjectField(requireNotNull(chain.thisObject), itemField) ?: return@runCatching
+                    val view = Reflect.getObjectField(item, viewField) as? View ?: return@runCatching
+                    val repo = Reflect.getObjectField(item, repoField) ?: return@runCatching
+                    val interactor = Reflect.getObjectField(repo, "a") ?: return@runCatching
                     val wrapper = Reflect.callMethod(interactor, "F", view) ?: return@runCatching
                     apply(wrapper, view, cardContainer = true)
                 }.onFailure { report("Cannot configure expanded content host: $hostName", it) }
@@ -153,25 +116,21 @@ internal object FluidCloudTemplateMaterialHooks {
             ModernHookRuntime.requireModule().deoptimize(method)
         }.onFailure { report("Expanded content host unavailable: $hostName", it) }
 
-        // C16 named the three wrappers; C17 re-obfuscated them into r8.by0 / r8.j00 and renamed
-        // the configuration entry point from p to o. Resolve each host by shape and bind whatever
-        // it actually exposes, so a rename degrades to fewer hooks instead of none.
-        val wrapperNames = listOf(
+        var missingWrappers = 0
+        for (name in listOf(
             "com.oplus.systemui.livealert.seedling.origin.F",
             "com.oplus.systemui.livealert.classic.origin.o",
             "com.oplus.systemui.livealert.notification.origin.e",
-            "com.oplus.systemui.plugins.r8.by0",
-            "com.oplus.systemui.plugins.r8.j00",
-        )
-        var installedWrappers = 0
-        for (name in wrapperNames) runCatching {
-            val target = Reflect.findClassIfExists(name, loader) ?: return@runCatching
-            // C16 seedling wrapper kept its own flag semantics; every other host is classic-shaped.
+        )) runCatching {
+            // ColorOS 17 removed these hosts. Their replacement shape is not equivalent to the C16
+            // one, so keep the native rendering instead of guessing at a content-background reset.
+            val target = Reflect.findClassIfExists(name, loader)
+            if (target == null) {
+                missingWrappers++
+                return@runCatching
+            }
             val seedling = name.endsWith(".F")
-            val getView = target.declaredMethods.firstOrNull {
-                it.name == "f" && it.parameterTypes.contentEquals(arrayOf(Boolean::class.javaPrimitiveType)) &&
-                    it.returnType == View::class.java
-            } ?: return@runCatching
+            val getView = target.getDeclaredMethod("f", Boolean::class.javaPrimitiveType)
             ModernHookRegistry.installFast("$prefix:content:$name", getView, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
                 val view = result as? View ?: return@Hooker result
@@ -182,11 +141,7 @@ internal object FluidCloudTemplateMaterialHooks {
                 }.onFailure { report("Cannot update native template background: $name", it) }
                 result
             })
-            // C16 called this p(Bundle); the C17 wrappers only expose o(Bundle).
-            val update = target.declaredMethods.firstOrNull {
-                it.name in setOf("p", "o") && it.parameterTypes.contentEquals(arrayOf(Bundle::class.java)) &&
-                    it.returnType == Void.TYPE
-            } ?: return@runCatching
+            val update = target.getDeclaredMethod("p", Bundle::class.java)
             ModernHookRegistry.installFast("$prefix:contentConfig:$name", update, XposedInterface.Hooker { chain ->
                 val wrapper = chain.thisObject ?: return@Hooker chain.proceed()
                 if (dispatching.get() == true) return@Hooker chain.proceed()
@@ -218,15 +173,12 @@ internal object FluidCloudTemplateMaterialHooks {
                 })
             }
             // The obfuscated wrappers inline these helpers in rendering/configuration callers.
-            target.declaredMethods.filter { it.name in listOf("f", "p", "o", "J", "t") }.forEach {
+            target.declaredMethods.filter { it.name in listOf("f", "p", "J", "t") }.forEach {
                 runCatching { ModernHookRuntime.requireModule().deoptimize(it) }
             }
-            installedWrappers++
         }.onFailure { report("Native content-background hook unavailable: $name", it) }
-        if (installedWrappers == 0) {
-            report("Native content-background hook unavailable: all wrappers", NoSuchMethodException("f(boolean)"))
-        } else {
-            logged("content:wrappers", "Native template wrappers bound ($installedWrappers)")
+        if (missingWrappers > 0) {
+            logged("content:absent", "Native content wrappers absent on this host ($missingWrappers); native rendering retained")
         }
     }
 }
