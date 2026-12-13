@@ -378,20 +378,39 @@ internal object FluidCloudMaterialHooker {
             })
         }.onFailure { diagnose("Single-card template hook unavailable", it) }
         runCatching {
-            val target = Reflect.findClass(FluidCloudMaterialRules.MINI_BACKGROUND, loader)
-            val method = target.declaredMethods.single { it.name == "a" && it.parameterCount == 2 }
-            ModernHookRegistry.installFast("$prefix:mini", method, XposedInterface.Hooker { chain ->
+            // C16 kept the mini-card action collector in page.entity.j with a branch flag; C17
+            // renamed the page itself and dropped the collector, so bind the page container.
+            val legacy = Reflect.findClassIfExists(FluidCloudMaterialRules.MINI_BACKGROUND, loader)
+            val method = legacy?.declaredMethods?.singleOrNull { it.name == "a" && it.parameterCount == 2 }
+            if (legacy != null && method != null) {
+                ModernHookRegistry.installFast("$prefix:mini", method, XposedInterface.Hooker { chain ->
+                    val result = chain.proceed()
+                    runCatching {
+                        val receiver = requireNotNull(chain.thisObject)
+                        val branch = Reflect.getObjectField(receiver, "b") as Int
+                        if (FluidCloudMaterialRules.shouldClearMiniBackground(enabled(), branch)) {
+                            val page = Reflect.getObjectField(receiver, "c")!!
+                            clearTemplate(Reflect.getObjectField(page, "k") as View)
+                        }
+                    }.onFailure { diagnose("Cannot clear mini-card template background", it) }
+                    result
+                })
+                return@runCatching
+            }
+            val page = Reflect.findClass(FluidCloudMaterialRules.MINI_PAGE, loader)
+            val container = page.declaredMethods.firstOrNull {
+                it.name == "f" && it.parameterCount == 0 &&
+                    android.view.ViewGroup::class.java.isAssignableFrom(it.returnType)
+            } ?: throw NoSuchMethodException("${FluidCloudMaterialRules.MINI_PAGE}#f")
+            ModernHookRegistry.installFast("$prefix:miniPage", container, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
+                val view = result as? View ?: return@Hooker result
                 runCatching {
-                    val receiver = requireNotNull(chain.thisObject)
-                    val branch = Reflect.getObjectField(receiver, "b") as Int
-                    if (FluidCloudMaterialRules.shouldClearMiniBackground(enabled(), branch)) {
-                        val page = Reflect.getObjectField(receiver, "c")!!
-                        clearTemplate(Reflect.getObjectField(page, "k") as View)
-                    }
+                    if (enabled()) clearTemplate(view)
                 }.onFailure { diagnose("Cannot clear mini-card template background", it) }
                 result
             })
+            ModernHookRuntime.requireModule().deoptimize(container)
         }.onFailure { diagnose("Mini-card template hook unavailable", it) }
     }
 

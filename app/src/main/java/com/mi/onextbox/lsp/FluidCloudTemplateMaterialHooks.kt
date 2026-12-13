@@ -153,14 +153,25 @@ internal object FluidCloudTemplateMaterialHooks {
             ModernHookRuntime.requireModule().deoptimize(method)
         }.onFailure { report("Expanded content host unavailable: $hostName", it) }
 
-        for (name in listOf(
+        // C16 named the three wrappers; C17 re-obfuscated them into r8.by0 / r8.j00 and renamed
+        // the configuration entry point from p to o. Resolve each host by shape and bind whatever
+        // it actually exposes, so a rename degrades to fewer hooks instead of none.
+        val wrapperNames = listOf(
             "com.oplus.systemui.livealert.seedling.origin.F",
             "com.oplus.systemui.livealert.classic.origin.o",
             "com.oplus.systemui.livealert.notification.origin.e",
-        )) runCatching {
-            val target = Reflect.findClass(name, loader)
+            "com.oplus.systemui.plugins.r8.by0",
+            "com.oplus.systemui.plugins.r8.j00",
+        )
+        var installedWrappers = 0
+        for (name in wrapperNames) runCatching {
+            val target = Reflect.findClassIfExists(name, loader) ?: return@runCatching
+            // C16 seedling wrapper kept its own flag semantics; every other host is classic-shaped.
             val seedling = name.endsWith(".F")
-            val getView = target.getDeclaredMethod("f", Boolean::class.javaPrimitiveType)
+            val getView = target.declaredMethods.firstOrNull {
+                it.name == "f" && it.parameterTypes.contentEquals(arrayOf(Boolean::class.javaPrimitiveType)) &&
+                    it.returnType == View::class.java
+            } ?: return@runCatching
             ModernHookRegistry.installFast("$prefix:content:$name", getView, XposedInterface.Hooker { chain ->
                 val result = chain.proceed()
                 val view = result as? View ?: return@Hooker result
@@ -171,7 +182,11 @@ internal object FluidCloudTemplateMaterialHooks {
                 }.onFailure { report("Cannot update native template background: $name", it) }
                 result
             })
-            val update = target.getDeclaredMethod("p", Bundle::class.java)
+            // C16 called this p(Bundle); the C17 wrappers only expose o(Bundle).
+            val update = target.declaredMethods.firstOrNull {
+                it.name in setOf("p", "o") && it.parameterTypes.contentEquals(arrayOf(Bundle::class.java)) &&
+                    it.returnType == Void.TYPE
+            } ?: return@runCatching
             ModernHookRegistry.installFast("$prefix:contentConfig:$name", update, XposedInterface.Hooker { chain ->
                 val wrapper = chain.thisObject ?: return@Hooker chain.proceed()
                 if (dispatching.get() == true) return@Hooker chain.proceed()
@@ -203,9 +218,15 @@ internal object FluidCloudTemplateMaterialHooks {
                 })
             }
             // The obfuscated wrappers inline these helpers in rendering/configuration callers.
-            target.declaredMethods.filter { it.name in listOf("f", "p", "J", "t") }.forEach {
+            target.declaredMethods.filter { it.name in listOf("f", "p", "o", "J", "t") }.forEach {
                 runCatching { ModernHookRuntime.requireModule().deoptimize(it) }
             }
+            installedWrappers++
         }.onFailure { report("Native content-background hook unavailable: $name", it) }
+        if (installedWrappers == 0) {
+            report("Native content-background hook unavailable: all wrappers", NoSuchMethodException("f(boolean)"))
+        } else {
+            logged("content:wrappers", "Native template wrappers bound ($installedWrappers)")
+        }
     }
 }

@@ -9,6 +9,9 @@ internal object FluidCloudMaterialRules {
     const val SINGLE_BACKGROUND = "$PAGE_PACKAGE.SingleCardPage\$bind\$1\$4\$4"
     const val MINI_BACKGROUND = "$PAGE_PACKAGE.j"
 
+    /** ColorOS 17 keeps the mini page but dropped the C16 action collector. */
+    const val MINI_PAGE = "$PAGE_PACKAGE.b"
+
     fun notificationMode(night: Boolean): String = if (night) "SHADE_DARK" else "SHADE_LIGHT"
 
     fun notificationMode(night: Boolean, nativeMode: String?): String =
